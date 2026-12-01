@@ -1,0 +1,72 @@
+# ---- Secrets & local config ----
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/settings.local.json
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.python-version
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+.ipynb_checkpoints/
+
+# ---- Node / frontend ----
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/coverage/
+frontend/playwright-report/
+frontend/test-results/
+*.tsbuildinfo
+npm-debug.log*
+pnpm-debug.log*
+yarn-error.log*
+
+# ---- Data, models, artifacts ----
+data/synth/out/
+data/uploads/
+storage/
+*.parquet
+*.duckdb
+*.duckdb.wal
+models/
+.cache/
+hf_cache/
+reports/
+!docs/eval-reports/
+# Keep small hand-made test fixtures; ignore any other spreadsheets
+*.xlsx
+*.xls
+*.csv
+!backend/tests/fixtures/**/*.xlsx
+!backend/tests/fixtures/**/*.xls
+!backend/tests/fixtures/**/*.csv
+
+# ---- Infra ----
+infra/volumes/
+pgdata/
+
+# ---- Editors / OS ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
