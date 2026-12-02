@@ -5,15 +5,18 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Now
 - phase: 0 — Foundations
 - spec: `context/feature-specs/00-foundations.md`
-- task: 0.5 CI built (run pending); 0.1 done; 0.4 fakes next
+- task: 0.4 test doubles built (not committed); 0.1 done; 0.5 built, CI never ran
 - branch: `phase/00-foundations` (from main, clean)
-- status: 0.1 merged to main (PR #4); 0.5 workflow + `make audit` written, committed, not yet run on GitHub
+- status: 8 unit tests green, ruff + mypy + pip-audit clean; branch pushed at 5e7319c but GitHub shows 0 workflow runs
 
 ## Next
-1. push branch, check first CI run; set `main` branch rule: require CI check (user, GitHub setting)
-2. 0.4 fakes → 0.2 compose + health → 0.3 spike → ADR-0004
+1. find why CI did not run on push (check after next push); then set `main` rule: require CI check (user, GitHub setting)
+2. 0.2 compose + health → 0.3 spike → ADR-0004
 3. install GNU make (`make test` / `make lint` not run yet)
 4. create root `.env` from `.env.example` (needed from 0.2)
+
+## Decisions
+- testing scope: unit tests only; no integration or end-to-end tests until the user re-enables them (2026-12-03). Spike 0.3 = manual script.
 
 ## Blockers
 - none
