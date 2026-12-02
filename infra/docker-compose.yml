@@ -1,0 +1,41 @@
+# Run from the repo root: `make dev` (it passes --env-file .env).
+services:
+  postgres:
+    image: paradedb/paradedb:0.27.1-pg16 # pinned; spike 0.3 checks pgvector + pg_search
+    environment:
+      POSTGRES_USER: excelrag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: excelrag
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432" # local only; 5433 avoids a Postgres already on 5432
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U excelrag -d excelrag"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ../backend
+    environment: &app-env
+      DATABASE_URL: postgresql+psycopg://excelrag:${POSTGRES_PASSWORD}@postgres:5432/excelrag
+      ENV: dev
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  worker:
+    build: ../backend
+    command: ["python", "-m", "excelrag.workers"]
+    environment: *app-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

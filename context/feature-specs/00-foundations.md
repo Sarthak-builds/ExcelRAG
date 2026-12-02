@@ -1,6 +1,6 @@
 # 00 — Foundations
 
-- status: not started
+- status: built (2026-12-03); PR #6 to merge
 - branch: `phase/00-foundations`
 - arch: `architecture.md` §1, §3, §16, §17
 
@@ -75,8 +75,8 @@ Known problems (2026-12-03): gitleaks job needed `pull-requests: read` (fixed in
 None yet.
 
 ## Done
-- [ ] all acceptance criteria pass
-- [ ] CI green on the branch
-- [ ] ADR-0004 written
-- [ ] CLAUDE.md commands section confirmed against the real Makefile
-- [ ] progress-tracker updated
+- [x] all acceptance criteria pass (stack checked by hand with docker compose; spike by script)
+- [x] CI green on the branch
+- [x] ADR-0004 written
+- [x] CLAUDE.md commands section confirmed against the real Makefile
+- [x] progress-tracker updated

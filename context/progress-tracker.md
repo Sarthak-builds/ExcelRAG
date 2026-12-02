@@ -3,30 +3,34 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 0 — Foundations
+- phase: 0 — Foundations (all 5 tasks built; waiting for commits, PR merge)
 - spec: `context/feature-specs/00-foundations.md`
-- task: 0.4 done; 0.5 CI: check job green, secrets job fix pending; next 0.2
-- branch: `phase/00-foundations` (from main, clean)
-- status: 8 unit tests green; PR #6 (draft) open; gitleaks permission fix not yet committed
+- task: none active; next = Phase 1 (spec 01: synthetic data + eval), grill it first
+- branch: `phase/00-foundations`
+- status: 12 unit tests green; ruff, mypy --strict, pip-audit clean; CI green on PR #6 (push + PR runs); stack verified by hand with docker compose (healthz 200, readyz 200, worker stops clean on SIGTERM, vector 0.8.6 + pg_search 0.27.1 present); ADR-0004 written
 
 ## Next
-1. commit + push the gitleaks permission fix; confirm the PR #6 run is green
-2. 0.2 compose + health → 0.3 spike → ADR-0004
-3. install GNU make (`make test` / `make lint` not run yet)
-4. create root `.env` from `.env.example` (needed from 0.2)
+1. commit the 0.2 + 0.3 work, push, mark PR #6 ready, merge it (merge commit)
+2. you: create root `.env` from `.env.example` (set a letters/digits password; same in POSTGRES_PASSWORD and DATABASE_URL); install GNU make (optional)
+3. `/grill-with-docs` on spec 01, then build 1.1
 
 ## Decisions
 - testing scope: unit tests only; no integration or end-to-end tests until the user re-enables them (2026-12-03). Spike 0.3 = manual script.
 
+- LangChain allowed behind Protocols (ADR-0005, 2026-12-03). Tracing: keep OTel in code; viewer (Langfuse or LangSmith) decided in Phase 7; hosted viewers see prompt text = privacy risk.
+- architecture rules (CLAUDE.md §8): layered packages, single source of truth, separation of concerns, no utils/helpers files.
+
+- ports: a local PostgreSQL 18 service uses 5432 on the user's machine, so Docker Postgres publishes on 5433 (`POSTGRES_PORT`).
+- BM25: pg_search 0.27.1 (ADR-0004); `relaxed_order` iterative scan required; code columns need the whitespace tokenizer and clean spacing (Phase 3 test).
+
 ## Blockers
-- CI `secrets` job failed on PR #5 (2026-12-03): gitleaks-action got 403 listing PR commits. Fix pushed in b6bfb02 (job permission `pull-requests: read`); confirm on the next PR run. The `check` job (lint, test, audit) passed.
 - CI start delay: GitHub starts runs many minutes late, in bursts (2026-12-03: push runs for 5e7319c and 9272b6c appeared together). Push and PR triggers both work. Wait before you judge a run; check with `gh run list`.
 - no branch protection: rulesets need GitHub Pro or a public repo (API 403). User will not upgrade. "CI must pass before merge" is a manual rule: check the PR run before you merge.
 
 ## Phases
 | # | phase | status |
 |---|---|---|
-| 0 | foundations | in progress (0.1 done) |
+| 0 | foundations | built; PR #6 to merge |
 | 1 | synthetic data + eval | not started |
 | 2 | ingestion | not started |
 | 3 | chunking + indexing | not started |
