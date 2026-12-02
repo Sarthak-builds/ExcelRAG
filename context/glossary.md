@@ -1,0 +1,147 @@
+# ExcelRAG Glossary
+
+Domain language for ExcelRAG: answering questions about Indian business spreadsheets with cited, checked answers. Use these terms in specs, tests and code. No implementation details here.
+
+## Language
+
+### Spreadsheets
+
+**Workbook**:
+One uploaded spreadsheet file with one or more sheets.
+_Avoid_: File, document, Excel
+
+**Workbook version**:
+One upload of a workbook. A new upload of the same workbook with different content is a new version.
+_Avoid_: Revision, copy
+
+**Current version**:
+The latest version of a workbook. Only the current version answers questions.
+_Avoid_: Active, live, latest copy
+
+**Sheet**:
+One tab in a workbook.
+_Avoid_: Tab, worksheet
+
+**Table**:
+One rectangular block of data in a sheet with one header. A sheet can hold more than one table.
+_Avoid_: Range, region, dataframe
+
+**Header row**:
+The row (or rows) that names the columns of a table.
+_Avoid_: Title row, column row
+
+**Data row**:
+One record in a table, below the header row.
+_Avoid_: Record, line
+
+**Totals row**:
+A row that sums other rows, for example "Grand Total" or "कुल".
+_Avoid_: Summary row, footer
+
+**Canonical column**:
+The standard name for a column meaning, the same for every workbook and language. For example "चालान संख्या" and "Invoice No" have one canonical column.
+_Avoid_: Normalized name, mapped column
+
+**Schema card**:
+A summary of one table: its columns, types, value ranges and examples.
+_Avoid_: Profile, metadata
+
+### Indian business data
+
+**GSTIN**:
+The 15-character GST registration number of a business. It includes a state code and a check character.
+_Avoid_: GST number, tax ID
+
+**HSN code**:
+The product classification code on a GST invoice. SAC is the same for services.
+_Avoid_: Product code
+
+**CGST / SGST / IGST**:
+The parts of GST. A sale in the same state has CGST + SGST. A sale to another state has IGST.
+
+**Lakh / Crore**:
+Indian number units: 1 lakh = 100,000; 1 crore = 10,000,000.
+
+**Financial year (FY)**:
+The Indian accounting year, 1 April to 31 March. "FY 2024-25" starts on 1 April 2024.
+_Avoid_: Fiscal year, year
+
+**Dr / Cr**:
+Debit and credit sides of a ledger entry.
+
+### Questions and answers
+
+**Lookup question**:
+A question answered by finding specific rows, for example "Which customer has invoice INV/24-25/0412?"
+_Avoid_: Search query, retrieval question
+
+**Aggregate question**:
+A question answered by calculating over many rows, for example a total, count, average or top-k.
+_Avoid_: Analytics query, math question
+
+**Route**:
+The path chosen for a question: lookup, aggregate, hybrid or out of scope.
+_Avoid_: Intent, mode
+
+**Row-group**:
+A set of neighbouring data rows from one table, stored together with the table's header and location. It is the unit that search returns.
+_Avoid_: Chunk (in domain talk), passage, document
+
+**Contextual header**:
+The text at the start of a row-group that names the workbook, sheet, table and rows.
+_Avoid_: Prefix, title
+
+**Candidate**:
+A row-group that the first search stage returns, before rerank.
+
+**Source**:
+A row-group or SQL result given to the model and labelled `[S#]` or `[SQL]`.
+_Avoid_: Context, evidence (when it means a prompt item)
+
+**Citation**:
+A reference from a statement in an answer to the source that supports it.
+_Avoid_: Reference, footnote
+
+**Grounded answer**:
+An answer in which every statement has a citation and every number appears in a cited source.
+_Avoid_: Faithful answer, verified answer
+
+**Decline**:
+An answer that says the data does not contain the answer, and why.
+_Avoid_: Refusal, fallback
+
+**Access group**:
+A named group of users that may see a workbook, for example `finance` or `hr`.
+_Avoid_: Role, permission
+
+**Leak**:
+A restricted row-group in a prompt for a user who may not see it. A leak is a failure even if the answer looks correct.
+_Avoid_: Exposure
+
+### Evaluation
+
+**Eval set**:
+The fixed, labelled list of questions used to measure the system.
+_Avoid_: Test set, benchmark
+
+**Needed evidence**:
+The sheet and row ranges that contain the answer to an eval question.
+_Avoid_: Gold chunks, ground truth chunks
+
+**Trap question**:
+An eval question that tests a known failure: stale version, restricted data, near-identical code, or instructions inside a cell.
+
+**Evidence coverage**:
+True when all needed evidence for a question is in the top results.
+_Avoid_: Full recall
+
+**End-to-end success**:
+An answer that is correct, permitted and free of unsupported statements.
+_Avoid_: Accuracy
+
+**Ablation**:
+One eval run with a named set of components switched on (A0–A5), to measure what each component adds.
+_Avoid_: Experiment, variant
+
+**Failure stage**:
+The pipeline step that caused a wrong answer: retrieval, ranking, routing, SQL or generation.

@@ -1,0 +1,70 @@
+# 00 — Foundations
+
+- status: not started
+- branch: `phase/00-foundations`
+- arch: `architecture.md` §1, §3, §16, §17
+
+## Goal
+A repo skeleton that builds, lints, type-checks and tests in CI, and a local stack (Postgres with pgvector + pg_search) that boots with one command.
+
+## Concepts
+- Two paths of a RAG system: indexing path and query path (Slide 3) → `backend/src/excelrag/` package layout.
+- Test doubles for models (fakes, not mocks) → `llm/fake.py`, `indexing/embedder.py` fakes.
+- Why one database for vectors + BM25 + filters (Slide 8 tip, ADR-0001) → spike task 0.3.
+
+## Scope
+- In: uv project, package layout, config, logging, OTel bootstrap (console exporter), compose stack, Makefile, CI, pre-commit, fakes, `/healthz`.
+- Out: any RAG logic; frontend (Phase 8); Langfuse (Phase 7).
+
+## Acceptance criteria
+- Given a fresh clone, when I run `make dev`, then Postgres, API and worker start and `GET /healthz` returns 200.
+- Given the repo, when CI runs, then ruff, mypy --strict and pytest unit all pass.
+- Given the spike script, when it runs against the compose DB, then one SQL query returns BM25 + vector results with an access-group filter, and the result count equals k under a selective filter.
+- Given `FakeEmbedder`, when the same text is embedded twice, then the vectors are equal and unit length.
+
+## Tasks (one task = one session)
+Mode: **AI** = AI writes tests + code and explains · **You-test** = you write tests, AI writes code · **You** = you write both, AI hints and reviews.
+
+### 0.1 Repo skeleton + tooling — AI
+Tests (TDD order):
+1. `test_settings_load_from_env_when_env_vars_set`
+2. `test_settings_fail_when_required_var_missing`
+Build: `backend/pyproject.toml` (uv), package dirs from arch §16, `core/config.py` (pydantic-settings), `core/logging.py` (structlog JSON), ruff + mypy config, `.pre-commit-config.yaml` (ruff, gitleaks), `Makefile`, `.env.example`.
+
+### 0.2 Compose stack + health — AI
+Tests:
+1. `test_healthz_returns_200`
+2. `test_readyz_returns_503_when_db_down` (fake DB dependency)
+Build: `infra/docker-compose.yml` (ParadeDB pinned tag, api, worker), `infra/postgres/init.sql` (extensions), FastAPI app factory, `/healthz`, `/readyz`, `core/telemetry.py` (OTel console exporter).
+
+### 0.3 Spike: pg_search + pgvector in one query — AI (you read the result)
+Time box: half a day. Script in `infra/spikes/` (not production code).
+Check: BM25 score + cosine distance + `access_groups &&` filter in one query; `hnsw.iterative_scan` fills k; pg_search tokenizer keeps `INV/24-25/0412` and a GSTIN intact.
+Output: ADR-0004 "BM25 engine" (pg_search or bm25s fallback) + pinned image tag.
+
+### 0.4 Test doubles — AI
+Tests:
+1. `test_fake_embedder_is_deterministic_and_unit_length`
+2. `test_fake_llm_returns_scripted_replies_in_order`
+3. `test_fake_reranker_scores_by_token_overlap`
+Build: Protocols in `llm/base.py`, `indexing/embedder.py`, `retrieval/rerank.py`; fakes next to them.
+
+### 0.5 CI — AI
+Build: `.github/workflows/ci.yml`: uv sync, ruff, mypy --strict, pytest unit, gitleaks, pip-audit. Integration job placeholder (testcontainers) for Phase 3.
+
+## Interfaces
+`Embedder.embed(texts) -> list[Vector]`, `Reranker.score(query, texts) -> list[float]`, `LLMClient.complete(messages, schema?) -> LLMResult(text|json, usage)`.
+
+## Security notes
+- `.env` never committed; `.env.example` only. gitleaks in pre-commit and CI.
+- DB credentials only from env.
+
+## Eval impact
+None yet.
+
+## Done
+- [ ] all acceptance criteria pass
+- [ ] CI green on the branch
+- [ ] ADR-0004 written
+- [ ] CLAUDE.md commands section confirmed against the real Makefile
+- [ ] progress-tracker updated
