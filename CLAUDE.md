@@ -128,7 +128,8 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 | `/teach` | learning a concept in depth during a `You` task |
 | `/research` | collecting facts from primary sources |
 | `/handoff` | the session is long; hand over to a new session |
-| UI design skill | Phase 8 only (not written yet); uses `context/design.md` |
+| `/frontend-design` | Phase 8 UI work: visual quality of pages and components. Token values always come from `context/design.md` |
+| project UI design skill | Phase 8 (not written yet): applies `context/design.md` tokens to the frontend |
 
 ## Agent skills
 
