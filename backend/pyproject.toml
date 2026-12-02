@@ -4,8 +4,14 @@ version = "0.1.0"
 description = "Hybrid-search RAG over Indian business spreadsheets"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "fastapi>=0.165.0",
+    "opentelemetry-instrumentation-fastapi>=0.66b3",
+    "opentelemetry-sdk>=1.45.3",
+    "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
+    "sqlalchemy[asyncio]>=2.1.9",
     "structlog>=26.1.0",
+    "uvicorn[standard]>=0.55.0",
 ]
 
 [build-system]
@@ -41,6 +47,7 @@ plugins = ["pydantic.mypy"]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "mypy>=2.4.1",
     "pip-audit>=2.10.1",
     "pre-commit>=4.7.0",

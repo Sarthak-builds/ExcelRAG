@@ -225,7 +225,7 @@ Heuristics first (aggregation words `total, sum, average, count, top, कुल,
 ## 9. Orchestration (LangGraph)
 
 Nodes: `rewrite → route → {retrieve → rerank | sql_generate → sql_guard → sql_execute (repair edge) | both | decline} → assemble → generate → verify (fail once → generate; fail twice → decline)`.
-Each node calls one plain function from `retrieval/`, `routing/`, `tools/sql/`, `generation/`. No LangChain retrievers, loaders, splitters, prompts. State = typed Pydantic model. Conversation memory = LangGraph checkpointer (Postgres).
+Each node calls one plain function from `retrieval/`, `routing/`, `tools/sql/`, `generation/`. LangChain components are allowed behind our Protocols (ADR-0005); access filters stay in our SQL. State = typed Pydantic model. Conversation memory = LangGraph checkpointer (Postgres).
 
 ---
 

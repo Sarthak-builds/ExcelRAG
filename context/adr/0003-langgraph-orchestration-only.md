@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: accepted (the "no LangChain" part is superseded by ADR-0005)
 ---
 
 # LangGraph only for query orchestration; no LangChain in the core
