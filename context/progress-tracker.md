@@ -5,18 +5,23 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Now
 - phase: 0 — Foundations
 - spec: `context/feature-specs/00-foundations.md`
-- task: 0.5 CI built (run pending); 0.1 done; 0.4 fakes next
+- task: 0.4 done; 0.5 CI: check job green, secrets job fix pending; next 0.2
 - branch: `phase/00-foundations` (from main, clean)
-- status: 0.1 merged to main (PR #4); 0.5 workflow + `make audit` written, committed, not yet run on GitHub
+- status: 8 unit tests green; PR #6 (draft) open; gitleaks permission fix not yet committed
 
 ## Next
-1. push branch, check first CI run; set `main` branch rule: require CI check (user, GitHub setting)
-2. 0.4 fakes → 0.2 compose + health → 0.3 spike → ADR-0004
+1. commit + push the gitleaks permission fix; confirm the PR #6 run is green
+2. 0.2 compose + health → 0.3 spike → ADR-0004
 3. install GNU make (`make test` / `make lint` not run yet)
 4. create root `.env` from `.env.example` (needed from 0.2)
 
+## Decisions
+- testing scope: unit tests only; no integration or end-to-end tests until the user re-enables them (2026-12-03). Spike 0.3 = manual script.
+
 ## Blockers
-- none
+- CI `secrets` job failed on PR #5 (2026-12-03): gitleaks-action got 403 listing PR commits. Fix pushed in b6bfb02 (job permission `pull-requests: read`); confirm on the next PR run. The `check` job (lint, test, audit) passed.
+- CI start delay: GitHub starts runs many minutes late, in bursts (2026-12-03: push runs for 5e7319c and 9272b6c appeared together). Push and PR triggers both work. Wait before you judge a run; check with `gh run list`.
+- no branch protection: rulesets need GitHub Pro or a public repo (API 403). User will not upgrade. "CI must pass before merge" is a manual rule: check the PR run before you merge.
 
 ## Phases
 | # | phase | status |

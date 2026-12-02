@@ -14,7 +14,7 @@ A repo skeleton that builds, lints, type-checks and tests in CI, and a local sta
 
 ## Scope
 - In: uv project, package layout, config, logging, OTel bootstrap (console exporter), compose stack, Makefile, CI, pre-commit, fakes, `/healthz`.
-- Out: any RAG logic; frontend (Phase 8); Langfuse (Phase 7); Alembic + `make migrate` (Phase 2, first table); `testcontainers` (Phase 3); `hypothesis` (first property test).
+- Out: integration and end-to-end tests (unit tests only until the user re-enables them; spike 0.3 stays a manual script, not a test); any RAG logic; frontend (Phase 8); Langfuse (Phase 7); Alembic + `make migrate` (Phase 2, first table); `testcontainers` (Phase 3); `hypothesis` (first property test).
 
 ## Decisions (grill 2026-12-02)
 - Packages: only what Phase 0 uses — `core/ api/ db/ llm/ indexing/ retrieval/ workers/`. Each later phase adds its own.
@@ -62,6 +62,7 @@ Build: Protocols in `llm/base.py`, `indexing/embedder.py`, `retrieval/rerank.py`
 ### 0.5 CI — AI
 Build: `.github/workflows/ci.yml`: uv sync, `make lint`, `make test`, `make audit` (pip-audit), gitleaks (full history). No integration job yet: added in Phase 3 with the first integration test.
 Check: no unit-test seam exists for a workflow file. The check is a real Actions run on the branch.
+Known problems (2026-12-03): gitleaks job needed `pull-requests: read` (fixed in the job). GitHub starts runs late (many minutes). No branch protection on the free private repo. Details: `progress-tracker.md` Blockers.
 
 ## Interfaces
 `Embedder.embed(texts) -> list[Vector]`, `Reranker.score(query, texts) -> list[float]`, `LLMClient.complete(messages, schema?) -> LLMResult(text|json, usage)`.
