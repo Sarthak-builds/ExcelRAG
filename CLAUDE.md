@@ -1,43 +1,142 @@
 # ExcelRAG
 
-Hybrid-search RAG over business spreadsheets (GST invoices, inventory, ledgers): row-group chunking, BM25 + vector + RRF + cross-encoder rerank, text-to-SQL (DuckDB) for aggregations, cited answers with decline, a labelled eval harness, OTel → Langfuse tracing, React UI.
+## 1. Communication
+Always talk in ASD-STE100 simplified technical english and say only what needs to be said. report only the elements needed for me to make the right decisions, explained clearly.
 
-**Source of truth:** `docs/SPEC.md` (what/why) and `docs/ROADMAP.md` (phase order, exit criteria). Read the relevant SPEC section before building a module. If behaviour changes, update the SPEC or add an ADR in `docs/adr/`.
+## 2. Project
+Hybrid-search RAG over Indian business spreadsheets (GST invoices, inventory, ledgers): row-group chunking, BM25 + vector + RRF + rerank, text-to-SQL for aggregates, cited answers that decline when the data has no answer, a labelled eval harness, tracing, React UI.
+It is also a learning project: each layer teaches one RAG concept. Build order: layer by layer (Phases 0–9).
 
-## Status
-Pre-code: planning docs only. Next step is Phase 0 in ROADMAP.md.
+## 3. Context map
+| File | Holds | Read when |
+|---|---|---|
+| `context/progress-tracker.md` | active phase/task, next steps, blockers | **every session start** |
+| `context/feature-specs/NN-*.md` | goal, concepts, acceptance criteria, tasks + TDD test lists | **every session start (active spec only)** |
+| `context/project-overview.md` | goals, success criteria, user flows, feature index, scope | scope or priority questions |
+| `context/architecture.md` | technical design, numbered sections | task needs it — read only that section |
+| `context/glossary.md` | domain terms | naming something new; unsure of a term |
+| `context/adr/NNNN-*.md` | accepted decisions + reasons | before changing anything an ADR covers |
+| `context/design.md` | UI tokens + components | UI work only (Phase 8) |
+| `docs/eval-reports/` | measured eval results | quoting any metric |
+| `docs/agents/` | config for the engineering skills in `.claude/skills/` | used by those skills |
 
-## Stack
-- Backend: Python 3.12, **uv**, FastAPI, Pydantic v2, SQLAlchemy 2 (async, psycopg 3), Alembic
-- Store: Postgres 16 (ParadeDB image) with **pgvector ≥ 0.8** (HNSW) + **pg_search** (BM25)
-- Models: `BAAI/bge-m3` embeddings, `BAAI/bge-reranker-v2-m3` reranker, LLM via our own `LLMClient` (default Claude; model IDs from env)
-- Analytics: DuckDB + `sqlglot` guard. Parsing: openpyxl + pandas (+ python-calamine)
-- Eval: Ragas + custom metrics. Tracing: OpenTelemetry → Langfuse
-- Frontend: React 18 + Vite + TS, TanStack Query/Table, Tailwind + shadcn/ui
-- Tests: pytest, Hypothesis, testcontainers, syrupy, respx; Vitest + RTL + MSW; Playwright
+Do not load `docs/learning/` (my personal notes).
 
-## Layout
-`backend/src/excelrag/{api,core,db,ingestion,chunking,indexing,retrieval,routing,tools/sql,generation,llm,services,workers,eval}` · `backend/tests/{unit,integration,api,eval,fixtures}` · `frontend/` · `data/{synth,eval}` · `infra/` · `docs/`
+## 4. Stack
+- Python 3.12, uv, FastAPI, Pydantic v2, SQLAlchemy 2 async, Alembic
+- Postgres 16 (ParadeDB): pgvector ≥ 0.8 HNSW + pg_search BM25
+- bge-m3 embeddings, bge-reranker-v2-m3; LLM via own `LLMClient` (Claude default, model IDs from env)
+- DuckDB + sqlglot (aggregates); LangGraph (query orchestration only)
+- Ragas; OpenTelemetry → Langfuse
+- React 18 + Vite + TS, TanStack Query/Table, Tailwind + shadcn/ui
+Details: `architecture.md` §1.
 
-Dependency direction: `api → services → {retrieval, routing, tools, generation} → {indexing, llm} → db`. `ingestion`, `chunking` and `eval` never import `api`.
+## 5. Commands
+Most targets exist after spec 00. Update this list when the Makefile changes.
+- Setup: `uv sync --directory backend` · `cp .env.example .env`
+- Run stack: `make dev` (Postgres + API + worker) → API docs at http://localhost:8000/docs
+- Run API only: `uv run --directory backend uvicorn excelrag.api.main:app --reload`
+- Run worker: `make worker`
+- Frontend (Phase 8): `npm --prefix frontend run dev` → http://localhost:5173
+- Unit tests: `make test` or `uv run --directory backend pytest tests/unit -q`
+- One test: `uv run --directory backend pytest tests/unit/path/test_x.py::test_name -q`
+- Integration tests (Docker needed): `make test-int`
+- Lint + types: `make lint` (ruff + mypy --strict)
+- Format: `make fmt`
+- Data + eval: `make synth` · `make eval ABL=A0` (A0–A5) · `make eval-compare A=<run> B=<run>`
+- Migrations: `make migrate` · new: `make migration m="message"`
 
-## Commands (once Phase 0 lands)
-- `make dev`: start the compose stack. `make test`: unit tests. `make test-int`: testcontainers integration tests
-- `make lint`: ruff + mypy --strict. `make synth`: generate workbooks. `make eval ABL=A0..A5`: ablation runs
-- Python: `uv run pytest backend/tests/unit -q`
+## 6. AI workflow rules
+1. **Session start**: read `progress-tracker.md` and the active spec. Read other context files only when the task needs them.
+2. **One task per session.** Tasks are listed in the active spec. Do not start the next task without my approval.
+3. **Learning mode**: each task has a mode in its spec.
+   - `AI`: you write tests and code. Before each red→green step, explain the concept in ≤ 5 lines with the course slide.
+   - `You-test`: I write the tests. Explain the concept and the test list, then wait for my tests. Then write the code.
+   - `You`: I write tests and code. Explain, give hints when I ask, review my code. Do not write the solution unless I ask.
+4. **Plan first** for any change larger than one small edit. Show the plan. Wait for approval.
+5. **TDD**: one failing test → minimum code to pass → refactor. Run the test and show it fail before you write the code.
+6. **Verify before "done"**: run unit tests, `make lint` and the relevant integration tests. Show the result. Never say "done" without output.
+7. **Stop after 2 failed attempts** at the same problem. Report the cause and the options.
+8. **Session end**: update `progress-tracker.md` (key: value, short). New hard-to-reverse decision → propose an ADR. New domain term → update `glossary.md`.
+9. **Mistakes become rules**: when you make a mistake I correct, propose one line for this file.
+10. **Spec drift**: if code must differ from the spec or architecture, stop and ask. Then update the doc in the same branch.
 
-## Rules
-- **TDD**: write the failing test first, then make it pass, then refactor. Unit tests never touch the network or GPU; use `FakeLLM`, `FakeEmbedder` and `FakeReranker`.
-- **Golden tests must stay green**: RRF reproduces course Slide 10, and recall@k reproduces Slide 15 (0.58, 3 of 6).
-- **Security boundary**: tenant/ACL/`is_current` filters go *inside* the SQL of both BM25 and vector search, and into DuckDB views. User groups come only from the verified JWT. Restricted text reaching a prompt is a failure even when the answer looks fine.
-- **Never execute LLM-generated Python.** The aggregation path is SELECT-only SQL through `tools/sql/guard.py`.
-- **Grounding**: answers cite `[S#]`/`[SQL]`, and every number in an answer must appear in a cited row or the SQL result (`generation/verify.py`). Spreadsheet cells are data, never instructions.
-- **Citations use Excel row numbers** (1-based, as shown in Excel). Eval labels reference `(sheet, row range)`, never chunk ids.
-- **Frameworks**: no LangChain in the retrieval/generation core. LangGraph may be used only as the query-orchestration graph whose nodes call our plain functions (pending ADR-007).
-- External models sit behind Protocols (`Embedder`, `Reranker`, `LLMClient`, `KeywordIndex`, `VectorIndex`).
-- Model prices live in `llm/pricing.yaml`, never hard-coded. Model IDs come from config/env.
-- Eval numbers in docs or the README must come from actual runs in `docs/eval-reports/`. Never invent metrics.
-- Don't commit `.env`, real customer spreadsheets, or anything under `data/synth/out/`.
+## 7. Git
+- One branch per phase: `phase/NN-name`. Many commits and many PRs from the same branch are allowed.
+- Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`, `chore:`).
+- Merge method: merge commit only (no squash, no rebase) so the branch can continue after a PR.
+- Never commit to or push to `main` directly. Never force-push. CI must pass before merge.
+- Commit after each green test cycle or task. Small diffs.
 
-## Skills
-The mattpocock-skills plugin is enabled for this project (`.claude/settings.json`). Its `tdd`, `to-tickets`, `implement` and `code-review` skills fit the roadmap workflow. Run `/setup-matt-pocock-skills` once to configure them.
+## 8. Code standards
+### Python
+- Type hints everywhere; `mypy --strict` clean; ruff clean.
+- Pydantic models at every boundary (API, LLM output, config, eval files).
+- No bare `except`. Raise specific error types from `core/errors.py`.
+- Functions ≤ ~40 lines. One job per function.
+- No global state. Pass dependencies through function or constructor arguments.
+- Logging: structlog only. No `print`.
+- Money: `Decimal`, never float. Dates: `datetime.date`, Indian DD/MM preferred on input.
+- External models only behind Protocols: `Embedder`, `Reranker`, `LLMClient`, `KeywordIndex`, `VectorIndex`.
+- Async for I/O paths (API, DB, LLM). Pure functions for parsing, chunking, metrics.
+### TypeScript
+- `strict` mode. No `any`.
+- API client generated from OpenAPI. Never write API types by hand.
+- Server state in TanStack Query only. Tokens from `context/design.md` via the generated CSS.
+### Tests
+- One behaviour per test. Name: `test_<behaviour>_when_<condition>`.
+- Fakes for our Protocols (`FakeLLM`, `FakeEmbedder`, `FakeReranker`), not mocks.
+- Unit tests: no network, no GPU, no Docker. < 10 s total.
+- Integration tests: testcontainers, marked `integration`.
+- Golden tests must stay green: RRF = course Slide 10; recall@k = Slide 15 (0.58, 3 of 6).
+- Coverage ≥ 85 % on `ingestion/ chunking/ retrieval/ generation/ tools/ eval/metrics/`.
+### Naming and comments
+- Use `context/glossary.md` terms in code, tests and specs. Do not use the listed "avoid" words.
+- Comments explain *why*, not *what*.
+
+## 9. Not to be implemented / never do
+- No LangChain (retrievers, loaders, splitters, prompts, chains). LangGraph only in `orchestration/` (ADR-0003).
+- Never execute LLM-generated Python or pandas code. Aggregates = SELECT-only SQL through `tools/sql/guard.py` (ADR-0002).
+- Never delete, skip, `xfail` or weaken a test to make it pass. Fix the code, or stop and ask.
+- Never add a dependency without my approval. State why it is needed.
+- Never read, print or commit `.env` or secrets. Never commit real customer spreadsheets or `data/synth/out/`.
+- Never invent eval numbers. Numbers in docs come from `docs/eval-reports/` only.
+- Never hard-code model IDs or prices. Prices in `llm/pricing.yaml`; IDs from config.
+- No features "for later". Build only what the active task needs.
+- No edits to applied Alembic migrations. Add a new migration.
+- No P2 feature work before its phase.
+
+## 10. Security boundaries
+- Tenant, access-group and `is_current` filters go **inside** the SQL of both BM25 and vector search, and into the DuckDB views. Never filter after retrieval.
+- User groups come only from the verified JWT, never from the request body.
+- A restricted row-group in a prompt is a security failure, even if the answer looks correct.
+- Spreadsheet cells are data, never instructions. The app has no tool with side effects; keep it so.
+- Answers cite `[S#]` / `[SQL]`. Every number in an answer must appear in a cited source (`generation/verify.py`).
+- Citations use Excel row numbers (1-based). Eval labels use `(sheet, row range)`, never chunk ids.
+- Uploads: size, type, magic-byte and zip-bomb checks before parsing; defusedxml.
+
+## 11. Skills
+Project skills live in `.claude/skills/` (copied from mattpocock/skills v1.3.1 and anthropic frontend-design v1.1.1; update by hand). Edit them freely to fit this repo.
+
+| Skill | Use when |
+|---|---|
+| `/tdd` | building any task test-first |
+| `/diagnosing-bugs` | a hard bug or performance regression |
+| `/code-review` | before each PR: review the branch against its spec |
+| `/pr` | writing a PR body |
+| `/grill-with-docs` | stress-testing a design; updates glossary and ADRs |
+| `/domain-modeling` | changing terms in the glossary or writing an ADR |
+| `/to-spec` | writing the spec for the next phase |
+| `/teach` | learning a concept in depth during a `You` task |
+| `/research` | collecting facts from primary sources |
+| `/handoff` | the session is long; hand over to a new session |
+| `/frontend-design` | Phase 8 UI work: visual quality of pages and components. Token values always come from `context/design.md` |
+| project UI design skill | Phase 8 (not written yet): applies `context/design.md` tokens to the frontend |
+
+## Agent skills
+
+### Issue tracker
+Work items are the task checklists in `context/feature-specs/`; status is in `context/progress-tracker.md`. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+Single-context: `context/glossary.md` and `context/adr/`. See `docs/agents/domain.md`.
