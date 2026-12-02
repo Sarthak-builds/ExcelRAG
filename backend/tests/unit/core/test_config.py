@@ -1,0 +1,37 @@
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from excelrag.core.config import Settings
+
+
+def test_settings_load_from_env_when_env_vars_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@db:5432/excelrag")
+    monkeypatch.setenv("ENV", "test")
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+
+    settings = Settings(_env_file=None)
+
+    assert settings.database_url.get_secret_value() == "postgresql+psycopg://u:p@db:5432/excelrag"
+    assert settings.env == "test"
+    assert settings.log_level == "DEBUG"
+
+
+def test_settings_fail_when_required_var_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+
+    with pytest.raises(ValidationError, match="database_url"):
+        Settings(_env_file=None)
+
+
+def test_settings_env_file_is_repo_root_when_cwd_is_elsewhere(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.chdir(tmp_path)
+
+    env_file = Path(str(Settings.model_config["env_file"]))
+
+    assert env_file.is_absolute()
+    assert env_file.name == ".env"
+    assert (env_file.parent / "backend" / "pyproject.toml").is_file()
