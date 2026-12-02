@@ -130,8 +130,11 @@ Project skills live in `.claude/skills/` (copied from mattpocock/skills v1.3.1 a
 | `/teach` | learning a concept in depth during a `You` task |
 | `/research` | collecting facts from primary sources |
 | `/handoff` | the session is long; hand over to a new session |
-| `/frontend-design` | Phase 8 UI work: visual quality of pages and components. Token values always come from `context/design.md` |
-| project UI design skill | Phase 8 (not written yet): applies `context/design.md` tokens to the frontend |
+| `design-system` | any UI work: loads `context/design.md` tokens, precedence, token→code rules (auto) |
+| `/design-system-create` | fill or change `context/design.md` (start of Phase 8) |
+| `/frontend-design` | layout, visual hierarchy, UI copy — inside the `design.md` limits |
+| `/ui-review` | check built UI against `design.md`, states and accessibility before a PR |
+| `/prototype` | throwaway UI or logic sketch to answer a design question |
 
 ## Agent skills
 
