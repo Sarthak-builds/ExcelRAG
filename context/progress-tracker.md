@@ -19,8 +19,8 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 - testing scope: unit tests only; no integration or end-to-end tests until the user re-enables them (2026-12-03). Spike 0.3 = manual script.
 
 ## Blockers
-- CI `secrets` job failed on PR #5 (2026-12-03): gitleaks-action got 403 listing PR commits. Fix: job permission `pull-requests: read` (in working tree, not yet committed or pushed). The `check` job (lint, test, audit) passed.
-- push-only runs: a push to `phase/**` without a PR started no run (cause unknown). PR runs work. Low impact: every merge goes through a PR.
+- CI `secrets` job failed on PR #5 (2026-12-03): gitleaks-action got 403 listing PR commits. Fix pushed in b6bfb02 (job permission `pull-requests: read`); confirm on the next PR run. The `check` job (lint, test, audit) passed.
+- CI start delay: GitHub starts runs many minutes late, in bursts (2026-12-03: push runs for 5e7319c and 9272b6c appeared together). Push and PR triggers both work. Wait before you judge a run; check with `gh run list`.
 - no branch protection: rulesets need GitHub Pro or a public repo (API 403). User will not upgrade. "CI must pass before merge" is a manual rule: check the PR run before you merge.
 
 ## Phases
