@@ -44,7 +44,8 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Lint + types: `make lint` (ruff + mypy --strict)
 - Format: `make fmt`
 - Data + eval: `make synth` · `make eval ABL=A0` (A0–A5) · `make eval-compare A=<run> B=<run>`
-- Migrations: `make migrate` · new: `make migration m="message"`
+- Migrations (after spec 02): `make migrate` · new: `make migration m="message"`
+- Windows: install GNU make first (`winget install ezwinports.make`).
 
 ## 6. AI workflow rules
 1. **Session start**: read `progress-tracker.md` and the active spec. Read other context files only when the task needs them.
@@ -66,7 +67,8 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Conventional Commits (`feat:`, `fix:`, `test:`, `refactor:`, `docs:`, `chore:`).
 - Merge method: merge commit only (no squash, no rebase) so the branch can continue after a PR.
 - Never commit to or push to `main` directly. Never force-push. CI must pass before merge.
-- Commit after each green test cycle or task. Small diffs.
+- **Always ask before every `git commit`, `git push` and PR creation.** Show what will be committed (files + message) and wait for my explicit yes. Approval covers one action only, never the next one.
+- Keep diffs small; propose a commit after each green test cycle or task.
 
 ## 8. Code standards
 ### Python

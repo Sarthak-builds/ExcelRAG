@@ -6,13 +6,14 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 - phase: 0 — Foundations
 - spec: `context/feature-specs/00-foundations.md`
 - task: 0.1 repo skeleton
-- branch: — (create `phase/00-foundations`)
-- status: not started
+- branch: `docs/bootstrap-prompt` (work not committed; move to `phase/00-foundations`)
+- status: 0.1 built + reviewed, 3 unit tests green, ruff + mypy clean; not committed
 
 ## Next
-1. 0.1 repo skeleton + tooling
-2. 0.2 compose stack
-3. 0.3 pg_search + pgvector spike → ADR
+1. commit docs/settings on `docs/bootstrap-prompt`, PR, merge; then create `phase/00-foundations` and commit 0.1 there
+2. install GNU make (`make test` / `make lint` not run yet)
+3. create root `.env` from `.env.example`
+4. 0.5 CI → 0.4 fakes → 0.2 compose + health → 0.3 spike → ADR-0004
 
 ## Blockers
 - none
@@ -32,4 +33,6 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 9 | polish + extras | no spec |
 
 ## Session log (last 10 only; newest first)
+- 2026-12-02: task 0.1 built; review fixes: `.env` path from repo root, shared LogLevel type, `.python-version` un-ignored.
+- 2026-12-02: grilled spec 00; decisions added to spec; task order changed; deps approved.
 - 2026-12-02: context setup done (CLAUDE.md, context/, ADR 0001–0003, specs 00–03, hooks).

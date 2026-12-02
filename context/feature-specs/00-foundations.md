@@ -14,7 +14,15 @@ A repo skeleton that builds, lints, type-checks and tests in CI, and a local sta
 
 ## Scope
 - In: uv project, package layout, config, logging, OTel bootstrap (console exporter), compose stack, Makefile, CI, pre-commit, fakes, `/healthz`.
-- Out: any RAG logic; frontend (Phase 8); Langfuse (Phase 7).
+- Out: any RAG logic; frontend (Phase 8); Langfuse (Phase 7); Alembic + `make migrate` (Phase 2, first table); `testcontainers` (Phase 3); `hypothesis` (first property test).
+
+## Decisions (grill 2026-12-02)
+- Packages: only what Phase 0 uses — `core/ api/ db/ llm/ indexing/ retrieval/ workers/`. Each later phase adds its own.
+- Settings: `DATABASE_URL` required; `ENV`, `LOG_LEVEL` optional with defaults. No LLM keys or model IDs before Phase 5.
+- Worker: async heartbeat loop (structlog), clean stop on SIGTERM/cancel. Real queue in Phase 2.
+- Tooling: GNU make installed on Windows; one Makefile for local and CI. Python 3.12 pinned by uv (`.python-version`).
+- Approved deps — runtime: fastapi, uvicorn[standard], pydantic-settings, structlog, sqlalchemy[asyncio], psycopg[binary], opentelemetry-sdk, opentelemetry-instrumentation-fastapi. Dev: pytest, pytest-asyncio, httpx, ruff, mypy, pre-commit, pip-audit. Spike group only: numpy.
+- Task order: 0.1 → 0.5 → 0.4 → 0.2 → 0.3 (CI guards every later PR; spike needs the stack).
 
 ## Acceptance criteria
 - Given a fresh clone, when I run `make dev`, then Postgres, API and worker start and `GET /healthz` returns 200.
@@ -29,20 +37,21 @@ Mode: **AI** = AI writes tests + code and explains · **You-test** = you write t
 Tests (TDD order):
 1. `test_settings_load_from_env_when_env_vars_set`
 2. `test_settings_fail_when_required_var_missing`
-Build: `backend/pyproject.toml` (uv), package dirs from arch §16, `core/config.py` (pydantic-settings), `core/logging.py` (structlog JSON), ruff + mypy config, `.pre-commit-config.yaml` (ruff, gitleaks), `Makefile`, `.env.example`.
+Build: `backend/pyproject.toml` (uv), Phase-0 package dirs (see Decisions), `core/config.py` (pydantic-settings), `core/logging.py` (structlog JSON), ruff + mypy config, `.pre-commit-config.yaml` (ruff, gitleaks), `Makefile`, `.env.example`.
 
 ### 0.2 Compose stack + health — AI
 Tests:
 1. `test_healthz_returns_200`
 2. `test_readyz_returns_503_when_db_down` (fake DB dependency)
-Build: `infra/docker-compose.yml` (ParadeDB pinned tag, api, worker), `infra/postgres/init.sql` (extensions), FastAPI app factory, `/healthz`, `/readyz`, `core/telemetry.py` (OTel console exporter).
+3. `test_worker_stops_cleanly_when_cancelled`
+Build: `workers/` heartbeat loop, `infra/docker-compose.yml` (ParadeDB pinned tag, api, worker), `infra/postgres/init.sql` (extensions), FastAPI app factory, `/healthz`, `/readyz`, `core/telemetry.py` (OTel console exporter).
 
 ### 0.3 Spike: pg_search + pgvector in one query — AI (you read the result)
 Time box: half a day. Script in `infra/spikes/` (not production code).
 Check: BM25 score + cosine distance + `access_groups &&` filter in one query; `hnsw.iterative_scan` fills k; pg_search tokenizer keeps `INV/24-25/0412` and a GSTIN intact.
 Output: ADR-0004 "BM25 engine" (pg_search or bm25s fallback) + pinned image tag.
 
-### 0.4 Test doubles — AI
+### 0.4 Test doubles — AI (show the test list to the user before code)
 Tests:
 1. `test_fake_embedder_is_deterministic_and_unit_length`
 2. `test_fake_llm_returns_scripted_replies_in_order`

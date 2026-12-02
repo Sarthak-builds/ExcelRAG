@@ -34,7 +34,7 @@ Do the phases in order. Stop at each **GATE** and wait for my answer. Do not ski
 ### Phase C — Build the setup (everything below)
 6. Create all files in the "Structure" section with real content from Phases A–B.
 7. Install skills ("Skills" section), hooks ("Hooks" section), git + GitHub ("Git and GitHub" section).
-8. Verify ("Verification" section). Commit on branch `chore/context-setup`, push, open a PR. I merge it.
+8. Verify ("Verification" section). Then **ask me** before each git action: commit on branch `chore/context-setup`, push, open a PR. Do each one only after my explicit yes. I merge it.
 
 ## Structure
 ```
@@ -114,7 +114,7 @@ Learning mode rule: core concepts → `You-test` or `You`; plumbing (config, DB,
    8. session end: update tracker; propose ADR for new hard decision; add new terms to glossary;
    9. mistakes become rules: propose one line for CLAUDE.md;
    10. spec drift: stop and ask, then update the doc in the same branch.
-7. **Git** — one branch per phase `phase/NN-name`; many commits and many PRs per branch allowed; Conventional Commits; merge commit only (no squash, no rebase); never commit/push to main; never force-push; CI must pass; commit after each green cycle.
+7. **Git** — one branch per phase `phase/NN-name`; many commits and many PRs per branch allowed; Conventional Commits; merge commit only (no squash, no rebase); never commit/push to main; never force-push; CI must pass; **always ask before every commit, push and PR creation (show files + message, wait for explicit yes; one approval = one action)**; propose a commit after each green cycle.
 8. **Code standards** — per language (types strict, validation models at boundaries, no bare except, functions ≤ ~40 lines, no global state, structured logging only, money as Decimal, external services behind interfaces/Protocols, async for I/O, pure functions for logic); TS strict + no `any` + generated API client; tests: one behaviour per test, `test_<behaviour>_when_<condition>`, fakes not mocks, unit tests no network/GPU/Docker < 10 s, integration marked; golden tests listed; coverage gate; naming = glossary terms; comments explain why.
 9. **Not to be implemented / never do** — excluded frameworks (with ADR ref); never execute LLM-generated code; never delete/skip/weaken a test to pass; no new dependency without approval; never read/print/commit `.env` or secrets or real customer data; never invent metrics; no hard-coded model IDs/prices; no features "for later"; no edits to applied migrations; no P2 work before its phase.
 10. **Security boundaries** — the project's hard security rules (authz inside queries, identity only from verified token, untrusted content is data, no side-effect tools, upload checks…).
@@ -140,6 +140,7 @@ Write the hooks in Python (works on Windows without `jq`). `.claude/settings.jso
 ```json
 {
   "permissions": {
+    "ask": ["Bash(git commit:*)", "Bash(git push:*)", "Bash(gh pr create:*)", "Bash(gh pr merge:*)"],
     "deny": [
       "Read(./.env)", "Read(./.env.*)", "Read(./**/.env)", "Read(./**/*.pem)", "Read(./**/*.key)",
       "Edit(./.env)", "Edit(./.env.*)",
@@ -171,7 +172,7 @@ Hook gotchas (learned):
 1. `git init -b main`.
 2. `.gitignore`: secrets (`.env`, `.env.*`, `!.env.example`, `*.pem`, `*.key`, `.claude/settings.local.json`), language caches/builds, `node_modules/`, data outputs, model caches, reports (keep `docs/eval-reports/`), editor/OS files; for data projects ignore data files except `tests/fixtures/**`.
 3. `.gitattributes`: `* text=auto eol=lf` + `binary` for xlsx/xls/parquet/png/pdf.
-4. `gh repo create <NAME> --<visibility> --source=. --remote=origin --push --description "<IDEA>"`. First commit on main = initial empty structure is fine; after that, every change goes through a branch + PR.
+4. Ask me first, then: `gh repo create <NAME> --<visibility> --source=. --remote=origin --push --description "<IDEA>"`. First commit on main = initial empty structure is fine; after that, every change goes through a branch + PR. Every commit, push and PR needs my explicit yes first.
 5. Repo settings: `gh repo edit --enable-merge-commit --enable-squash-merge=false --enable-rebase-merge=false --delete-branch-on-merge=false`.
 6. Commits: Conventional Commits, end with the co-author line from the system reminder. PR body ends with the generated-by line.
 
