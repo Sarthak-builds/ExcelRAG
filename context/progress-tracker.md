@@ -3,17 +3,18 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 1 — Synthetic data and eval (task 1.1 built; 1.2–1.5 not started)
+- phase: 1 — Synthetic data and eval (tasks 1.1, 1.2 built; 1.3–1.5 not started)
 - spec: `context/feature-specs/01-synthetic-data-and-eval.md`
-- task: none active; next = 1.2 Domain providers
+- task: none active; next = 1.3 Workbook generator (add names, cities, HSN, Hindi headers to `providers_in.py` there)
+- code location: all Python in `backend/src/excelrag/synth/` (decision 2026-12-03, spec and architecture updated); only data files at repo root
 - branch: `phase/01-synthetic-data-and-eval` (from `main` at `551b7f1`; Phase 0 fully merged via PR #9)
-- status: 19 unit tests green; ruff, mypy --strict clean; 1.1 done: `eval/evidence.py` (`EvidenceRef`), `eval/metrics/retrieval.py` (`recall_at_k`, `evidence_coverage`, `mrr`)
+- status: 23 unit tests green; ruff, mypy --strict clean; 1.1 done: `eval/evidence.py` (`EvidenceRef`), `eval/metrics/retrieval.py` (`recall_at_k`, `evidence_coverage`, `mrr`); 1.2 done: `synth/providers_in.py` (`generate_gstin`, `is_valid_gstin`, `format_inr`, `fy_period`; GSTIN checked against the GST portal sample 27AAPFU0939F1ZV)
 - gap: the golden test uses a constructed example with the Slide 15 totals (0.58, 3 of 6), not the slide's six real cases. Replace it when the user gives the cases. Decline questions have empty needed evidence: `recall_at_k` divides by zero, so the runner (1.5) must skip retrieval metrics for them. `EvidenceRef` has no row validation yet; add when 1.5 loads eval files.
 
 ## Next
 1. you: send the six Slide 15 cases (needed rows + returned rows per question)
 2. you: create root `.env` from `.env.example` (set a letters/digits password; same in POSTGRES_PASSWORD and DATABASE_URL); install GNU make (optional)
-3. task 1.2: domain providers (GSTIN checksum, INR format, FY period); plan first, wait for approval
+3. task 1.3: workbook generator (needs `openpyxl` runtime + `pandas` dev; approved in the spec); plan first, wait for approval
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -34,7 +35,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | # | phase | status |
 |---|---|---|
 | 0 | foundations | done; merged (PR #6, #9) |
-| 1 | synthetic data + eval | in progress (1.1 built) |
+| 1 | synthetic data + eval | in progress (1.1, 1.2 built) |
 | 2 | ingestion | not started |
 | 3 | chunking + indexing | not started |
 | 4 | retrieval | no spec |

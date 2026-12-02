@@ -297,7 +297,7 @@ Errors: RFC 7807 problem+json. Rate limit per user. Request id = OTel trace id.
 ## 12. Evaluation
 
 ### 12.1 Data
-`data/synth/generator.py`: seeded; names, cities and codes come from our own lists in `data/synth/providers_in.py` (no Faker) → workbooks + ground-truth JSON.
+`synth/generator.py` (in `backend/src/excelrag/`): seeded; names, cities and codes come from our own lists in `synth/providers_in.py` (no Faker) → workbooks + ground-truth JSON.
 - `GST_Sales_FY24-25.xlsx`: B2B/B2C invoices, credit notes, valid GSTINs, CGST+SGST vs IGST, HSN.
 - `Inventory_Mar25.xlsx`: SKUs, warehouses, stock, reorder levels, lakh-format valuation.
 - `Ledger_FY24-25.xlsx`: Dr/Cr entries, party ledgers, balances.
@@ -411,10 +411,11 @@ ExcelRAG/
 │  │  ├─ tools/sql/ (catalog, generator, guard, executor)    orchestration/ (graph, state)
 │  │  ├─ generation/ (prompt, answer, verify, decline)       llm/ (base, anthropic_client, fake, pricing, pricing.yaml)
 │  │  ├─ services/   workers/ (queue, ingest_worker)
+│  │  ├─ synth/ (providers_in, generator, templates, config.yaml)
 │  │  └─ eval/ (dataset, runner, ablations, judge, ragas_adapter, report, metrics/)
 │  └─ tests/ unit/ integration/ api/ eval/ fixtures/ conftest.py
 ├─ frontend/  (src/{api,components,features/{workbooks,ask,debugger,evals},lib}, tests/, e2e/)
-├─ data/synth/  data/eval/
+├─ data/  (synth/out/ gitignored, eval/questions.v1.jsonl: data files only, no code)
 ├─ infra/  (docker-compose.yml, compose.observability.yml, otel-collector.yaml, postgres/init.sql)
 ├─ docs/  (agents/, eval-reports/, learning/)
 └─ .github/workflows/ci.yml   Makefile   README.md

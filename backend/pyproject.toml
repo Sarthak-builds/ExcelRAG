@@ -37,7 +37,9 @@ src = ["src", "tests"]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "BLE", "RUF", "SIM", "PT", "ASYNC"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "S311"]
+# Seeded, reproducible test data on purpose; nothing here is a secret.
+"src/excelrag/synth/**" = ["S311"]
 
 [tool.mypy]
 strict = true

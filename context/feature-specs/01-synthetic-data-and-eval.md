@@ -25,6 +25,7 @@ A seeded generator that writes realistic, messy workbooks with exact ground trut
 - Metrics: one function per metric, `k` is an argument. A needed range counts as found when a returned range overlaps at least one of its rows. hit@1 = `recall_at_k` with k=1.
 - All tasks are mode `AI` (CLAUDE.md §6.3).
 - The stub pipeline for `make eval` is our own fake, not a mock.
+- Code location: all Python lives in `backend/src/excelrag/synth/` (so tests, ruff, mypy and CI cover it). Only data files stay at the repo root: `data/synth/out/` and `data/eval/questions.v1.jsonl`. Paths in task `Build:` lines are relative to `backend/src/excelrag/`.
 
 ## Acceptance criteria
 - Given seed 42, when the generator runs twice, then the output files are byte-identical.
@@ -48,7 +49,7 @@ Tests:
 1. `test_gstin_generator_produces_valid_checksum`
 2. `test_inr_formatter_uses_indian_grouping` (`1,23,456.78`)
 3. `test_fy_period_starts_1_april`
-Build: `data/synth/providers_in.py` (GSTIN, HSN, PAN, Indian names/cities, lakh formats, Hindi headers).
+Build: `synth/providers_in.py` (GSTIN, HSN, PAN, Indian names/cities, lakh formats, Hindi headers).
 
 ### 1.3 Workbook generator — AI
 Tests:
@@ -56,14 +57,14 @@ Tests:
 2. `test_ground_truth_totals_match_written_file`
 3. `test_messiness_switches_produce_merged_cells_hindi_headers_totals_rows`
 4. `test_v2_workbook_differs_from_v1_in_listed_rows_only`
-Build: `data/synth/generator.py`, `data/synth/config.yaml` → `data/synth/out/` (gitignored).
+Build: `synth/generator.py`, `synth/config.yaml` → `data/synth/out/` (gitignored).
 
 ### 1.4 Question set v1 — AI writes templates, you review 10 questions by hand
 Tests:
 1. `test_every_question_validates_against_schema`
 2. `test_needed_evidence_points_to_existing_rows`
 3. `test_category_counts_match_plan`
-Build: `data/eval/templates.py`, `data/eval/questions.v1.jsonl` (30: codes, semantic, aggregate, decline, stale, access, injection; ~30 % Hindi/Hinglish).
+Build: `synth/templates.py`, `data/eval/questions.v1.jsonl` (30: codes, semantic, aggregate, decline, stale, access, injection; ~30 % Hindi/Hinglish).
 
 ### 1.5 Eval runner + report — AI
 Tests:
