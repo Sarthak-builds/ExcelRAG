@@ -34,17 +34,17 @@ Details: `architecture.md` §1.
 ## 5. Commands
 Most targets exist after spec 00. Update this list when the Makefile changes.
 - Setup: `uv sync --directory backend` · `cp .env.example .env`
-- Run stack: `make dev` (Postgres + API + worker) → API docs at http://localhost:8000/docs
-- Run API only: `uv run --directory backend uvicorn excelrag.api.main:app --reload`
-- Run worker: `make worker`
+- Run stack: `make dev` (Postgres + API + worker; Docker running, root `.env` needed) → API docs at http://localhost:8000/docs · stop: `make down`
+- Run API only: `uv run --directory backend uvicorn --factory excelrag.api.main:build_app --reload`
+- Run worker on the host: `make worker`
 - Frontend (Phase 8): `npm --prefix frontend run dev` → http://localhost:5173
 - Unit tests: `make test` or `uv run --directory backend pytest tests/unit -q`
 - One test: `uv run --directory backend pytest tests/unit/path/test_x.py::test_name -q`
-- Integration tests (Docker needed): `make test-int`
+- Integration tests: not built (unit tests only for now; `make test-int` does not exist yet)
 - Lint + types: `make lint` (ruff + mypy --strict)
 - Format: `make fmt`
 - Dependency audit: `make audit` (pip-audit; CI runs it)
-- Data + eval: `make synth` · `make eval ABL=A0` (A0–A5) · `make eval-compare A=<run> B=<run>`
+- Data + eval (after spec 01): `make synth` · `make eval ABL=A0` (A0–A5) · `make eval-compare A=<run> B=<run>`
 - Migrations (after spec 02): `make migrate` · new: `make migration m="message"`
 - Windows: install GNU make first (`winget install ezwinports.make`).
 
@@ -72,6 +72,11 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Keep diffs small; propose a commit after each green test cycle or task.
 
 ## 8. Code standards
+### Architecture
+- Style: layered packages, one per pipeline stage (`architecture.md` §3, §16). Imports point down only: `api → services → {orchestration, retrieval, routing, tools, generation} → {indexing, llm} → db`. The frontend is feature-based (`src/features/`).
+- Single source of truth: every fact lives in one place. Other code imports it and never copies it. Examples: settings in `core/config.py`, errors in `core/errors.py`, prices in `llm/pricing.yaml`, the access-group filter in `retrieval/filters.py`, API types generated from OpenAPI, domain terms in `context/glossary.md`. In docs, one file owns each fact and other files link to it.
+- Separation of concerns: one module = one concern. Each concern has its own dedicated module or file. No catch-all `utils`, `helpers` or `common` files. Routers hold no business logic (they call `services/`). Business logic holds no HTTP or DB detail.
+- A new concern gets a new file. Same fact in two places: stop and merge it into one.
 ### Python
 - Type hints everywhere; `mypy --strict` clean; ruff clean.
 - Pydantic models at every boundary (API, LLM output, config, eval files).
@@ -98,7 +103,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Comments explain *why*, not *what*.
 
 ## 9. Not to be implemented / never do
-- No LangChain (retrievers, loaders, splitters, prompts, chains). LangGraph only in `orchestration/` (ADR-0003).
+- LangChain is allowed (decision 2026-12-03). Adding the package still needs my approval (see below). Keep it behind our Protocols and inside one dedicated module: its types never leak into other modules. LangGraph stays in `orchestration/`.
 - Never execute LLM-generated Python or pandas code. Aggregates = SELECT-only SQL through `tools/sql/guard.py` (ADR-0002).
 - Never delete, skip, `xfail` or weaken a test to make it pass. Fix the code, or stop and ask.
 - Never add a dependency without my approval. State why it is needed.
