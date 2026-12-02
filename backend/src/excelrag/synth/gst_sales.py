@@ -18,6 +18,7 @@ from excelrag.synth.stable_zip import save_stable
 
 FILE_NAME = "GST_Sales_FY24-25.xlsx"
 V2_DIR = "v2"  # a new upload of the same workbook keeps its file name
+V2_FILE_NAME = f"{V2_DIR}/{FILE_NAME}"
 HEADERS = ("Invoice No", "Date", "Buyer GSTIN", "Taxable Value", "CGST", "SGST", "IGST", "Total")
 _RATES = (Decimal("5"), Decimal("12"), Decimal("18"))
 

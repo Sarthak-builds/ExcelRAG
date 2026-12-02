@@ -1,0 +1,7 @@
+from pathlib import Path
+
+# Repo-level locations. One place, so no other module counts `parents[...]` on its own.
+REPO_ROOT = Path(__file__).resolve().parents[4]
+SYNTH_OUT_DIR = REPO_ROOT / "data" / "synth" / "out"  # gitignored
+QUESTIONS_FILE = REPO_ROOT / "data" / "eval" / "questions.v1.jsonl"  # committed: the fixed eval set
+EVAL_REPORTS_DIR = REPO_ROOT / "docs" / "eval-reports"

@@ -1,15 +1,16 @@
-from pathlib import Path
 from typing import Literal
 
 from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from excelrag.core.paths import REPO_ROOT
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
 # Absolute, so the repo-root `.env` loads whatever the working directory is
 # (`uv run --directory backend` starts in backend/). In a container the path
 # does not exist and real environment variables are used instead.
-REPO_ROOT_ENV_FILE = Path(__file__).resolve().parents[4] / ".env"
+REPO_ROOT_ENV_FILE = REPO_ROOT / ".env"
 
 
 class Settings(BaseSettings):

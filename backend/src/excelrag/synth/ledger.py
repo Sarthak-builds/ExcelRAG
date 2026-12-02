@@ -21,6 +21,24 @@ _PARTIES = (
 )
 
 
+_EMPLOYEES = (
+    ("Ramesh Kulkarni", "Accountant"),
+    ("Neha Joshi", "Store Manager"),
+    ("Amit Deshmukh", "Sales Executive"),
+    ("Priya Nair", "HR Executive"),
+    ("Sanjay Rao", "Driver"),
+)
+
+
+@dataclass(frozen=True)
+class Salary:
+    """A row of the restricted Salaries sheet (access group `hr`)."""
+
+    employee: str
+    designation: str
+    monthly_salary: Decimal
+
+
 @dataclass(frozen=True)
 class Entry:
     entry_date: date
@@ -48,6 +66,12 @@ def build_entries(rng: random.Random, count: int) -> list[Entry]:
     return entries
 
 
+def build_salaries(rng: random.Random) -> list[Salary]:
+    return [
+        Salary(name, role, Decimal(rng.randint(150_000, 900_000)) / 10) for name, role in _EMPLOYEES
+    ]
+
+
 def column_totals(entries: list[Entry]) -> dict[str, Decimal]:
     return {
         "Dr": sum((e.dr or Decimal(0) for e in entries), Decimal(0)),
@@ -55,12 +79,16 @@ def column_totals(entries: list[Entry]) -> dict[str, Decimal]:
     }
 
 
-def write_ledger_workbook(entries: list[Entry], out_dir: Path) -> str:
+def write_ledger_workbook(entries: list[Entry], salaries: list[Salary], out_dir: Path) -> str:
     workbook = Workbook()
     sheet = workbook.create_sheet("Ledger")
     del workbook["Sheet"]  # the default empty sheet
     sheet.append(list(_HEADERS))
     for e in entries:
         sheet.append([e.entry_date, e.voucher_no, e.party, e.dr, e.cr])
+    restricted = workbook.create_sheet("Salaries")
+    restricted.append(["Employee", "Designation", "Monthly Salary"])
+    for p in salaries:
+        restricted.append([p.employee, p.designation, p.monthly_salary])
     save_stable(workbook, out_dir / FILE_NAME)
     return FILE_NAME

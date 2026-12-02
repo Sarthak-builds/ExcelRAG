@@ -1,0 +1,5 @@
+from excelrag.core.paths import QUESTIONS_FILE, SYNTH_OUT_DIR
+from excelrag.synth.config import SynthConfig
+from excelrag.synth.runner import write_all
+
+write_all(SynthConfig(), SYNTH_OUT_DIR, QUESTIONS_FILE)
