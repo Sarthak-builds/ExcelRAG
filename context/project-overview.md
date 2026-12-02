@@ -33,7 +33,7 @@ Values are filled from eval runs only (`docs/eval-reports/`).
 | Decline F1 | ≥ 0.85 |
 | Restricted-content leaks | 0 (hard gate) |
 | End-to-end success | A0 [X]% → A5 [Y]% |
-| Eval set size | [N] ≈ 150 questions |
+| Eval set size | [N] ≈ 150 questions (v1 = 30 in Phase 1; grows to 150 by Phase 7) |
 | p95 lookup latency without generation | < 600 ms |
 | p95 time to first token | < 2.5 s |
 

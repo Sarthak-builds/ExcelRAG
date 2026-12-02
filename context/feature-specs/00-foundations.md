@@ -32,7 +32,7 @@ A repo skeleton that builds, lints, type-checks and tests in CI, and a local sta
 - Given `FakeEmbedder`, when the same text is embedded twice, then the vectors are equal and unit length.
 
 ## Tasks (one task = one session)
-Mode: **AI** = AI writes tests + code and explains · **You-test** = you write tests, AI writes code · **You** = you write both, AI hints and reviews.
+Mode: **AI** = AI writes tests + code and explains. All tasks are `AI` (decision 2026-12-03).
 
 ### 0.1 Repo skeleton + tooling — AI
 Tests (TDD order):

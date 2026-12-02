@@ -7,7 +7,7 @@ This repo has no separate issue tracker. Work is tracked in two places:
 
 ## When a skill says "publish to the issue tracker"
 - A new spec: create `context/feature-specs/NN-<slug>.md` with the template of the existing specs (≤ 150 lines). Add it to the phase table in `context/project-overview.md` and `context/progress-tracker.md`.
-- New tickets for an existing spec: add `### N.M` tasks to that spec's `## Tasks` section, each with a TDD test list and a mode (`AI`, `You-test`, `You`).
+- New tickets for an existing spec: add `### N.M` tasks to that spec's `## Tasks` section, each with a TDD test list and the mode `AI` (the only mode since 2026-12-03).
 
 ## When a skill says "fetch the relevant ticket"
 Read the active spec named in `context/progress-tracker.md`, and the task named there. The user may also pass a spec path and task number.

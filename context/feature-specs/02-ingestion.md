@@ -26,7 +26,7 @@ Turn any messy workbook into a clean `ParsedWorkbook`: tables found, headers det
 - Given a file > 50 MB or with a zip-bomb ratio, then parsing stops with a clear error before full decompression.
 
 ## Tasks (one task = one session)
-### 2.1 Indian number parsing — You-test
+### 2.1 Indian number parsing — AI
 Tests: table-driven cases from arch §4.5; Hypothesis `parse_inr(format_inr(x)) == x`; invalid input → typed error.
 Build: `ingestion/normalize/numbers_inr.py`.
 
@@ -34,7 +34,7 @@ Build: `ingestion/normalize/numbers_inr.py`.
 Tests: Excel serials; DD/MM preferred; `1-Apr-24`; per-column vote; ambiguity flag; `FY 2024-25`, `Q2 FY25` ranges.
 Build: `ingestion/normalize/dates.py`.
 
-### 2.3 Identifiers — You-test
+### 2.3 Identifiers — AI
 Tests: GSTIN valid/invalid checksum; state code → state; HSN, PAN, invoice patterns; codes extracted unchanged.
 Build: `ingestion/normalize/identifiers.py`.
 
@@ -42,7 +42,7 @@ Build: `ingestion/normalize/identifiers.py`.
 Tests: English, Devanagari, Hinglish → same canonical; unmapped keeps raw; lexicon file validates.
 Build: `ingestion/normalize/columns_i18n.py`, `lexicon/columns.yaml`.
 
-### 2.5 Merged cells — You-test
+### 2.5 Merged cells — AI
 Tests (hand-made fixtures): spanning header; spanning row label; merged block inside data.
 Build: `ingestion/merged_cells.py`.
 
@@ -50,7 +50,7 @@ Build: `ingestion/merged_cells.py`.
 Tests: two tables; title row → `table_title`; totals row flagged; notes below table ignored.
 Build: `ingestion/segmenter.py`.
 
-### 2.7 Header detection — You-test
+### 2.7 Header detection — AI
 Tests: header on row 1; header on row 4 under a title; two-row header joined with `›`; duplicate/empty names; confidence value.
 Build: `ingestion/header_detect.py`.
 
