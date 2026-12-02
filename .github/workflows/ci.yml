@@ -1,6 +1,7 @@
 name: CI
 
 on:
+  workflow_dispatch:
   pull_request:
     branches: [main]
   push:
@@ -30,6 +31,10 @@ jobs:
 
   secrets:
     runs-on: ubuntu-latest
+    # gitleaks-action lists the commits of a PR through the API on pull_request events.
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       # Full history, so a secret in an old commit is found too.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
