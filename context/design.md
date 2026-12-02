@@ -1,6 +1,6 @@
 # ExcelRAG — UI Design System
 
-Status: placeholder. Fill at the start of Phase 8, together with the UI design skill.
+Status: placeholder. Fill at the start of Phase 8 with `/design-system-create`. The `design-system` skill applies it.
 This file is the source of truth for token values. The design skill generates `frontend/src/styles/tokens.css` and the Tailwind theme from it. Do not edit the generated files by hand.
 
 ## Principles
