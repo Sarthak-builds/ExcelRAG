@@ -51,10 +51,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 ## 6. AI workflow rules
 1. **Session start**: read `progress-tracker.md` and the active spec. Read other context files only when the task needs them.
 2. **One task per session.** Tasks are listed in the active spec. Do not start the next task without my approval.
-3. **Learning mode**: each task has a mode in its spec.
-   - `AI`: you write tests and code. Before each red→green step, explain the concept in ≤ 5 lines with the course slide.
-   - `You-test`: I write the tests. Explain the concept and the test list, then wait for my tests. Then write the code.
-   - `You`: I write tests and code. Explain, give hints when I ask, review my code. Do not write the solution unless I ask.
+3. **Learning mode** (decision 2026-12-03): every task is `AI`. You write the tests and the code. Before each red→green step, explain the concept in ≤ 5 lines with the course slide. I write code only when I ask.
 4. **Plan first** for any change larger than one small edit. Show the plan. Wait for approval.
 5. **TDD**: one failing test → minimum code to pass → refactor. Run the test and show it fail before you write the code.
 6. **Verify before "done"**: run unit tests, `make lint` and the relevant integration tests. Show the result. Never say "done" without output.

@@ -26,15 +26,15 @@ Turn a `ParsedWorkbook` into row-groups with contextual headers, embed them, and
 - Given chunk records, then each has tenant, access groups, version, dates, sheet, rows, codes, content hash.
 
 ## Tasks (one task = one session)
-### 3.1 Row rendering — You
+### 3.1 Row rendering — AI
 Tests: `key: value` line per row; empty cells omitted; `—` for meaningful empty tax columns; display values used; snapshot per fixture.
 Build: `chunking/render.py`.
 
-### 3.2 Row-grouping — You
+### 3.2 Row-grouping — AI
 Tests (Hypothesis for invariants): every row covered; header present; ≤ budget; 1-row overlap; overlong row split by columns; group-by boundary option.
 Build: `chunking/row_group.py`, `chunking/tokens.py`.
 
-### 3.3 Embedder — You-test
+### 3.3 Embedder — AI
 Tests (fake + one marked slow test with the real model): batch order kept; unit length; same text → same vector; query vs passage mode if the model needs it.
 Build: `indexing/embedder.py` (bge-m3).
 
@@ -46,7 +46,7 @@ Build: `db/models.py`, `db/session.py`, Alembic migration.
 Tests (integration): upsert by content hash; tenant isolation on write; bulk insert of 10k row-groups < budget.
 Build: `indexing/repository.py`.
 
-### 3.6 Versioning + incremental re-embed — You-test
+### 3.6 Versioning + incremental re-embed — AI
 Tests (integration): atomic current-version flip; `effective_to` set; unchanged hashes reuse embeddings; failed indexing leaves old version current.
 Build: `indexing/versioning.py`.
 

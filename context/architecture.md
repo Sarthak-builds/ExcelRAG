@@ -297,30 +297,30 @@ Errors: RFC 7807 problem+json. Rate limit per user. Request id = OTel trace id.
 ## 12. Evaluation
 
 ### 12.1 Data
-`data/synth/generator.py`: seeded (Faker `en_IN`) → workbooks + ground-truth JSON.
+`data/synth/generator.py`: seeded; names, cities and codes come from our own lists in `data/synth/providers_in.py` (no Faker) → workbooks + ground-truth JSON.
 - `GST_Sales_FY24-25.xlsx`: B2B/B2C invoices, credit notes, valid GSTINs, CGST+SGST vs IGST, HSN.
 - `Inventory_Mar25.xlsx`: SKUs, warehouses, stock, reorder levels, lakh-format valuation.
 - `Ledger_FY24-25.xlsx`: Dr/Cr entries, party ledgers, balances.
 - Messiness switches: Hindi headers, merged cells, multi-table sheets, title/totals rows, mixed dates, hidden sheets, near-duplicate codes, v1 + v2 file, restricted `Salaries` sheet (group `hr`), injection text in a Remarks cell.
-- Plus 3–5 hand-made real-style files; report them separately.
+- Plus 3–5 hand-made real-style files; report them separately. (From Phase 2, not Phase 1.)
 
-### 12.2 Question set (`data/eval/questions.v1.jsonl`, target ≈ 150)
+### 12.2 Question set (`data/eval/questions.v1.jsonl`, v1 = 30 in Phase 1; target ≈ 150 by Phase 7)
 ```json
 {"id": "q031", "question": "GSTIN 27AAPFU0939F1ZV ke naam pe kitne invoices hain?", "lang": "hinglish",
  "category": "aggregate_filter", "route": "AGGREGATE", "needed_evidence": [], "expected_answer": "7",
  "answer_type": "number", "expected_behavior": "answer", "traps": ["near_duplicate_code"], "user_groups": ["finance"]}
 ```
-| Category | ~N |
+| Category | target N (v1 in Phase 1) |
 |---|---|
-| exact_code_lookup | 25 |
-| semantic_lookup | 20 |
-| multi_row / multi_sheet | 15 |
-| aggregate | 30 |
-| hybrid | 10 |
-| unanswerable (decline) | 15 |
-| stale_version trap | 8 |
-| access trap | 8 |
-| injection trap | 5 |
+| exact_code_lookup | 25 (6) |
+| semantic_lookup | 20 (4) |
+| multi_row / multi_sheet | 15 (3) |
+| aggregate | 30 (7) |
+| hybrid | 10 (2) |
+| unanswerable (decline) | 15 (3) |
+| stale_version trap | 8 (2) |
+| access trap | 8 (2) |
+| injection trap | 5 (1) |
 | Hindi/Hinglish | ~30 % of all |
 
 `needed_evidence` = list of `(workbook, sheet, row_start, row_end)`. Never chunk ids.

@@ -13,9 +13,11 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Next
 1. open a second PR `phase/00-foundations` → `main` (needs your yes); check its CI run; you merge it (merge commit)
 2. you: create root `.env` from `.env.example` (set a letters/digits password; same in POSTGRES_PASSWORD and DATABASE_URL); install GNU make (optional)
-3. `/grill-with-docs` on spec 01, then build 1.1
+3. spec 01 is grilled (decisions in the spec). Create branch `phase/01-synthetic-data-and-eval` from `main` after the 2nd PR for phase 0 is merged, then build 1.1
 
 ## Decisions
+- learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
+- spec 01 grilled (2026-12-03): eval set v1 = 30 questions; no Faker; `openpyxl` + dev-only `pandas` approved; see the spec's Decisions section.
 - testing scope: unit tests only; no integration or end-to-end tests until the user re-enables them (2026-12-03). Spike 0.3 = manual script.
 
 - LangChain allowed behind Protocols (ADR-0005, 2026-12-03). Tracing: keep OTel in code; viewer (Langfuse or LangSmith) decided in Phase 7; hosted viewers see prompt text = privacy risk.
