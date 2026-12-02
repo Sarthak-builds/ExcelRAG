@@ -18,7 +18,7 @@ It is also a learning project: each layer teaches one RAG concept. Build order: 
 | `context/adr/NNNN-*.md` | accepted decisions + reasons | before changing anything an ADR covers |
 | `context/design.md` | UI tokens + components | UI work only (Phase 8) |
 | `docs/eval-reports/` | measured eval results | quoting any metric |
-| `docs/agents/` | Matt Pocock skill config | used by those skills |
+| `docs/agents/` | config for the engineering skills in `.claude/skills/` | used by those skills |
 
 Do not load `docs/learning/` (my personal notes).
 
@@ -116,6 +116,8 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Uploads: size, type, magic-byte and zip-bomb checks before parsing; defusedxml.
 
 ## 11. Skills
+Project skills live in `.claude/skills/` (copied from mattpocock/skills v1.3.1 and anthropic frontend-design v1.1.1; update by hand). Edit them freely to fit this repo.
+
 | Skill | Use when |
 |---|---|
 | `/tdd` | building any task test-first |
