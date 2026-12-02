@@ -5,15 +5,15 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Now
 - phase: 0 — Foundations
 - spec: `context/feature-specs/00-foundations.md`
-- task: 0.1 repo skeleton
-- branch: `docs/bootstrap-prompt` (work not committed; move to `phase/00-foundations`)
-- status: 0.1 built + reviewed, 3 unit tests green, ruff + mypy clean; not committed
+- task: 0.5 CI built (run pending); 0.1 done; 0.4 fakes next
+- branch: `phase/00-foundations` (from main, clean)
+- status: 0.1 merged to main (PR #4); 0.5 workflow + `make audit` written, committed, not yet run on GitHub
 
 ## Next
-1. commit docs/settings on `docs/bootstrap-prompt`, PR, merge; then create `phase/00-foundations` and commit 0.1 there
-2. install GNU make (`make test` / `make lint` not run yet)
-3. create root `.env` from `.env.example`
-4. 0.5 CI → 0.4 fakes → 0.2 compose + health → 0.3 spike → ADR-0004
+1. push branch, check first CI run; set `main` branch rule: require CI check (user, GitHub setting)
+2. 0.4 fakes → 0.2 compose + health → 0.3 spike → ADR-0004
+3. install GNU make (`make test` / `make lint` not run yet)
+4. create root `.env` from `.env.example` (needed from 0.2)
 
 ## Blockers
 - none
@@ -21,7 +21,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Phases
 | # | phase | status |
 |---|---|---|
-| 0 | foundations | not started |
+| 0 | foundations | in progress (0.1 done) |
 | 1 | synthetic data + eval | not started |
 | 2 | ingestion | not started |
 | 3 | chunking + indexing | not started |
@@ -33,6 +33,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 9 | polish + extras | no spec |
 
 ## Session log (last 10 only; newest first)
+- 2026-12-02: PR #3 and #4 merged; created `phase/00-foundations`; grilled task 0.5 (CI).
 - 2026-12-02: task 0.1 built; review fixes: `.env` path from repo root, shared LogLevel type, `.python-version` un-ignored.
 - 2026-12-02: grilled spec 00; decisions added to spec; task order changed; deps approved.
 - 2026-12-02: context setup done (CLAUDE.md, context/, ADR 0001–0003, specs 00–03, hooks).

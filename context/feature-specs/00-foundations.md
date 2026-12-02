@@ -23,6 +23,7 @@ A repo skeleton that builds, lints, type-checks and tests in CI, and a local sta
 - Tooling: GNU make installed on Windows; one Makefile for local and CI. Python 3.12 pinned by uv (`.python-version`).
 - Approved deps — runtime: fastapi, uvicorn[standard], pydantic-settings, structlog, sqlalchemy[asyncio], psycopg[binary], opentelemetry-sdk, opentelemetry-instrumentation-fastapi. Dev: pytest, pytest-asyncio, httpx, ruff, mypy, pre-commit, pip-audit. Spike group only: numpy.
 - Task order: 0.1 → 0.5 → 0.4 → 0.2 → 0.3 (CI guards every later PR; spike needs the stack).
+- CI (0.5, grill 2026-12-03): runs the Makefile targets; triggers = PR to `main` + push to `phase/**`; `permissions: contents: read`; `concurrency` cancels older runs; ubuntu-latest + Python from `backend/.python-version`; every action pinned by commit SHA; gitleaks scans full history; pip-audit fails on any known vulnerability (ignore one ID only with a written reason); no coverage gate until Phase 2; no integration job until Phase 3. Required-check rule on `main` = a GitHub setting, set by the user.
 
 ## Acceptance criteria
 - Given a fresh clone, when I run `make dev`, then Postgres, API and worker start and `GET /healthz` returns 200.
@@ -59,7 +60,8 @@ Tests:
 Build: Protocols in `llm/base.py`, `indexing/embedder.py`, `retrieval/rerank.py`; fakes next to them.
 
 ### 0.5 CI — AI
-Build: `.github/workflows/ci.yml`: uv sync, ruff, mypy --strict, pytest unit, gitleaks, pip-audit. Integration job placeholder (testcontainers) for Phase 3.
+Build: `.github/workflows/ci.yml`: uv sync, `make lint`, `make test`, `make audit` (pip-audit), gitleaks (full history). No integration job yet: added in Phase 3 with the first integration test.
+Check: no unit-test seam exists for a workflow file. The check is a real Actions run on the branch.
 
 ## Interfaces
 `Embedder.embed(texts) -> list[Vector]`, `Reranker.score(query, texts) -> list[float]`, `LLMClient.complete(messages, schema?) -> LLMResult(text|json, usage)`.

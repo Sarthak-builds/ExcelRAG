@@ -1,7 +1,7 @@
 # Targets are added by the task that needs them (see context/feature-specs/).
 UV := uv run --directory backend
 
-.PHONY: setup test lint fmt
+.PHONY: setup test lint fmt audit
 
 setup:
 	uv sync --directory backend
@@ -18,3 +18,7 @@ lint:
 fmt:
 	$(UV) ruff format .
 	$(UV) ruff check --fix .
+
+# --skip-editable: our own package is not on PyPI, so it cannot be audited.
+audit:
+	$(UV) pip-audit --skip-editable

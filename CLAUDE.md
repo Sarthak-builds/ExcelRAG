@@ -43,6 +43,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Integration tests (Docker needed): `make test-int`
 - Lint + types: `make lint` (ruff + mypy --strict)
 - Format: `make fmt`
+- Dependency audit: `make audit` (pip-audit; CI runs it)
 - Data + eval: `make synth` · `make eval ABL=A0` (A0–A5) · `make eval-compare A=<run> B=<run>`
 - Migrations (after spec 02): `make migrate` · new: `make migration m="message"`
 - Windows: install GNU make first (`winget install ezwinports.make`).
