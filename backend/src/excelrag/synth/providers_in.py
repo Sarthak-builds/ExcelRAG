@@ -23,6 +23,12 @@ def is_valid_gstin(gstin: str) -> bool:
     )
 
 
+def corrupt_gstin(gstin: str) -> str:
+    """The same GSTIN with a wrong check character: a typo that the checksum catches."""
+    wrong = _CHECK_ALPHABET[(_CHECK_ALPHABET.index(gstin[14]) + 1) % 36]
+    return gstin[:14] + wrong
+
+
 def generate_gstin(rng: random.Random) -> str:
     pan = (
         "".join(rng.choices(string.ascii_uppercase, k=5))
@@ -46,3 +52,17 @@ def format_inr(amount: Decimal) -> str:
 def fy_period(start_year: int) -> tuple[date, date]:
     """Financial year "FY start_year-(start_year+1)": 1 April to 31 March."""
     return date(start_year, 4, 1), date(start_year + 1, 3, 31)
+
+
+# Hindi column headers, keyed by the English header the generator writes.
+HINDI_HEADERS = {
+    "Invoice No": "चालान संख्या",
+    "Date": "दिनांक",
+    "Buyer GSTIN": "खरीदार GSTIN",
+    "Taxable Value": "कर योग्य मूल्य",
+    "CGST": "CGST",
+    "SGST": "SGST",
+    "IGST": "IGST",
+    "Total": "कुल राशि",
+}
+HINDI_TOTALS_LABEL = "कुल"

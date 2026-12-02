@@ -8,3 +8,11 @@ class SynthConfig(BaseModel):
 
     seed: int = 42
     invoices: int = 200
+    skus: int = 60
+    ledger_entries: int = 150
+    # Typos on purpose: buyer GSTINs with a wrong check character. Listed in ground truth.
+    invalid_gstins: int = 2
+    # Messiness switches: each one adds a layout that breaks naive parsers.
+    merged_title: bool = False
+    hindi_headers: bool = False
+    totals_row: bool = False

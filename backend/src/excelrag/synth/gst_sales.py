@@ -1,16 +1,24 @@
 import random
-from dataclasses import dataclass
-from datetime import date, datetime
+from dataclasses import dataclass, replace
+from datetime import date
 from decimal import Decimal
 from pathlib import Path
 
 from openpyxl import Workbook
 
-from excelrag.synth.providers_in import fy_period, generate_gstin
-from excelrag.synth.stable_zip import make_zip_stable
+from excelrag.synth.config import SynthConfig
+from excelrag.synth.providers_in import (
+    HINDI_HEADERS,
+    HINDI_TOTALS_LABEL,
+    corrupt_gstin,
+    fy_period,
+    generate_gstin,
+)
+from excelrag.synth.stable_zip import save_stable
 
 FILE_NAME = "GST_Sales_FY24-25.xlsx"
-_FIXED_TIME = datetime(2025, 1, 1)
+V2_DIR = "v2"  # a new upload of the same workbook keeps its file name
+HEADERS = ("Invoice No", "Date", "Buyer GSTIN", "Taxable Value", "CGST", "SGST", "IGST", "Total")
 _RATES = (Decimal("5"), Decimal("12"), Decimal("18"))
 
 
@@ -63,14 +71,50 @@ def column_totals(invoices: list[Invoice]) -> dict[str, Decimal]:
     }
 
 
-def write_gst_workbook(invoices: list[Invoice], out_dir: Path) -> str:
+def corrupt_gstins(
+    rng: random.Random, invoices: list[Invoice], count: int
+) -> tuple[list[Invoice], list[str]]:
+    """Give `count` invoices a buyer GSTIN with a wrong check character. Returns their numbers."""
+    picked = sorted(rng.sample(range(len(invoices)), count))
+    corrupted = list(invoices)
+    for i in picked:
+        corrupted[i] = replace(invoices[i], buyer_gstin=corrupt_gstin(invoices[i].buyer_gstin))
+    return corrupted, [invoices[i].invoice_no for i in picked]
+
+
+def data_row(config: SynthConfig, index: int) -> int:
+    """Excel row (1-based) of invoice `index`: optional title row, header row, then data."""
+    return index + 2 + (1 if config.merged_title else 0)
+
+
+def revise_invoices(
+    rng: random.Random, invoices: list[Invoice], count: int
+) -> tuple[list[Invoice], list[int]]:
+    """Make v2: `count` invoices get double amounts (a quantity fix). Returns their indexes."""
+    changed = sorted(rng.sample(range(len(invoices)), count))
+    revised = list(invoices)
+    for i in changed:
+        inv = invoices[i]
+        revised[i] = replace(
+            inv,
+            taxable_value=inv.taxable_value * 2,
+            cgst=inv.cgst * 2,
+            sgst=inv.sgst * 2,
+            igst=inv.igst * 2,
+        )
+    return revised, changed
+
+
+def write_gst_workbook(
+    invoices: list[Invoice], out_dir: Path, config: SynthConfig, name: str = FILE_NAME
+) -> str:
     workbook = Workbook()
-    workbook.properties.created = _FIXED_TIME
     sheet = workbook.create_sheet("Sales")
     del workbook["Sheet"]  # the default empty sheet
-    sheet.append(
-        ["Invoice No", "Date", "Buyer GSTIN", "Taxable Value", "CGST", "SGST", "IGST", "Total"]
-    )
+    if config.merged_title:
+        sheet.append(["GST Sales Register FY 2024-25"])
+        sheet.merge_cells(start_row=1, start_column=1, end_row=1, end_column=len(HEADERS))
+    sheet.append([HINDI_HEADERS[h] if config.hindi_headers else h for h in HEADERS])
     for inv in invoices:
         sheet.append(
             [
@@ -84,8 +128,8 @@ def write_gst_workbook(invoices: list[Invoice], out_dir: Path) -> str:
                 inv.total,
             ]
         )
-    out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / FILE_NAME
-    workbook.save(path)
-    make_zip_stable(path)
-    return FILE_NAME
+    if config.totals_row:
+        label = HINDI_TOTALS_LABEL if config.hindi_headers else "Grand Total"
+        sheet.append([label, None, None, *column_totals(invoices).values()])
+    save_stable(workbook, out_dir / name)
+    return name
