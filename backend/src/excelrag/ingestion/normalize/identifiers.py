@@ -66,10 +66,12 @@ class Code(BaseModel):
 # One pass, in this order, so a PAN inside a GSTIN is not found twice.
 # Invoice numbers are capital letters, then digit groups split by / or -; the last group has
 # 3 or more digits (INV/24-25/0412, INV-2024-0412, SI/0412) or letters and 4 digits (INV0412).
+# One letter is allowed only with two or more digit groups (V/24-25/0010), so `A-123` is no code.
 _CODE_PATTERN = re.compile(
     r"(?P<gstin>(?i:\b\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]\b))"
     r"|(?P<pan>(?i:\b[A-Z]{5}\d{4}[A-Z]\b))"
-    r"|(?P<invoice_no>\b[A-Z]{2,6}(?:(?:[/\-]\d{1,8}){0,2}[/\-]\d{3,8}|\d{4,8})(?!\w))"
+    r"|(?P<invoice_no>\b(?:[A-Z]{2,6}(?:(?:[/\-]\d{1,8}){0,2}[/\-]\d{3,8}|\d{4,8})"
+    r"|[A-Z](?:[/\-]\d{1,8}){1,2}[/\-]\d{3,8})(?!\w))"
 )
 
 

@@ -358,7 +358,7 @@ Judge calibration: ≥ 50 hand labels (`data/eval/human_labels.jsonl`); report C
 ### 12.4 Ablations
 | ID | Config |
 |---|---|
-| A0 | fixed 500-token chunks of `df.to_string()`, vector only, no filters |
+| A0 | fixed 500-token chunks of `df.to_string()`-style text (own renderer, no pandas), vector only, no filters |
 | A1 | + row-group chunks with contextual header |
 | A2 | + BM25 hybrid + RRF |
 | A3 | + rerank 50→5 |

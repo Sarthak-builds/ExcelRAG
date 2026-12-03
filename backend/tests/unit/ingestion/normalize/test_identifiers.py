@@ -99,3 +99,11 @@ def test_find_codes_keeps_a_gstin_with_a_typo_and_marks_it_invalid() -> None:
 
 def test_find_codes_ignores_plain_words_and_numbers() -> None:
     assert find_codes("Payment of 12,500 received on 01/04/2024 for CGST-9 and Dr-500") == []
+
+
+def test_find_codes_reads_voucher_with_one_letter_when_it_has_two_digit_groups() -> None:
+    assert [c.value for c in find_codes("voucher V/24-25/0010 paid")] == ["V/24-25/0010"]
+
+
+def test_find_codes_ignores_one_letter_code_when_it_has_one_digit_group() -> None:
+    assert find_codes("pack A-123 shipped") == []
