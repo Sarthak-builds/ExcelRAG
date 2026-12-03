@@ -1,4 +1,4 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 
 
 class EvidenceRef(BaseModel):
@@ -10,6 +10,12 @@ class EvidenceRef(BaseModel):
     sheet: str
     row_start: int
     row_end: int
+
+    @model_validator(mode="after")
+    def _rows_are_one_based_and_ordered(self) -> "EvidenceRef":
+        if self.row_start < 1 or self.row_end < self.row_start:
+            raise ValueError("rows are 1-based and row_start must not be after row_end")
+        return self
 
     def overlaps(self, other: "EvidenceRef") -> bool:
         return (

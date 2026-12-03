@@ -69,3 +69,5 @@ pgdata/
 .DS_Store
 Thumbs.db
 desktop.ini
+# Stub-pipeline reports are not system results: do not commit them.
+docs/eval-reports/*-stub.*

@@ -1,6 +1,6 @@
 # 01 — Synthetic Data and Eval Skeleton
 
-- status: not started
+- status: built (1.1–1.5); open: real Slide 15 cases, your review of 10 questions
 - branch: `phase/01-synthetic-data-and-eval`
 - arch: `architecture.md` §12
 
@@ -84,7 +84,7 @@ Build: `eval/dataset.py`, `eval/runner.py` (takes any `Pipeline` callable), `eva
 Creates the eval set and report format. No system numbers yet (stub pipeline).
 
 ## Done
-- [ ] all acceptance criteria pass
+- [ ] all acceptance criteria pass (4 of 5 proven by tests; criterion 4 uses a constructed example until the real Slide 15 cases are given)
 - [ ] golden Slide 15 test green
 - [ ] 10 questions reviewed by you
-- [ ] progress-tracker updated
+- [x] progress-tracker updated

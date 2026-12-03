@@ -1,0 +1,86 @@
+from collections.abc import Sequence
+from datetime import date
+from pathlib import Path
+
+from pydantic import BaseModel
+
+from excelrag.eval.question import Category
+from excelrag.eval.scoring import QuestionScore
+
+
+class CategorySummary(BaseModel):
+    category: Category
+    n: int
+    scored: int
+    recall: float | None  # mean over scored questions
+    coverage: float | None  # share of scored questions with all evidence found
+    mrr: float | None
+
+
+def _mean(values: Sequence[float]) -> float | None:
+    return sum(values) / len(values) if values else None
+
+
+def summarise_by_category(scores: Sequence[QuestionScore]) -> list[CategorySummary]:
+    by_category: dict[Category, list[QuestionScore]] = {}
+    for score in scores:  # categories keep the order of the question file
+        by_category.setdefault(score.category, []).append(score)
+    summaries = []
+    for category, group in by_category.items():
+        scored = [s for s in group if s.scored]
+        summaries.append(
+            CategorySummary(
+                category=category,
+                n=len(group),
+                scored=len(scored),
+                recall=_mean([s.recall for s in scored if s.recall is not None]),
+                coverage=_mean([1.0 if s.coverage else 0.0 for s in scored]),
+                mrr=_mean([s.mrr for s in scored if s.mrr is not None]),
+            )
+        )
+    return summaries
+
+
+def _fmt(value: float | None) -> str:
+    return "-" if value is None else f"{value:.2f}"
+
+
+def render_markdown(
+    label: str, day: date, k: int, note: str, scores: Sequence[QuestionScore]
+) -> str:
+    lines = [f"# Eval report: {label} ({day.isoformat()})", "", f"> {note}", ""]
+    lines += ["## By category", "", f"| category | n | scored | recall@{k} | coverage@{k} | MRR |"]
+    lines.append("|---|---|---|---|---|---|")
+    for c in summarise_by_category(scores):
+        lines.append(
+            f"| {c.category} | {c.n} | {c.scored} | {_fmt(c.recall)} "
+            f"| {_fmt(c.coverage)} | {_fmt(c.mrr)} |"
+        )
+    lines += [
+        "",
+        "## Per question",
+        "",
+        f"| id | category | scored | recall@{k} | covered | MRR | stage recall |",
+    ]
+    lines.append("|---|---|---|---|---|---|---|")
+    for s in scores:
+        stages = ", ".join(f"{name} {value:.2f}" for name, value in s.stage_recall.items()) or "-"
+        covered = "-" if s.coverage is None else ("yes" if s.coverage else "no")
+        lines.append(
+            f"| {s.id} | {s.category} | {'yes' if s.scored else 'no'} | {_fmt(s.recall)} "
+            f"| {covered} | {_fmt(s.mrr)} | {stages} |"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def write_report(
+    out_dir: Path, label: str, day: date, k: int, note: str, scores: Sequence[QuestionScore]
+) -> Path:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{day.isoformat()}-{label}.md"
+    path.write_text(render_markdown(label, day, k, note, scores), encoding="utf-8", newline="\n")
+    data = [s.model_dump(mode="json") for s in scores]
+    path.with_suffix(".json").write_text(
+        __import__("json").dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
+    return path
