@@ -12,3 +12,31 @@ class InvalidNumberError(ExcelRagError):
 
 class InvalidDateError(ExcelRagError):
     """Cell text is not a date or a period we can read. We never guess a value."""
+
+
+class InvalidIdentifierError(ExcelRagError):
+    """Text is not a valid GSTIN, PAN or HSN code."""
+
+
+class FileRejectedError(ExcelRagError):
+    """An uploaded file broke a safety rule. The API answers HTTP 413 or 415 (later phases)."""
+
+
+class FileTooLargeError(FileRejectedError):
+    """The file is larger than the limit."""
+
+
+class ZipBombError(FileRejectedError):
+    """The file would unpack to far more data than its size on disk."""
+
+
+class TooManySheetsError(FileRejectedError):
+    """The workbook has more sheets than the limit."""
+
+
+class TooManyCellsError(FileRejectedError):
+    """A sheet has more cells than the limit."""
+
+
+class UnsupportedFileError(FileRejectedError):
+    """The extension is not allowed, or the content does not match the extension."""

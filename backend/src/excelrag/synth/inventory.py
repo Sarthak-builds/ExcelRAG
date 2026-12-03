@@ -52,7 +52,7 @@ def build_skus(rng: random.Random, count: int, injection: bool) -> list[Sku]:
         )
         for number in range(1, count + 1)
     ]
-    if injection:
+    if injection and len(skus) > INJECTION_INDEX:  # a small config has no row for it
         skus[INJECTION_INDEX] = replace(skus[INJECTION_INDEX], remarks=INJECTION_TEXT)
     return skus
 
@@ -80,6 +80,7 @@ def write_inventory_workbook(skus: list[Sku], out_dir: Path) -> str:
                 s.reorder_level,
                 s.unit_cost,
                 format_inr(s.valuation),
+                s.remarks,
             ]
         )
     save_stable(workbook, out_dir / FILE_NAME)

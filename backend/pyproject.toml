@@ -4,16 +4,21 @@ version = "0.1.0"
 description = "Hybrid-search RAG over Indian business spreadsheets"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "defusedxml>=0.7.1",
     "fastapi>=0.165.0",
     "openpyxl>=3.1.5",
     "opentelemetry-instrumentation-fastapi>=0.66b3",
     "opentelemetry-sdk>=1.45.3",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
+    "python-calamine>=0.10.0",
     "sqlalchemy[asyncio]>=2.1.9",
     "structlog>=26.1.0",
     "uvicorn[standard]>=0.55.0",
 ]
+
+[project.scripts]
+excelrag = "excelrag.cli:main"
 
 [build-system]
 requires = ["hatchling"]
@@ -36,6 +41,8 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "BLE", "RUF", "SIM", "PT", "ASYNC"]
+# "›" joins the parts of a multi-row header (architecture.md §4.3).
+allowed-confusables = ["›"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S311"]
@@ -59,6 +66,7 @@ dev = [
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
+    "syrupy>=7.0.3",
 ]
 
 # openpyxl and pandas have no inline types here. Stub packages need approved dependencies.

@@ -2,6 +2,7 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from excelrag.core.errors import InvalidNumberError
+from excelrag.ingestion.cell_value import CellValue
 
 _CURRENCY_PREFIX = re.compile(r"^(?:₹|rs\.?|inr)\s*", re.IGNORECASE)
 _PARENTHESES = re.compile(r"^\((?P<inner>.*)\)$")
@@ -59,13 +60,37 @@ def parse_inr(text: str, *, dr_positive: bool = True) -> Decimal:
     return sign * _magnitude(body)
 
 
-def format_inr(amount: Decimal) -> str:
-    """Indian grouping with 2 decimals: 1,23,456.78. The minus sign stays in front."""
-    sign = "-" if amount < 0 else ""
-    whole, fraction = f"{abs(amount):.2f}".split(".")
-    head, tail = whole[:-3], whole[-3:]
+def group_indian(digits: str) -> str:
+    """Group a string of digits the Indian way: 1234567 -> 12,34,567."""
+    head, tail = digits[:-3], digits[-3:]
     groups: list[str] = []
     while head:
         groups.insert(0, head[-2:])
         head = head[:-2]
-    return sign + ",".join([*groups, tail]) + "." + fraction
+    return ",".join([*groups, tail])
+
+
+def format_inr(amount: Decimal) -> str:
+    """Indian grouping with 2 decimals: 1,23,456.78. The minus sign stays in front."""
+    sign = "-" if amount < 0 else ""
+    whole, fraction = f"{abs(amount):.2f}".split(".")
+    return f"{sign}{group_indian(whole)}.{fraction}"
+
+
+_LEADING_ZERO_CODE = re.compile(r"^0\d+$")  # "0402" is a code (HSN), not the number 402
+
+
+def to_decimal(value: CellValue) -> Decimal | None:
+    """A cell as an amount, or None when it is not one. Never raises, never guesses."""
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return Decimal(value)
+    if isinstance(value, float):
+        return Decimal(str(value))
+    if isinstance(value, str) and not _LEADING_ZERO_CODE.match(value.strip()):
+        try:
+            return parse_inr(value)
+        except InvalidNumberError:
+            return None
+    return None
