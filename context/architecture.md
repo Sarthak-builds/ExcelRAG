@@ -88,24 +88,26 @@ Every box = one OTel span.
 
 ### 4.1 Reading
 - `load_workbook(data_only=True)` for cached values. A second pass (`data_only=False`) records formulas as `has_formula`. A formula with no cached value → flag `value_missing_formula`; never invent a value.
-- Hidden sheets/rows/cols: ingest, tag `hidden=true`; config decides exclusion.
-- Limits: 50 MB file, 200 sheets, 1M cells/sheet → else 413. Check the uncompressed size before parsing (zip bomb). Use defusedxml.
+- Hidden sheets/rows/cols: always ingested and tagged `hidden`; nothing is dropped in Phase 2. Phase 3 (chunking) gets the option to exclude them. Hidden is not restricted: access comes from access groups.
+- Formats: `.xlsx`/`.xlsm` (openpyxl), `.csv` (standard library, delimiter sniffed), `.xls` (python-calamine: values only, no formats, merged cells or hidden rows). Extension and magic bytes must match.
+- Limits live in one model, `ingestion/limits.py` (`IngestionLimits`): 50 MB file, 200 sheets, 1M cells/sheet, zip bomb = unpacked size above 500 MB or ratio above 100:1 (read from the zip directory, nothing is unpacked). A breach raises a `FileRejectedError` subclass (the API maps it to HTTP 413 later). openpyxl uses defusedxml for parsing.
+- The reader (`reader.py`) gives raw cells (value, number format, flags). It interprets nothing. Cell flags: `merged`, `hidden`, `has_formula`, `value_missing_formula`.
 
 ### 4.2 Table segmentation
 1. Rectangular non-empty regions separated by ≥ 2 blank rows or columns = separate tables.
 2. Merged ranges are expanded: copy the value to every covered cell (spanning headers like "Tax" over CGST/SGST/IGST; spanning row labels like "Supplier").
-3. A single non-empty cell above a table → `table_title`.
-4. Totals row (first cell matches `total|grand total|कुल|योग`) → `is_total_row`. Excluded from the SQL tool, kept for RAG.
+3. A single non-empty cell above a table → `table_title`. Several such lines above the header (company, account, period) are joined with ` / `. A single-cell row set apart below a table is a note and is not part of any table. Tables are found from the shape of the sheet, so the copies of a merged cell are not counted: a merged title is one cell.
+4. Totals row (first cell is exactly `Total`, `Grand Total`, `कुल`, `योग`, optionally with `(…)` or `:`; not `Total Station Ltd`) → `is_total_row`. Excluded from the statistics and from type conversion, excluded from the SQL tool, kept for RAG.
 
 ### 4.3 Header detection
 - Score the first 10 rows: share of strings, uniqueness, no numbers/dates, type change against rows below. Best row = header. Output a confidence value.
-- Multi-row headers join with `›` (`Tax › CGST`).
+- Multi-row headers join with `›` (`Tax › CGST`). A group row (with a merged cell) may sit just above or just below the best-scoring row.
 - Empty/duplicate names → `col_<letter>` / `<name>_2`.
 - Low confidence → user can override the header row (stored per sheet).
 
 ### 4.4 Column normalization
 - Per column: `raw_name`, `canonical`, `lang` (`hi|en|mixed`), `dtype`.
-- Mapping from `normalize/lexicon/columns.toml` (English, Devanagari, Hinglish). Unmapped → keep raw. An embedding-similarity fallback comes in Phase 3, when the embedder exists.
+- Mapping from `normalize/lexicon/columns.toml` (English, Devanagari, Hinglish). A joined header (`Tax › CGST`) maps by its last part. Unmapped → keep raw. An embedding-similarity fallback comes in Phase 3, when the embedder exists.
 - Chunk text shows both: `Invoice No (चालान संख्या): INV/24-25/0412`.
 
 ### 4.5 Value normalization
@@ -122,9 +124,18 @@ Every box = one OTel span.
 
 Chunk text uses the **displayed** value (+ canonical where different). DuckDB gets typed canonical values. Money is `Decimal`, never float.
 
+Rules found while building:
+- **Codes are never converted.** Columns whose canonical name is in `CODE_COLUMNS` (`invoice_no`, `voucher_no`, `gstin`, `hsn`, `sku`) keep the text as written, even when it looks like a number (`"1"`, `"0402"`).
+- **Display value** (`normalize/display.py`): built from the value and its number format. Common formats only. A grouping format such as `#,##0` shows **Indian grouping** (12,34,567), because this tool serves India; Excel itself uses the viewer's region. Any other format → `str(value)` and the flag `display_approximated`.
+- **Cell flags** added by the pipeline: `date_ambiguous`, `display_approximated`, `invalid_gstin`. Table flag: `low_header_confidence` (below 0.6).
+- A bad cell in a date column makes the whole column keep the text as typed (no conversion); it is not an error for the file.
+- **State table** (`normalize/gst_states.py`) is from third-party lists, not yet checked against gst.gov.in. Code 99 is disputed.
+
 ### 4.6 Profiling → schema card
 Per table: name, row count, columns (raw, canonical, dtype, null %, min/max, top-k for low cardinality, examples), candidate keys.
-Uses: one `sheet_summary` chunk; SQL generator context; cross-sheet join hints (same canonical column + high value overlap).
+Uses: one `sheet_summary` chunk; SQL generator context; cross-sheet join hints (same canonical text column, shared values ≥ 50 % of the smaller table). A date or number column never gives a join hint.
+
+CLI: `excelrag inspect <file>` prints the schema cards as text (snapshot-tested).
 
 ---
 
