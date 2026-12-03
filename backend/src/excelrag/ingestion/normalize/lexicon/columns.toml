@@ -1,0 +1,129 @@
+# Column names for each canonical column, in English, Devanagari and Hinglish (Hindi in Latin letters).
+# Case, spaces and punctuation do not matter: names are normalised before they are compared.
+# A name may appear under one canonical column only (a test checks it).
+# Add a name here when a real file uses one we do not know. Unknown names keep their raw text.
+
+[invoice_no]
+english = ["invoice no", "invoice number", "bill no", "bill number", "inv no"]
+devanagari = ["चालान संख्या", "बिल संख्या", "इनवॉइस नंबर"]
+hinglish = ["challan sankhya", "bill sankhya"]
+
+[date]
+english = ["date", "invoice date", "bill date", "voucher date"]
+devanagari = ["दिनांक", "तारीख"]
+hinglish = ["tareekh", "dinank"]
+
+[customer]
+english = ["customer", "customer name", "buyer"]
+devanagari = ["ग्राहक"]
+hinglish = ["grahak"]
+
+[party]
+english = ["party", "party name", "ledger"]
+devanagari = ["पार्टी", "पार्टी का नाम"]
+hinglish = ["party ka naam"]
+
+[gstin]
+english = ["gstin", "gst no", "gst number", "buyer gstin", "customer gstin", "gstin/uin", "gstin/uin of recipient"]
+devanagari = ["जीएसटीआईएन", "खरीदार gstin"]
+hinglish = ["khareedar gstin"]
+
+[hsn]
+english = ["hsn", "hsn code", "hsn/sac", "sac", "hsn sac"]
+devanagari = ["एचएसएन"]
+hinglish = []
+
+[taxable_value]
+english = ["taxable value", "taxable amount", "taxable amt"]
+devanagari = ["कर योग्य मूल्य"]
+hinglish = ["kar yogya mulya"]
+
+[cgst]
+english = ["cgst", "cgst amount", "central tax"]
+devanagari = ["सीजीएसटी"]
+hinglish = []
+
+[sgst]
+english = ["sgst", "sgst amount", "state/ut tax", "state tax"]
+devanagari = ["एसजीएसटी"]
+hinglish = []
+
+[igst]
+english = ["igst", "igst amount", "integrated tax"]
+devanagari = ["आईजीएसटी"]
+hinglish = []
+
+[total]
+english = ["total", "grand total", "invoice total", "total amount"]
+devanagari = ["कुल राशि"]
+hinglish = ["kul rashi"]
+
+[voucher_no]
+english = ["voucher no", "voucher number", "vch no"]
+devanagari = ["वाउचर संख्या", "वाउचर नंबर"]
+hinglish = ["voucher sankhya"]
+
+[debit]
+english = ["dr", "debit"]
+devanagari = ["नामे", "डेबिट"]
+hinglish = ["naame"]
+
+[credit]
+english = ["cr", "credit"]
+devanagari = ["जमा", "क्रेडिट"]
+hinglish = ["jama"]
+
+[sku]
+english = ["sku", "item code", "product code"]
+devanagari = ["वस्तु कोड"]
+hinglish = ["maal code"]
+
+[item]
+english = ["item", "item name", "product", "description"]
+devanagari = ["वस्तु", "मद"]
+hinglish = ["samaan"]
+
+[warehouse]
+english = ["warehouse", "godown", "store"]
+devanagari = ["गोदाम"]
+hinglish = ["godam"]
+
+[stock]
+english = ["stock", "qty", "quantity", "closing stock"]
+devanagari = ["स्टॉक", "मात्रा"]
+hinglish = ["matra"]
+
+[reorder_level]
+english = ["reorder level", "reorder point", "min stock"]
+devanagari = ["पुनः आदेश स्तर"]
+hinglish = []
+
+[unit_cost]
+english = ["unit cost", "rate", "unit price", "cost price"]
+devanagari = ["इकाई लागत"]
+hinglish = ["rate per unit"]
+
+[valuation]
+english = ["valuation", "stock value", "value"]
+devanagari = ["मूल्यांकन"]
+hinglish = []
+
+[employee]
+english = ["employee", "employee name", "name"]
+devanagari = ["कर्मचारी"]
+hinglish = ["karamchari"]
+
+[designation]
+english = ["designation", "role"]
+devanagari = ["पद"]
+hinglish = []
+
+[monthly_salary]
+english = ["monthly salary", "salary"]
+devanagari = ["मासिक वेतन"]
+hinglish = ["masik vetan"]
+
+[remarks]
+english = ["remarks", "remark", "notes"]
+devanagari = ["टिप्पणी"]
+hinglish = []

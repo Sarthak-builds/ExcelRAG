@@ -3,20 +3,23 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 1 — Synthetic data and eval (tasks 1.1–1.5 built; waiting for your review and the Slide 15 cases)
-- spec: `context/feature-specs/01-synthetic-data-and-eval.md`
-- task: none active. 1.4 waits for your review of 10 questions (q001, q006, q008, q011, q015, q021, q024, q026, q028, q030). Phase 1 is built: next = code review of the branch, then PR (needs your yes), then Phase 2 (spec 02: grill it first).
-- decision: the current version of the GST workbook is v2, so all GST questions read v2 and evidence points to `v2/GST_Sales_FY24-25.xlsx`. Added: Salaries sheet (group `hr`) in the ledger workbook, injection text in one inventory Remarks cell (SKU-0018). Not built (no question needs them): hidden sheet, multi-table sheet, mixed dates, names/cities/HSN lists.
-- command: `uv run --directory backend python -m excelrag.synth` writes workbooks to `data/synth/out/` (gitignored) and `data/eval/questions.v1.jsonl` (committed). `make synth` comes in 1.5.
-- code location: all Python in `backend/src/excelrag/synth/` (decision 2026-12-03, spec and architecture updated); only data files at repo root
-- branch: `phase/01-synthetic-data-and-eval` (from `main` at `551b7f1`; Phase 0 fully merged via PR #9)
-- status: 41 unit tests green; ruff, mypy --strict, pip-audit clean; 1.5 done: `eval/{pipeline,runner,scoring,report,evaluate,dataset,stub}.py`, `core/paths.py` (one source for repo paths), `make synth` and `make eval` (stub report in `docs/eval-reports/`, git-ignored: stub numbers are not system results); `EvidenceRef` now rejects row 0 and reversed ranges; per-stage recall is recorded for failure analysis (stage `final` is scored); 30 questions (21 en, 6 hinglish, 3 hi) in the planned category mix; 1.3 done (3 workbooks: GST sales with v2, inventory with lakh-text valuation, ledger; 2 deliberate invalid GSTINs listed in ground truth): `synth/{config,gst_sales,generator,ground_truth,stable_zip}.py` (byte-identical output with fixed zip time stamps; messiness switches merged title, Hindi headers, totals row; v2 workbook with 3 changed rows listed in ground truth; `openpyxl` + dev `pandas` added, mypy ignores their missing stubs); 1.1 done: `eval/evidence.py` (`EvidenceRef`), `eval/metrics/retrieval.py` (`recall_at_k`, `evidence_coverage`, `mrr`); 1.2 done: `synth/providers_in.py` (`generate_gstin`, `is_valid_gstin`, `format_inr`, `fy_period`; GSTIN checked against the GST portal sample 27AAPFU0939F1ZV)
-- gap: the golden test uses a constructed example with the Slide 15 totals (0.58, 3 of 6), not the slide's six real cases. Replace it when the user gives the cases. Decline questions have empty needed evidence: `recall_at_k` divides by zero, so the runner (1.5) must skip retrieval metrics for them. `EvidenceRef` has no row validation yet; add when 1.5 loads eval files.
+- phase: 2 — Ingestion (tasks 2.1–2.10 built; waiting for your review of the snapshots)
+- spec: `context/feature-specs/02-ingestion.md`
+- task: none active; next = code review of the branch, then PR (needs your yes), then Phase 3 (spec 03: grill it first)
+- branch: `phase/02-ingestion` (from `main` at `65dfc1f`); 5 commits not pushed yet: `1c76e3b` docs, `baecd9e` 2.1, `16d243b` 2.2, `0e5d2d0` 2.3–2.7, `9c80c6c` 2.8–2.10
+- status: 275 unit tests green (14 snapshots); ruff, mypy --strict, pip-audit clean; `uv run --directory backend excelrag inspect <file>` works. Built: `ingestion/{limits,reader,merged_cells,segmenter,header_detect,profiler,pipeline,inspection,models,cell_value}.py`, `ingestion/normalize/{numbers_inr,dates,identifiers,gst_states,columns_i18n,display}.py`, `lexicon/columns.toml`, `cli.py`. Dependencies added (approved in the grill): `defusedxml`, `python-calamine`, dev `hypothesis`, dev `syrupy`.
+- found by the real-style fixtures (Tally ledger, GSTR-1, stock register) and fixed: a totals row label broke date conversion and GSTIN checks; two-row headers with the group row above the best row; title lines above a header; codes (voucher no.) turned into numbers; text dates typed as text; datetime printed as `T00:00:00`. Phase 1 bugs found and fixed: `format_inr` negatives; the generator crashed for fewer than 18 SKUs; the injection text was never written to the inventory file (an old snapshot had recorded it).
+- open 1: unit tests take about 16 s; CLAUDE.md §8 says under 10 s. About 5 s is imports (pandas, openpyxl, hypothesis), about 11 s is the tests (workbook files are written many times). Options: speed up, or change the rule to 20 s.
+- open 2: coverage ≥ 85 % on `ingestion/` is not measured: `pytest-cov` is not installed (needs your approval, dev only).
+- open 3: the GST state table (`gst_states.py`) is from third-party lists, not yet checked against gst.gov.in; code 99 is disputed (Centre Jurisdiction vs Other Country).
+- open 4: `.xls` is read through calamine but tested only on an `.xlsx` file (no real `.xls` fixture); a `.xls` gives values only (no formats, merged cells or hidden rows).
+- open from Phase 1: send the six Slide 15 cases; review the 10 questions (q001, q006, q008, q011, q015, q021, q024, q026, q028, q030).
 
 ## Next
-1. you: review the 10 questions in the chat (right answer, right evidence rows, natural wording); send the six Slide 15 cases (needed rows + returned rows per question)
-2. you: create root `.env` from `.env.example` (set a letters/digits password; same in POSTGRES_PASSWORD and DATABASE_URL); install GNU make (optional)
-3. after the review: `/code-review` of the branch against spec 01, then a PR for `phase/01-synthetic-data-and-eval`
+1. you: review the snapshots in `backend/tests/unit/ingestion/__snapshots__/test_inspect.ambr` (right columns, right types, right flags); decide open 1 and open 2
+2. `/code-review` of the branch against spec 02, then a PR for `phase/02-ingestion` (needs your yes); you merge it with a merge commit
+3. you: create root `.env` from `.env.example`; install GNU make (optional)
+4. Phase 3: `/grill-with-docs` on spec 03
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -37,8 +40,8 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | # | phase | status |
 |---|---|---|
 | 0 | foundations | done; merged (PR #6, #9) |
-| 1 | synthetic data + eval | built (1.1–1.5); review of 10 questions + Slide 15 cases open |
-| 2 | ingestion | not started |
+| 1 | synthetic data + eval | done; merged (PR #10); review of 10 questions + Slide 15 cases open |
+| 2 | ingestion | built (2.1–2.10); snapshot review open |
 | 3 | chunking + indexing | not started |
 | 4 | retrieval | no spec |
 | 5 | generation + grounding | no spec |
@@ -48,6 +51,9 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 9 | polish + extras | no spec |
 
 ## Session log (last 10 only; newest first)
+- 2026-12-03: built tasks 2.3–2.10 (identifiers, column lexicon, merged cells, segmenter, header detection, profiler, display values, limits, reader, pipeline, `excelrag inspect`); real-style fixtures found 6 defects, all fixed.
+- 2026-12-03: built task 2.2 (dates and periods).
+- 2026-12-03: PR #10 merged (phase 1 done); grilled spec 02; created `phase/02-ingestion`; built task 2.1 (Indian number parsing).
 - 2026-12-03: PR #9 merged (phase 0 done); grilled spec 01; created `phase/01-synthetic-data-and-eval`; built task 1.1 (retrieval metrics).
 - 2026-12-03: built tasks 0.4 (fakes), 0.5 (CI), 0.2 (health, worker, compose), 0.3 (BM25 spike, ADR-0004); ADR-0005 (LangChain allowed); architecture rules in CLAUDE.md; PR #6 merged before the last 2 commits.
 - 2026-12-02: PR #3 and #4 merged; created `phase/00-foundations`; grilled task 0.5 (CI).

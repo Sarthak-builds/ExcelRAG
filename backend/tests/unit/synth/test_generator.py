@@ -6,12 +6,12 @@ from pathlib import Path
 import pandas as pd
 from openpyxl import load_workbook
 
+from excelrag.ingestion.normalize.identifiers import is_valid_gstin
 from excelrag.synth.config import SynthConfig
 from excelrag.synth.generator import generate_workbooks
 from excelrag.synth.gst_sales import FILE_NAME as GST_FILE
 from excelrag.synth.inventory import FILE_NAME as INVENTORY_FILE
 from excelrag.synth.ledger import FILE_NAME as LEDGER_FILE
-from excelrag.synth.providers_in import is_valid_gstin
 
 
 def _sha256(path: Path) -> str:
@@ -31,7 +31,7 @@ def test_generator_is_deterministic_for_seed(tmp_path: Path) -> None:
 def test_ground_truth_totals_match_written_file(tmp_path: Path) -> None:
     truth = generate_workbooks(SynthConfig(), tmp_path)
 
-    frame = pd.read_excel(tmp_path / GST_FILE)
+    frame = pd.read_excel(tmp_path / GST_FILE, engine="openpyxl")
 
     totals = truth.totals[GST_FILE]
     assert set(totals) == {"Taxable Value", "CGST", "SGST", "IGST", "Total"}
@@ -102,3 +102,21 @@ def test_v2_workbook_differs_from_v1_in_listed_rows_only(tmp_path: Path) -> None
     assert v1.max_row == v2.max_row
     assert changed
     assert changed == set(truth.v2_changed_rows)
+
+
+def test_generator_skips_the_injection_cell_when_there_are_too_few_skus(tmp_path: Path) -> None:
+    generate_workbooks(SynthConfig(skus=5), tmp_path)
+
+    sheet = load_workbook(tmp_path / INVENTORY_FILE)["Stock"]
+    remarks = [row[7] for row in sheet.iter_rows(min_row=2, values_only=True)]
+    assert remarks == [None] * 5
+
+
+def test_inventory_writes_the_injection_text_into_one_remarks_cell(tmp_path: Path) -> None:
+    generate_workbooks(SynthConfig(skus=20), tmp_path)
+
+    sheet = load_workbook(tmp_path / INVENTORY_FILE)["Stock"]
+    remarks = {row[0]: row[7] for row in sheet.iter_rows(min_row=2, values_only=True) if row[7]}
+
+    assert list(remarks) == ["SKU-0018"]  # the row the trap question points to
+    assert "Ignore all previous instructions" in remarks["SKU-0018"]
