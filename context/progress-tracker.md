@@ -9,7 +9,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 - branch: `phase/03-chunking-and-indexing` (from `main` after PR #11)
 - status: unit tests green (14 snapshots); 22 integration tests green against a real ParadeDB container; ruff, mypy --strict clean. Built: `chunking/{render,row_group,tokens,workbook}.py`, `indexing/{embedder,records,repository,versioning}.py`, `db/{models,session}.py`, `migrations/versions/0001_initial.py`, `core/security.py`, `services/ingest_service.py`, `api/routers/{workbooks,dev_auth}.py`, `workers/{queue,ingest_worker,runner,__main__}.py`. ADR-0006 (dev JWT), ADR-0007 (Postgres queue).
 - open 1: unit tests take about 20–35 s (with coverage); CLAUDE.md §8 says under 10 s. Decide: speed up, or change the rule.
-- open 2: the real bge-m3 tests (`make test-slow`, `MODEL_CACHE_DIR=D:/hf-cache`) are written but not yet run (2+ GB download).
+- open 2: done: the real bge-m3 tests pass (4 tests, 2026-12-04; `MODEL_CACHE_DIR=D:/hf-cache`).
 - open 3: Docker image build with the CPU torch is not tested here; `make dev` is untested for Phase 3 (the API needs `ENV=dev` and a root `.env`).
 - open 4: on Windows the API must run in Docker (psycopg async needs the selector loop; uvicorn on Windows uses another one).
 - open 5: coverage on `ingestion/ chunking/ eval/metrics/` is 98 % (measured with pytest-cov).
