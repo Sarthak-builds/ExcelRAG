@@ -1,6 +1,5 @@
 import random
 import string
-from datetime import date
 
 _CHECK_ALPHABET = string.digits + string.ascii_uppercase  # value = index, 0..35
 _STATE_CODES = ("07", "24", "27", "29", "33")  # Delhi, Gujarat, Maharashtra, Karnataka, Tamil Nadu
@@ -36,11 +35,6 @@ def generate_gstin(rng: random.Random) -> str:
     )
     first_14 = rng.choice(_STATE_CODES) + pan + str(rng.randint(1, 9)) + "Z"
     return first_14 + _check_char(first_14)
-
-
-def fy_period(start_year: int) -> tuple[date, date]:
-    """Financial year "FY start_year-(start_year+1)": 1 April to 31 March."""
-    return date(start_year, 4, 1), date(start_year + 1, 3, 31)
 
 
 # Hindi column headers, keyed by the English header the generator writes.

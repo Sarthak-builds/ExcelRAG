@@ -8,3 +8,7 @@ class FakeScriptExhaustedError(ExcelRagError):
 
 class InvalidNumberError(ExcelRagError):
     """Cell text is not a number we can read. We never guess a value."""
+
+
+class InvalidDateError(ExcelRagError):
+    """Cell text is not a date or a period we can read. We never guess a value."""
