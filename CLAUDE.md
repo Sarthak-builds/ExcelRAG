@@ -44,6 +44,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Lint + types: `make lint` (ruff + mypy --strict)
 - Format: `make fmt`
 - Dependency audit: `make audit` (pip-audit; CI runs it)
+- Inspect a workbook: `uv run --directory backend excelrag inspect <file>` (schema cards as text)
 - Data + eval: `make synth` (workbooks + `data/eval/questions.v1.jsonl`) · `make eval` (stub pipeline until Phase 4; report in `docs/eval-reports/`). Later: `make eval ABL=A0` (A0–A5) · `make eval-compare A=<run> B=<run>`
 - Migrations (after spec 02): `make migrate` · new: `make migration m="message"`
 - Windows: install GNU make first (`winget install ezwinports.make`).

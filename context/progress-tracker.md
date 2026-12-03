@@ -3,17 +3,23 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 2 — Ingestion (grilled 2026-12-03; tasks 2.1, 2.2 built; 2.3–2.10 not started)
+- phase: 2 — Ingestion (tasks 2.1–2.10 built; waiting for your review of the snapshots)
 - spec: `context/feature-specs/02-ingestion.md`
-- task: none active; next = 2.3 Identifiers (moves the GSTIN checksum from `synth/providers_in.py`)
-- branch: `phase/02-ingestion` (from `main` at `65dfc1f`; Phase 1 merged via PR #10)
-- status: 116 unit tests green; ruff, mypy --strict, pip-audit clean; 2.1 done: `ingestion/normalize/numbers_inr.py` (`parse_inr`, `format_inr`), `InvalidNumberError`; `hypothesis` added (dev). `format_inr` moved here from `synth/`; it had a Phase 1 bug with negative amounts (`-,12,345.00`), fixed with a direct test. 2.2 done: `ingestion/normalize/dates.py` (`parse_date`, `parse_date_column` with day-first vote and `ambiguous`, `excel_serial_to_date`, `parse_period`, `fy_period` moved from `synth/`), `InvalidDateError`. A bad cell in a date column raises; task 2.10 must catch it per cell and flag it. Not built: Hindi month names and Devanagari digits in dates (add when a fixture needs them).
-- rule: `Cr` always means crore; credit must be written `credit` (decision 2026-12-03). Risk: a real ledger cell like `12,500 Cr` reads as 125 billion. Task 2.10 should flag crore-sized amounts in columns whose other cells are small.
-- open from Phase 1: send the six Slide 15 cases (golden test is a constructed example); review the 10 questions (q001, q006, q008, q011, q015, q021, q024, q026, q028, q030)
+- task: none active; next = code review of the branch, then PR (needs your yes), then Phase 3 (spec 03: grill it first)
+- branch: `phase/02-ingestion` (from `main` at `65dfc1f`)
+- status: 275 unit tests green (14 snapshots); ruff, mypy --strict, pip-audit clean; `uv run --directory backend excelrag inspect <file>` works. Built: `ingestion/{limits,reader,merged_cells,segmenter,header_detect,profiler,pipeline,inspection,models,cell_value}.py`, `ingestion/normalize/{numbers_inr,dates,identifiers,gst_states,columns_i18n,display}.py`, `lexicon/columns.toml`, `cli.py`. Dependencies added (approved in the grill): `defusedxml`, `python-calamine`, dev `hypothesis`, dev `syrupy`.
+- found by the real-style fixtures (Tally ledger, GSTR-1, stock register) and fixed: a totals row label broke date conversion and GSTIN checks; two-row headers with the group row above the best row; title lines above a header; codes (voucher no.) turned into numbers; text dates typed as text; datetime printed as `T00:00:00`. Phase 1 bugs found and fixed: `format_inr` negatives; the generator crashed for fewer than 18 SKUs; the injection text was never written to the inventory file (an old snapshot had recorded it).
+- open 1: unit tests take about 16 s; CLAUDE.md §8 says under 10 s. About 5 s is imports (pandas, openpyxl, hypothesis), about 11 s is the tests (workbook files are written many times). Options: speed up, or change the rule to 20 s.
+- open 2: coverage ≥ 85 % on `ingestion/` is not measured: `pytest-cov` is not installed (needs your approval, dev only).
+- open 3: the GST state table (`gst_states.py`) is from third-party lists, not yet checked against gst.gov.in; code 99 is disputed (Centre Jurisdiction vs Other Country).
+- open 4: `.xls` is read through calamine but tested only on an `.xlsx` file (no real `.xls` fixture); a `.xls` gives values only (no formats, merged cells or hidden rows).
+- open from Phase 1: send the six Slide 15 cases; review the 10 questions (q001, q006, q008, q011, q015, q021, q024, q026, q028, q030).
 
 ## Next
-1. task 2.3 identifiers (GSTIN checksum moves here; state code → state; HSN, PAN, invoice patterns); plan first, wait for approval
-2. you: create root `.env` from `.env.example` (letters/digits password; same in POSTGRES_PASSWORD and DATABASE_URL); install GNU make (optional)
+1. you: review the snapshots in `backend/tests/unit/ingestion/__snapshots__/test_inspect.ambr` (right columns, right types, right flags); decide open 1 and open 2
+2. `/code-review` of the branch against spec 02, then a PR for `phase/02-ingestion` (needs your yes); you merge it with a merge commit
+3. you: create root `.env` from `.env.example`; install GNU make (optional)
+4. Phase 3: `/grill-with-docs` on spec 03
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -35,7 +41,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 |---|---|---|
 | 0 | foundations | done; merged (PR #6, #9) |
 | 1 | synthetic data + eval | done; merged (PR #10); review of 10 questions + Slide 15 cases open |
-| 2 | ingestion | in progress (2.1, 2.2 built) |
+| 2 | ingestion | built (2.1–2.10); snapshot review open |
 | 3 | chunking + indexing | not started |
 | 4 | retrieval | no spec |
 | 5 | generation + grounding | no spec |
@@ -45,6 +51,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 9 | polish + extras | no spec |
 
 ## Session log (last 10 only; newest first)
+- 2026-12-03: built tasks 2.3–2.10 (identifiers, column lexicon, merged cells, segmenter, header detection, profiler, display values, limits, reader, pipeline, `excelrag inspect`); real-style fixtures found 6 defects, all fixed.
 - 2026-12-03: built task 2.2 (dates and periods).
 - 2026-12-03: PR #10 merged (phase 1 done); grilled spec 02; created `phase/02-ingestion`; built task 2.1 (Indian number parsing).
 - 2026-12-03: PR #9 merged (phase 0 done); grilled spec 01; created `phase/01-synthetic-data-and-eval`; built task 1.1 (retrieval metrics).

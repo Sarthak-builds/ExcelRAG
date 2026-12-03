@@ -1,6 +1,6 @@
 # 02 — Ingestion
 
-- status: grilled 2026-12-03; not started
+- status: built (2.1–2.10); open: your review of the snapshots, coverage measure
 - branch: `phase/02-ingestion`
 - arch: `architecture.md` §4
 
@@ -87,8 +87,8 @@ Build: `ingestion/reader.py`, `ingestion/pipeline.py`, `excelrag inspect`.
 None directly. Phase 3 uses this output for baseline A0/A1.
 
 ## Done
-- [ ] all acceptance criteria pass
+- [x] all acceptance criteria pass (tests: snapshots for every synthetic workbook and hand-made fixture; two tables; `Tax › CGST`; Hindi twin; formula without cache; zip bomb and size limit)
 - [ ] coverage ≥ 85 % on `ingestion/`
-- [ ] the 3 shared facts exist once (`synth/` imports them)
+- [x] the 3 shared facts exist once (`synth/` imports them)
 - [ ] snapshots reviewed by you
-- [ ] progress-tracker updated
+- [x] progress-tracker updated
