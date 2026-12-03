@@ -19,10 +19,16 @@ services:
 
   api:
     build: ../backend
+    # Migrations run before the API starts. The new schema is ready for the worker too.
+    command: ["sh", "-c", "alembic upgrade head && uvicorn --factory excelrag.api.main:build_app --host 0.0.0.0 --port 8000"]
+    volumes:
+      - uploads:/data/uploads
     environment: &app-env
       DATABASE_URL: postgresql+psycopg://excelrag:${POSTGRES_PASSWORD}@postgres:5432/excelrag
       ENV: dev
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      UPLOAD_DIR: /data/uploads
+      MODEL_CACHE_DIR: /models
     ports:
       - "127.0.0.1:8000:8000"
     depends_on:
@@ -32,6 +38,9 @@ services:
   worker:
     build: ../backend
     command: ["python", "-m", "excelrag.workers"]
+    volumes:
+      - uploads:/data/uploads
+      - models:/models # bge-m3 (2+ GB) downloads once, then stays here
     environment: *app-env
     depends_on:
       postgres:
@@ -39,3 +48,5 @@ services:
 
 volumes:
   pgdata:
+  uploads:
+  models:

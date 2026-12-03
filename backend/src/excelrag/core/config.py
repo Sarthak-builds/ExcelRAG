@@ -1,6 +1,7 @@
+from pathlib import Path
 from typing import Literal
 
-from pydantic import SecretStr
+from pydantic import Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from excelrag.core.paths import REPO_ROOT
@@ -11,6 +12,7 @@ LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 # (`uv run --directory backend` starts in backend/). In a container the path
 # does not exist and real environment variables are used instead.
 REPO_ROOT_ENV_FILE = REPO_ROOT / ".env"
+_DEV_JWT_SECRET = "dev-only-secret-change-me-0123456789"  # noqa: S105 - public dev default; prod is blocked
 
 
 class Settings(BaseSettings):
@@ -22,3 +24,18 @@ class Settings(BaseSettings):
     database_url: SecretStr
     env: Literal["dev", "test", "prod"] = "dev"
     log_level: LogLevel = "INFO"
+
+    embedding_model: str = "BAAI/bge-m3"
+    embedding_dimensions: int = 1024
+    model_cache_dir: Path | None = None  # bge-m3 is 2+ GB: point this at a drive with room
+    chunk_token_budget: int = Field(default=400, ge=200, le=800)
+    chunk_overlap_rows: int = Field(default=1, ge=0, le=3)
+    upload_dir: Path = REPO_ROOT / "data" / "uploads"
+    # Dev-only token signing (ADR-0006). `prod` must set its own.
+    jwt_secret: SecretStr = SecretStr(_DEV_JWT_SECRET)
+
+    @model_validator(mode="after")
+    def _prod_needs_own_jwt_secret(self) -> "Settings":
+        if self.env == "prod" and self.jwt_secret.get_secret_value() == _DEV_JWT_SECRET:
+            raise ValueError("jwt_secret must be set when env is prod")
+        return self

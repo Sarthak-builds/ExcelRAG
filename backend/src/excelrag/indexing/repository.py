@@ -1,0 +1,133 @@
+import uuid
+from collections.abc import Sequence
+from datetime import date
+
+from sqlalchemy import select
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from excelrag.core.errors import TenantMismatchError, WorkbookNotFoundError
+from excelrag.db.models import Chunk, Workbook
+from excelrag.indexing.embedder import Vector
+from excelrag.indexing.records import ChunkRecord, chunk_id
+
+_BATCH = 1000
+
+
+class Repository:
+    """Writes and reads workbooks and chunks. Every method takes the tenant from the caller."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        self._session = session
+
+    async def create_workbook(
+        self,
+        *,
+        tenant_id: str,
+        name: str,
+        file_sha256: str,
+        uploaded_by: str,
+        access_groups: Sequence[str],
+    ) -> Workbook:
+        """A new, not yet current version: the number is the highest so far plus one."""
+        latest = await self._session.scalar(
+            select(Workbook.version)
+            .where(Workbook.tenant_id == tenant_id, Workbook.name == name)
+            .order_by(Workbook.version.desc())
+            .limit(1)
+        )
+        workbook = Workbook(
+            id=uuid.uuid4(),
+            tenant_id=tenant_id,
+            name=name,
+            file_sha256=file_sha256,
+            version=(latest or 0) + 1,
+            effective_from=date.today(),
+            uploaded_by=uploaded_by,
+            access_groups=list(access_groups),
+        )
+        self._session.add(workbook)
+        await self._session.flush()
+        return workbook
+
+    async def find_by_sha(self, tenant_id: str, name: str, file_sha256: str) -> Workbook | None:
+        return await self._session.scalar(
+            select(Workbook).where(
+                Workbook.tenant_id == tenant_id,
+                Workbook.name == name,
+                Workbook.file_sha256 == file_sha256,
+                Workbook.status != "failed",
+            )
+        )
+
+    async def get_workbook(self, workbook_id: uuid.UUID) -> Workbook:
+        workbook = await self._session.get(Workbook, workbook_id)
+        if workbook is None:
+            raise WorkbookNotFoundError(str(workbook_id))
+        return workbook
+
+    async def current_embeddings(self, tenant_id: str, name: str) -> dict[str, Vector]:
+        """Embeddings of the current version by content hash: unchanged row-groups reuse them."""
+        rows = await self._session.execute(
+            select(Chunk.content_hash, Chunk.embedding).where(
+                Chunk.tenant_id == tenant_id,
+                Chunk.workbook_name == name,
+                Chunk.is_current,
+            )
+        )
+        return {h: [float(x) for x in vector] for h, vector in rows}
+
+    async def upsert(
+        self, tenant_id: str, workbook_id: uuid.UUID, records: Sequence[ChunkRecord]
+    ) -> int:
+        """Insert chunks of a workbook; the same chunk id again replaces the row (a retry).
+
+        The caller names its tenant: a workbook of another tenant is refused, not written to.
+        """
+        workbook = await self.get_workbook(workbook_id)
+        if workbook.tenant_id != tenant_id:
+            raise TenantMismatchError(f"workbook {workbook_id} belongs to another tenant")
+        values = [self._values(workbook, record) for record in records]
+        for start in range(0, len(values), _BATCH):
+            statement = insert(Chunk).values(values[start : start + _BATCH])
+            await self._session.execute(
+                statement.on_conflict_do_update(
+                    index_elements=[Chunk.id],
+                    set_={
+                        "text": statement.excluded.text,
+                        "content_hash": statement.excluded.content_hash,
+                        "embedding": statement.excluded.embedding,
+                        "token_count": statement.excluded.token_count,
+                        "codes": statement.excluded.codes,
+                    },
+                )
+            )
+        return len(values)
+
+    @staticmethod
+    def _values(workbook: Workbook, record: ChunkRecord) -> dict[str, object]:
+        if record.embedding is None:
+            raise ValueError("record has no embedding")
+        g = record.group
+        return {
+            "id": chunk_id(str(workbook.id), workbook.version, record),
+            "tenant_id": workbook.tenant_id,
+            "workbook_id": workbook.id,
+            "workbook_name": workbook.name,
+            "version": workbook.version,
+            "effective_from": workbook.effective_from,
+            "is_current": False,  # only `Versioning.publish` makes a version current
+            "sheet": g.sheet,
+            "table_id": g.table_id,
+            "row_start": g.row_start,
+            "row_end": g.row_end,
+            "kind": g.kind,
+            "hidden": g.hidden,
+            "access_groups": list(workbook.access_groups),
+            "codes": g.codes,
+            "lang": g.lang,
+            "token_count": g.token_count,
+            "content_hash": record.content_hash,
+            "text": g.text,
+            "embedding": record.embedding,
+        }

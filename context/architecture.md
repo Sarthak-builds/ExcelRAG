@@ -142,14 +142,15 @@ CLI: `excelrag inspect <file>` prints the schema cards as text (snapshot-tested)
 ## 5. Chunking (row-group)
 
 ```
-[Workbook: GST_Sales_FY24-25.xlsx › Sheet: B2B Invoices › Table 1 › Rows 12–19 of 1,204]
-[Period: FY 2024-25 · Version 3]
+[Workbook: GST_Sales_FY24-25.xlsx › Sheet: B2B Invoices › Table: B2B Invoices!A5:J1209 › Rows 12–19]
+Title: GSTR-1 B2B invoices, FY 2024-25
 Columns: Invoice No (चालान संख्या) | Date | Customer | GSTIN | HSN | Taxable Value | CGST | SGST | IGST | Total
 Row 12: Invoice No: INV/24-25/0412 | Date: 03-Jun-2024 | Customer: Sharma Traders | GSTIN: 27AAPFU0939F1ZV | ... | Total: ₹1,41,600.00
 ```
 
-- One `key: value` line per row. Omit empty cells; `—` marks a meaningful empty tax column.
-- Add rows until the token budget (default 400; range 200–800). An overlong single row splits by column groups, header repeated.
+- One `key: value` line per row, with the display value of each cell. Omit empty cells; `—` marks an empty tax cell (CGST, SGST, IGST) when another tax cell or the total in the row has a value. A totals row is marked `Row 40 [total]`. Hidden sheets and cells are left out by default.
+- The header has no version and no total row count, so a new version or an added row changes only the row-groups it touches (their `content_hash` stays stable).
+- Add rows until the token budget (default 400; range 200–800; the header counts; tokens are counted with the bge-m3 tokenizer). An overlong single row splits by column groups, header repeated, label `Row 12 (part 1/3)`.
 - Overlap: 1 row.
 - Option: boundaries follow a group-by column (merged label change).
 - `row_start`/`row_end` = Excel row numbers (1-based).
@@ -159,7 +160,7 @@ Row 12: Invoice No: INV/24-25/0412 | Date: 03-Jun-2024 | Customer: Sharma Trader
 ### 5.1 Chunk record
 ```json
 {
-  "chunk_id": "wb_7f3/v3/B2B Invoices/t1/r12-19",
+  "chunk_id": "<workbook uuid>/v3/B2B Invoices/t1/r12-19/<ordinal>",
   "tenant_id": "acme", "workbook_id": "wb_7f3", "workbook_name": "GST_Sales_FY24-25.xlsx",
   "version": 3, "effective_from": "2024-04-01", "effective_to": null, "is_current": true,
   "sheet": "B2B Invoices", "table_id": "t1", "row_start": 12, "row_end": 19,
@@ -176,18 +177,21 @@ Row 12: Invoice No: INV/24-25/0412 | Date: 03-Jun-2024 | Customer: Sharma Trader
 ### 6.1 Tables
 - `tenants(id, name)`; `users(id, tenant_id, email, groups text[])`
 - `workbooks(id, tenant_id, name, file_sha256, version, status, effective_from, effective_to, is_current, access_groups text[], uploaded_by, created_at)`
-- `sheets(id, workbook_id, name, hidden, header_row, n_rows, schema_card jsonb, parquet_uri)`
+- `sheets(...)`: not built in Phase 3 (needed by the SQL tool, Phase 6)
 - `chunks(... §5.1)` with indexes:
   - HNSW `(embedding vector_cosine_ops)` m=16, ef_construction=64
   - BM25 (pg_search) on `text`, `codes`; `codes` uses a raw/keyword tokenizer and a boost
-  - btree `(tenant_id, is_current)`; GIN `(access_groups)`
-- `ingest_jobs(id, workbook_id, state, attempts, error, locked_at)`
+  - btree `(tenant_id, is_current)`; GIN `(access_groups)`; btree `(workbook_id, content_hash)` for embedding reuse
+  - `workbooks`: unique index `(tenant_id, name) WHERE is_current` — the database refuses two current versions
+- `ingest_jobs(id, workbook_id, state, attempts, error, locked_at, created_at, payload jsonb)` (ADR-0007)
 - `conversations`; `query_log(id, user_id, question, rewritten, route, answer jsonb, declined, trace_id, latency_ms, cost_usd, feedback)`
 - `eval_runs(id, config jsonb, git_sha, started_at)`; `eval_results(run_id, question_id, metrics jsonb, failure_stage, trace_id)`
 
 ### 6.2 Versioning
 - Same name + tenant + new sha256 → new version. On commit of the new index, in one transaction: old version `is_current=false`, `effective_to=now()`.
-- Incremental: row-groups with an unchanged `content_hash` reuse their embedding.
+- Incremental: row-groups with an unchanged `content_hash` reuse the embedding of the current version.
+- The same SHA-256 uploaded again (same tenant and name) returns the existing workbook (HTTP 200, nothing queued).
+- Failed indexing: the new chunks stay `is_current=false`, the workbook is `failed`, the old version stays current.
 - Old versions: only via explicit `as_of` (audit).
 
 ### 6.3 Embedding-model change

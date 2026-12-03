@@ -29,6 +29,17 @@ jobs:
       - run: make test
       - run: make audit
 
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e # v10.4.1
+        with:
+          python-version-file: backend/.python-version
+      - run: uv sync --directory backend --locked
+      # testcontainers starts a ParadeDB container; Docker is on the runner.
+      - run: make test-int
+
   secrets:
     runs-on: ubuntu-latest
     # gitleaks-action lists the commits of a PR through the API on pull_request events.

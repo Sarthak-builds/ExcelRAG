@@ -111,6 +111,20 @@ _Avoid_: Chunk (in domain talk), passage, document
 The text at the start of a row-group that names the workbook, sheet, table and rows.
 _Avoid_: Prefix, title
 
+**Token budget**:
+The largest size, in embedding-model tokens, of one row-group (default 400, allowed 200–800). The contextual header counts. A single row that is longer is split by columns.
+_Avoid_: Chunk size
+
+**Content hash**:
+SHA-256 of a row-group's text. If it is unchanged in a new version, the old embedding is reused.
+
+**Publish**:
+The step that makes a new workbook version current and retires the old one, in one transaction.
+_Avoid_: Activate, deploy
+
+**Ingest job**:
+A row in `ingest_jobs`: one upload waiting for, or in, parsing and indexing.
+
 **Candidate**:
 A row-group that the first search stage returns, before rerank.
 

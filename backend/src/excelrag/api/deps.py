@@ -1,9 +1,44 @@
-from fastapi import Request
+from typing import Annotated
 
+from fastapi import Depends, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
+
+from excelrag.core.config import Settings
+from excelrag.core.errors import InvalidTokenError
+from excelrag.core.security import Identity, verify_token
 from excelrag.db.health import DatabaseCheck
+from excelrag.services.ingest_service import IngestService
+
+_bearer = HTTPBearer(auto_error=False)
 
 
 def get_database_check(request: Request) -> DatabaseCheck:
     """The app owns its checks (set in `create_app`); tests override this with a fake."""
     check: DatabaseCheck = request.app.state.database_check
     return check
+
+
+def get_settings(request: Request) -> Settings:
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+def get_sessions(request: Request) -> async_sessionmaker[AsyncSession]:
+    sessions: async_sessionmaker[AsyncSession] = request.app.state.sessions
+    return sessions
+
+
+def get_ingest_service(request: Request) -> IngestService:
+    service: IngestService = request.app.state.ingest_service
+    return service
+
+
+def get_identity(
+    settings: Annotated[Settings, Depends(get_settings)],
+    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+) -> Identity:
+    """Who is calling, from the verified token only (never from the request body)."""
+    if credentials is None:
+        raise InvalidTokenError("missing bearer token")
+    return verify_token(settings.jwt_secret, credentials.credentials)
