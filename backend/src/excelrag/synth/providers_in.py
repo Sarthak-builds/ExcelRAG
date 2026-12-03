@@ -1,7 +1,6 @@
 import random
 import string
 from datetime import date
-from decimal import Decimal
 
 _CHECK_ALPHABET = string.digits + string.ascii_uppercase  # value = index, 0..35
 _STATE_CODES = ("07", "24", "27", "29", "33")  # Delhi, Gujarat, Maharashtra, Karnataka, Tamil Nadu
@@ -37,16 +36,6 @@ def generate_gstin(rng: random.Random) -> str:
     )
     first_14 = rng.choice(_STATE_CODES) + pan + str(rng.randint(1, 9)) + "Z"
     return first_14 + _check_char(first_14)
-
-
-def format_inr(amount: Decimal) -> str:
-    whole, fraction = f"{amount:.2f}".split(".")
-    head, tail = whole[:-3], whole[-3:]
-    groups: list[str] = []
-    while head:
-        groups.insert(0, head[-2:])
-        head = head[:-2]
-    return ",".join([*groups, tail]) + "." + fraction
 
 
 def fy_period(start_year: int) -> tuple[date, date]:

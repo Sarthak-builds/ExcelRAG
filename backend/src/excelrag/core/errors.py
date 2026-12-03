@@ -4,3 +4,7 @@ class ExcelRagError(Exception):
 
 class FakeScriptExhaustedError(ExcelRagError):
     """A test asked `FakeLLM` for more replies than the test scripted."""
+
+
+class InvalidNumberError(ExcelRagError):
+    """Cell text is not a number we can read. We never guess a value."""

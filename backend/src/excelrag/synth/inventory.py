@@ -5,7 +5,7 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-from excelrag.synth.providers_in import format_inr
+from excelrag.ingestion.normalize.numbers_inr import format_inr
 from excelrag.synth.stable_zip import save_stable
 
 FILE_NAME = "Inventory_Mar25.xlsx"
