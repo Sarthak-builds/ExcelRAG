@@ -57,7 +57,7 @@ Tests:
 2. `test_ground_truth_totals_match_written_file`
 3. `test_messiness_switches_produce_merged_cells_hindi_headers_totals_rows`
 4. `test_v2_workbook_differs_from_v1_in_listed_rows_only`
-Build: `synth/generator.py`, `synth/config.yaml` → `data/synth/out/` (gitignored).
+Build: `synth/generator.py`, `synth/config.py` (Pydantic `SynthConfig`, no YAML dependency) → `data/synth/out/` (gitignored).
 
 ### 1.4 Question set v1 — AI writes templates, you review 10 questions by hand
 Tests:

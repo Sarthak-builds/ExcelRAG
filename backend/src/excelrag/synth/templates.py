@@ -18,11 +18,11 @@ def _money(value: Decimal) -> str:
     return f"{value:.2f}"
 
 
-def exact_code_lookups(data: SynthData) -> list[Question]:
+_NEAR_DUPLICATE = ["near_duplicate_code"]  # e.g. SKU-0012 and SKU-0021
+
+
+def _invoice_lookups(data: SynthData) -> list[Question]:
     inv_a, inv_b = data.revised_invoices[6], data.revised_invoices[41]
-    sku_a, sku_b = data.skus[11], data.skus[29]
-    ent_a, ent_b = data.entries[9], data.entries[32]
-    near_duplicate = ["near_duplicate_code"]  # e.g. SKU-0012 and SKU-0021
     return [
         make_question(
             "exact_code_lookup",
@@ -37,21 +37,33 @@ def exact_code_lookups(data: SynthData) -> list[Question]:
             evidence=[invoice_ref(data.config, 41)],
             answer=_money(inv_b.taxable_value),
         ),
+    ]
+
+
+def _sku_lookups(data: SynthData) -> list[Question]:
+    sku_a, sku_b = data.skus[11], data.skus[29]
+    return [
         make_question(
             "exact_code_lookup",
             f"{sku_a.code} ka stock kitna hai?",
             lang="hinglish",
             evidence=[sku_ref(11)],
             answer=str(sku_a.stock),
-            traps=near_duplicate,
+            traps=_NEAR_DUPLICATE,
         ),
         make_question(
             "exact_code_lookup",
             f"Which warehouse holds {sku_b.code}?",
             evidence=[sku_ref(29)],
             answer=sku_b.warehouse,
-            traps=near_duplicate,
+            traps=_NEAR_DUPLICATE,
         ),
+    ]
+
+
+def _voucher_lookups(data: SynthData) -> list[Question]:
+    ent_a, ent_b = data.entries[9], data.entries[32]
+    return [
         make_question(
             "exact_code_lookup",
             f"Which party is voucher {ent_a.voucher_no} for?",
@@ -66,6 +78,10 @@ def exact_code_lookups(data: SynthData) -> list[Question]:
             answer=ent_b.party,
         ),
     ]
+
+
+def exact_code_lookups(data: SynthData) -> list[Question]:
+    return [*_invoice_lookups(data), *_sku_lookups(data), *_voucher_lookups(data)]
 
 
 def semantic_lookups(data: SynthData) -> list[Question]:

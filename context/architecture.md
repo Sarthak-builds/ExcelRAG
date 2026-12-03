@@ -411,8 +411,8 @@ ExcelRAG/
 │  │  ├─ tools/sql/ (catalog, generator, guard, executor)    orchestration/ (graph, state)
 │  │  ├─ generation/ (prompt, answer, verify, decline)       llm/ (base, anthropic_client, fake, pricing, pricing.yaml)
 │  │  ├─ services/   workers/ (queue, ingest_worker)
-│  │  ├─ synth/ (providers_in, generator, templates, config.yaml)
-│  │  └─ eval/ (dataset, runner, ablations, judge, ragas_adapter, report, metrics/)
+│  │  ├─ synth/ (providers_in, config, data, generator, gst_sales, inventory, ledger, templates, templates_traps, runner)
+│  │  └─ eval/ (evidence, question, dataset, pipeline, runner, scoring, report, evaluate, stub, ablations, judge, ragas_adapter, metrics/)
 │  └─ tests/ unit/ integration/ api/ eval/ fixtures/ conftest.py
 ├─ frontend/  (src/{api,components,features/{workbooks,ask,debugger,evals},lib}, tests/, e2e/)
 ├─ data/  (synth/out/ gitignored, eval/questions.v1.jsonl: data files only, no code)
