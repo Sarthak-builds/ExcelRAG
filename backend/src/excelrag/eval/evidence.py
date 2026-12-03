@@ -1,0 +1,26 @@
+from pydantic import BaseModel, ConfigDict, model_validator
+
+
+class EvidenceRef(BaseModel):
+    """Excel rows (1-based, inclusive) that hold an answer. Never a chunk id."""
+
+    model_config = ConfigDict(frozen=True)
+
+    workbook: str
+    sheet: str
+    row_start: int
+    row_end: int
+
+    @model_validator(mode="after")
+    def _rows_are_one_based_and_ordered(self) -> "EvidenceRef":
+        if self.row_start < 1 or self.row_end < self.row_start:
+            raise ValueError("rows are 1-based and row_start must not be after row_end")
+        return self
+
+    def overlaps(self, other: "EvidenceRef") -> bool:
+        return (
+            self.workbook == other.workbook
+            and self.sheet == other.sheet
+            and self.row_start <= other.row_end
+            and other.row_start <= self.row_end
+        )

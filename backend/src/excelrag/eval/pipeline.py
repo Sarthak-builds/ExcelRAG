@@ -1,0 +1,23 @@
+from collections.abc import Awaitable, Callable
+
+from pydantic import BaseModel, Field
+
+from excelrag.eval.evidence import EvidenceRef
+
+# The stage that is scored: the top results the model would see. Other stages are only recorded.
+FINAL_STAGE = "final"
+
+
+class User(BaseModel):
+    groups: list[str]
+
+
+class PipelineResult(BaseModel):
+    answer: str | None = None
+    declined: bool = False
+    # Stage name -> candidates, e.g. "bm25", "vector", "fused", "reranked", "final".
+    stages: dict[str, list[EvidenceRef]] = Field(default_factory=dict)
+
+
+# Any system under test: from the stub to the full pipeline. Async, because the real ones do I/O.
+Pipeline = Callable[[str, User], Awaitable[PipelineResult]]

@@ -3,17 +3,20 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 0 — Foundations (all 5 tasks built and pushed; last 2 commits not on `main` yet)
-- spec: `context/feature-specs/00-foundations.md`
-- task: none active; next = Phase 1 (spec 01: synthetic data + eval), grill it first
-- branch: `phase/00-foundations` (level with `origin`)
-- status: 12 unit tests green; ruff, mypy --strict, pip-audit clean; CI green on push for `e50925c`; stack verified by hand with docker compose (healthz 200, readyz 200, worker stops clean on SIGTERM, vector 0.8.6 + pg_search 0.27.1 present); ADR-0004 written
-- gap: PR #6 merged at `b743868`. Commits `0479133` (ADR-0005, architecture rules) and `e50925c` (health, worker, compose, spike) are only on the remote phase branch. A second PR is needed.
+- phase: 1 — Synthetic data and eval (tasks 1.1–1.5 built; waiting for your review and the Slide 15 cases)
+- spec: `context/feature-specs/01-synthetic-data-and-eval.md`
+- task: none active. 1.4 waits for your review of 10 questions (q001, q006, q008, q011, q015, q021, q024, q026, q028, q030). Phase 1 is built: next = code review of the branch, then PR (needs your yes), then Phase 2 (spec 02: grill it first).
+- decision: the current version of the GST workbook is v2, so all GST questions read v2 and evidence points to `v2/GST_Sales_FY24-25.xlsx`. Added: Salaries sheet (group `hr`) in the ledger workbook, injection text in one inventory Remarks cell (SKU-0018). Not built (no question needs them): hidden sheet, multi-table sheet, mixed dates, names/cities/HSN lists.
+- command: `uv run --directory backend python -m excelrag.synth` writes workbooks to `data/synth/out/` (gitignored) and `data/eval/questions.v1.jsonl` (committed). `make synth` comes in 1.5.
+- code location: all Python in `backend/src/excelrag/synth/` (decision 2026-12-03, spec and architecture updated); only data files at repo root
+- branch: `phase/01-synthetic-data-and-eval` (from `main` at `551b7f1`; Phase 0 fully merged via PR #9)
+- status: 41 unit tests green; ruff, mypy --strict, pip-audit clean; 1.5 done: `eval/{pipeline,runner,scoring,report,evaluate,dataset,stub}.py`, `core/paths.py` (one source for repo paths), `make synth` and `make eval` (stub report in `docs/eval-reports/`, git-ignored: stub numbers are not system results); `EvidenceRef` now rejects row 0 and reversed ranges; per-stage recall is recorded for failure analysis (stage `final` is scored); 30 questions (21 en, 6 hinglish, 3 hi) in the planned category mix; 1.3 done (3 workbooks: GST sales with v2, inventory with lakh-text valuation, ledger; 2 deliberate invalid GSTINs listed in ground truth): `synth/{config,gst_sales,generator,ground_truth,stable_zip}.py` (byte-identical output with fixed zip time stamps; messiness switches merged title, Hindi headers, totals row; v2 workbook with 3 changed rows listed in ground truth; `openpyxl` + dev `pandas` added, mypy ignores their missing stubs); 1.1 done: `eval/evidence.py` (`EvidenceRef`), `eval/metrics/retrieval.py` (`recall_at_k`, `evidence_coverage`, `mrr`); 1.2 done: `synth/providers_in.py` (`generate_gstin`, `is_valid_gstin`, `format_inr`, `fy_period`; GSTIN checked against the GST portal sample 27AAPFU0939F1ZV)
+- gap: the golden test uses a constructed example with the Slide 15 totals (0.58, 3 of 6), not the slide's six real cases. Replace it when the user gives the cases. Decline questions have empty needed evidence: `recall_at_k` divides by zero, so the runner (1.5) must skip retrieval metrics for them. `EvidenceRef` has no row validation yet; add when 1.5 loads eval files.
 
 ## Next
-1. open a second PR `phase/00-foundations` → `main` (needs your yes); check its CI run; you merge it (merge commit)
+1. you: review the 10 questions in the chat (right answer, right evidence rows, natural wording); send the six Slide 15 cases (needed rows + returned rows per question)
 2. you: create root `.env` from `.env.example` (set a letters/digits password; same in POSTGRES_PASSWORD and DATABASE_URL); install GNU make (optional)
-3. spec 01 is grilled (decisions in the spec). Create branch `phase/01-synthetic-data-and-eval` from `main` after the 2nd PR for phase 0 is merged, then build 1.1
+3. after the review: `/code-review` of the branch against spec 01, then a PR for `phase/01-synthetic-data-and-eval`
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -33,8 +36,8 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Phases
 | # | phase | status |
 |---|---|---|
-| 0 | foundations | built; PR #6 merged (partial); 2nd PR to open |
-| 1 | synthetic data + eval | not started |
+| 0 | foundations | done; merged (PR #6, #9) |
+| 1 | synthetic data + eval | built (1.1–1.5); review of 10 questions + Slide 15 cases open |
 | 2 | ingestion | not started |
 | 3 | chunking + indexing | not started |
 | 4 | retrieval | no spec |
@@ -45,6 +48,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 9 | polish + extras | no spec |
 
 ## Session log (last 10 only; newest first)
+- 2026-12-03: PR #9 merged (phase 0 done); grilled spec 01; created `phase/01-synthetic-data-and-eval`; built task 1.1 (retrieval metrics).
 - 2026-12-03: built tasks 0.4 (fakes), 0.5 (CI), 0.2 (health, worker, compose), 0.3 (BM25 spike, ADR-0004); ADR-0005 (LangChain allowed); architecture rules in CLAUDE.md; PR #6 merged before the last 2 commits.
 - 2026-12-02: PR #3 and #4 merged; created `phase/00-foundations`; grilled task 0.5 (CI).
 - 2026-12-02: task 0.1 built; review fixes: `.env` path from repo root, shared LogLevel type, `.python-version` un-ignored.

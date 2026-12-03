@@ -1,7 +1,7 @@
 # Targets are added by the task that needs them (see context/feature-specs/).
 UV := uv run --directory backend
 
-.PHONY: setup dev down worker test lint fmt audit
+.PHONY: setup dev down worker test lint fmt audit synth eval
 
 setup:
 	uv sync --directory backend
@@ -33,3 +33,11 @@ fmt:
 # --skip-editable: our own package is not on PyPI, so it cannot be audited.
 audit:
 	$(UV) pip-audit --skip-editable
+
+# Writes the synthetic workbooks (data/synth/out/, gitignored) and the eval set (data/eval/questions.v1.jsonl).
+synth:
+	$(UV) python -m excelrag.synth
+
+# Runs the eval on the stub pipeline until Phase 4 adds real ones. Report: docs/eval-reports/.
+eval:
+	$(UV) python -m excelrag.eval

@@ -5,6 +5,7 @@ description = "Hybrid-search RAG over Indian business spreadsheets"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.165.0",
+    "openpyxl>=3.1.5",
     "opentelemetry-instrumentation-fastapi>=0.66b3",
     "opentelemetry-sdk>=1.45.3",
     "psycopg[binary]>=3.3.9",
@@ -37,7 +38,9 @@ src = ["src", "tests"]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "BLE", "RUF", "SIM", "PT", "ASYNC"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]
+"tests/**" = ["S101", "S311"]
+# Seeded, reproducible test data on purpose; nothing here is a secret.
+"src/excelrag/synth/**" = ["S311"]
 
 [tool.mypy]
 strict = true
@@ -49,9 +52,15 @@ plugins = ["pydantic.mypy"]
 dev = [
     "httpx>=0.29.0",
     "mypy>=2.4.1",
+    "pandas>=3.1.2",
     "pip-audit>=2.10.1",
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
     "ruff>=0.17.6",
 ]
+
+# openpyxl and pandas have no inline types here. Stub packages need approved dependencies.
+[[tool.mypy.overrides]]
+module = ["openpyxl", "openpyxl.*", "pandas", "pandas.*"]
+ignore_missing_imports = true
