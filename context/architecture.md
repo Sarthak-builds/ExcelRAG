@@ -105,16 +105,16 @@ Every box = one OTel span.
 
 ### 4.4 Column normalization
 - Per column: `raw_name`, `canonical`, `lang` (`hi|en|mixed`), `dtype`.
-- Mapping from `normalize/lexicon/columns.yaml` (English, Devanagari, Hinglish), then embedding-similarity fallback. Unmapped → keep raw.
+- Mapping from `normalize/lexicon/columns.toml` (English, Devanagari, Hinglish). Unmapped → keep raw. An embedding-similarity fallback comes in Phase 3, when the embedder exists.
 - Chunk text shows both: `Invoice No (चालान संख्या): INV/24-25/0412`.
 
 ### 4.5 Value normalization
 | Input | Value | Note |
 |---|---|---|
 | `₹1,23,456.78`, `Rs. 1,23,456.78`, `INR 123456.78` | `Decimal('123456.78')` | Indian 2-2-3 grouping |
-| `1.5 lakh`, `1.5 L`, `15 लाख` | `150000` | |
-| `2.3 crore`, `2.3 Cr`, `२.३ करोड़` | `23000000` | Devanagari digits |
-| `(12,500)`, `-12,500`, `12,500 Dr` / `Cr` | signed | Dr/Cr sign is configurable |
+| `1.5 lakh`, `1.5 L`, `1.5 लाख` | `150000` | 1 lakh = 100,000 |
+| `2.3 crore`, `2.3 Cr`, `२.३ करोड़` | `23000000` | 1 crore = 10,000,000; Devanagari digits |
+| `(12,500)`, `-12,500`, `12,500 Dr`, `12,500 debit`, `12,500 credit` | signed | Dr/credit sign is configurable. `Cr` always means crore; credit must be written `credit` (decision 2026-12-03) |
 | Excel serial, `01/04/2024`, `1-Apr-24`, `01.04.2024` | `date(2024,4,1)` | DD/MM preferred; per-column vote; ambiguity flag |
 | `FY 2024-25`, `Q2 FY25` | period range | FY = 1 Apr – 31 Mar |
 | GSTIN `27AAPFU0939F1ZV` | validated code | structure + mod-36 checksum; state code → state |
@@ -405,7 +405,7 @@ ExcelRAG/
 │  ├─ src/excelrag/
 │  │  ├─ api/ (main, deps, errors, routers/, schemas/)   core/ (config, security, telemetry, logging)
 │  │  ├─ db/ (models, session, migrations/)
-│  │  ├─ ingestion/ (reader, segmenter, merged_cells, header_detect, profiler, pipeline, normalize/{numbers_inr,dates,columns_i18n,identifiers,lexicon/})
+│  │  ├─ ingestion/ (reader, segmenter, merged_cells, header_detect, profiler, pipeline, normalize/{numbers_inr,dates,display,columns_i18n,identifiers,lexicon/})
 │  │  ├─ chunking/ (row_group, render, tokens)        indexing/ (embedder, vector_index, keyword_index, repository, versioning)
 │  │  ├─ retrieval/ (filters, hybrid, rrf, rerank, rewrite)   routing/ (router, heuristics)
 │  │  ├─ tools/sql/ (catalog, generator, guard, executor)    orchestration/ (graph, state)

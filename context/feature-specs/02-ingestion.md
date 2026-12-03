@@ -1,6 +1,6 @@
 # 02 — Ingestion
 
-- status: not started
+- status: grilled 2026-12-03; not started
 - branch: `phase/02-ingestion`
 - arch: `architecture.md` §4
 
@@ -15,7 +15,17 @@ Turn any messy workbook into a clean `ParsedWorkbook`: tables found, headers det
 
 ## Scope
 - In: modules in arch §4; CLI `excelrag inspect <file>`.
-- Out: chunking, DB, embeddings (Phase 3).
+- Out: chunking, DB, embeddings (Phase 3); embedding-similarity fallback for column names (Phase 3, when the embedder exists).
+
+## Decisions (grilled 2026-12-03)
+- Shared facts move into `ingestion/normalize/` and `synth/` imports them: GSTIN checksum → `identifiers.py` (2.3), `format_inr` → `numbers_inr.py` (2.1), `fy_period` → `dates.py` (2.2). Each move is part of its task; existing tests stay green. The test-data tool depends on the parser, never the reverse.
+- Fixtures are built in code: builder functions in `tests/fixtures/` write small workbooks into `tmp_path`. No binary `.xlsx` is committed. The "real-style" files are 3 builders: a Tally-style ledger, a GST return, a stock register.
+- Column lexicon is `lexicon/columns.toml` (read with `tomllib`, no new dependency). A test checks it against a Pydantic model. Unmapped columns keep the raw name.
+- Dependencies, added when the task needs them, versions pinned: `hypothesis` (dev, 2.1), `defusedxml` (runtime, 2.10), `python-calamine` (runtime, `.xls`, 2.10), `syrupy` (dev, snapshots, 2.10). `.csv` uses the standard library.
+- New task 2.9 Display values. Each cell keeps a display value (what the user sees) and a value (typed). Unknown number formats fall back to `str(value)` with flag `display_approximated`.
+- Hidden sheets, rows and columns: always kept and tagged `hidden=true`; nothing is dropped in Phase 2. Phase 3 (chunking) gets the option to exclude them. Hidden is not restricted: access comes from access groups.
+- Limits live in one Pydantic model `IngestionLimits` (50 MB file, 200 sheets, 1M cells per sheet; zip bomb = total uncompressed size above 500 MB or ratio above 100:1, read from the zip directory without decompressing). Breaches raise `FileTooLargeError`, `ZipBombError`, `TooManySheetsError` (in `core/errors.py`). The API maps them to HTTP 413 later.
+- CLI: `excelrag inspect <file>` is a console script on the standard `argparse` (no Typer). It prints schema cards as text.
 
 ## Acceptance criteria
 - Given every synthetic workbook and every hand-made fixture, when `excelrag inspect` runs, then it prints schema cards and the output matches the stored snapshot.
@@ -28,19 +38,19 @@ Turn any messy workbook into a clean `ParsedWorkbook`: tables found, headers det
 ## Tasks (one task = one session)
 ### 2.1 Indian number parsing — AI
 Tests: table-driven cases from arch §4.5; Hypothesis `parse_inr(format_inr(x)) == x`; invalid input → typed error.
-Build: `ingestion/normalize/numbers_inr.py`.
+Build: `ingestion/normalize/numbers_inr.py` (`format_inr` moves here from `synth/providers_in.py`).
 
 ### 2.2 Dates and periods — AI
 Tests: Excel serials; DD/MM preferred; `1-Apr-24`; per-column vote; ambiguity flag; `FY 2024-25`, `Q2 FY25` ranges.
-Build: `ingestion/normalize/dates.py`.
+Build: `ingestion/normalize/dates.py` (`fy_period` moves here from `synth/providers_in.py`).
 
 ### 2.3 Identifiers — AI
 Tests: GSTIN valid/invalid checksum; state code → state; HSN, PAN, invoice patterns; codes extracted unchanged.
-Build: `ingestion/normalize/identifiers.py`.
+Build: `ingestion/normalize/identifiers.py` (the GSTIN checksum moves here from `synth/providers_in.py`).
 
 ### 2.4 Bilingual column mapping — AI
 Tests: English, Devanagari, Hinglish → same canonical; unmapped keeps raw; lexicon file validates.
-Build: `ingestion/normalize/columns_i18n.py`, `lexicon/columns.yaml`.
+Build: `ingestion/normalize/columns_i18n.py`, `lexicon/columns.toml`.
 
 ### 2.5 Merged cells — AI
 Tests (hand-made fixtures): spanning header; spanning row label; merged block inside data.
@@ -58,7 +68,11 @@ Build: `ingestion/header_detect.py`.
 Tests: dtypes, null %, min/max, top-k; `invoice_no` in two sheets → join hint.
 Build: `ingestion/profiler.py`.
 
-### 2.9 Pipeline + reader + CLI — AI
+### 2.9 Display values — AI
+Tests: General, `0.00`, `#,##0.00`, `0%`, an Indian-grouping format and common date formats give the text a person sees; an unknown format gives `str(value)` and the flag `display_approximated`.
+Build: `ingestion/normalize/display.py`.
+
+### 2.10 Pipeline + reader + CLI — AI
 Tests: snapshot of `ParsedWorkbook` per fixture; hidden sheet tagged; size and zip-bomb limits; `.xls` and `.csv` paths.
 Build: `ingestion/reader.py`, `ingestion/pipeline.py`, `excelrag inspect`.
 
@@ -75,5 +89,6 @@ None directly. Phase 3 uses this output for baseline A0/A1.
 ## Done
 - [ ] all acceptance criteria pass
 - [ ] coverage ≥ 85 % on `ingestion/`
+- [ ] the 3 shared facts exist once (`synth/` imports them)
 - [ ] snapshots reviewed by you
 - [ ] progress-tracker updated

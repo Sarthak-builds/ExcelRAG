@@ -46,6 +46,26 @@ _Avoid_: Normalized name, mapped column
 A summary of one table: its columns, types, value ranges and examples.
 _Avoid_: Profile, metadata
 
+**Display value**:
+The text a person sees in a cell, for example "₹1,23,456.78". A citation shows the display value.
+_Avoid_: Formatted value, shown value
+
+**Canonical value**:
+The typed value behind a cell (a number, a date or text). Calculations use it.
+_Avoid_: Raw value, parsed value
+
+**Table title**:
+The single cell above a table that names it.
+_Avoid_: Caption, heading
+
+**Flag**:
+A short tag on a cell, row or table that says how far to trust it, for example a formula with no stored result, or a hidden sheet.
+_Avoid_: Warning, marker
+
+**Join hint**:
+A note that two tables can be linked, because they share a canonical column with the same values.
+_Avoid_: Foreign key, relation
+
 ### Indian business data
 
 **GSTIN**:
