@@ -4,16 +4,23 @@ version = "0.1.0"
 description = "Hybrid-search RAG over Indian business spreadsheets"
 requires-python = ">=3.12,<3.13"
 dependencies = [
+    "alembic>=1.20.1",
     "defusedxml>=0.7.1",
     "fastapi>=0.165.0",
     "openpyxl>=3.1.5",
     "opentelemetry-instrumentation-fastapi>=0.66b3",
     "opentelemetry-sdk>=1.45.3",
+    "pgvector>=0.5.1",
     "psycopg[binary]>=3.3.9",
     "pydantic-settings>=2.16.3",
+    "pyjwt>=2.15.1",
     "python-calamine>=0.10.0",
+    "python-multipart>=0.0.34",
+    "sentence-transformers>=6.3.0",
     "sqlalchemy[asyncio]>=2.1.9",
     "structlog>=26.1.0",
+    "tokenizers>=0.23.3",
+    "torch>=2.5",
     "uvicorn[standard]>=0.55.0",
 ]
 
@@ -32,7 +39,10 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
-markers = ["integration: needs Docker (testcontainers)"]
+markers = [
+    "integration: needs Docker (testcontainers)",
+    "slow: loads the real bge-m3 model (2+ GB download)",
+]
 
 [tool.ruff]
 line-length = 100
@@ -42,10 +52,10 @@ src = ["src", "tests"]
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "N", "S", "BLE", "RUF", "SIM", "PT", "ASYNC"]
 # "›" joins the parts of a multi-row header (architecture.md §4.3).
-allowed-confusables = ["›"]
+allowed-confusables = ["›", "–"]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101", "S311"]
+"tests/**" = ["S101", "S106", "S311", "S608"]
 # Seeded, reproducible test data on purpose; nothing here is a secret.
 "src/excelrag/synth/**" = ["S311"]
 
@@ -65,11 +75,22 @@ dev = [
     "pre-commit>=4.7.0",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.6",
     "syrupy>=7.0.3",
+    "testcontainers>=4.15.0",
 ]
 
 # openpyxl and pandas have no inline types here. Stub packages need approved dependencies.
 [[tool.mypy.overrides]]
 module = ["openpyxl", "openpyxl.*", "pandas", "pandas.*"]
 ignore_missing_imports = true
+
+# Linux (CI, Docker) has no GPU: take the small CPU build of torch, not the 2.5 GB CUDA one.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cpu", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

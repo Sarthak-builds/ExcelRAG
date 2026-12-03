@@ -1,6 +1,6 @@
 # 03 — Chunking and Indexing
 
-- status: not started
+- status: built (3.1–3.7); the real-model test (`make test-slow`) and your review are open
 - branch: `phase/03-chunking-and-indexing`
 - arch: `architecture.md` §5, §6
 
@@ -17,6 +17,26 @@ Turn a `ParsedWorkbook` into row-groups with contextual headers, embed them, and
 ## Scope
 - In: rendering, row-grouping, embedder (bge-m3), DB models + migration, repository, versioning, incremental re-embed, job queue + worker, `POST /v1/workbooks`.
 - Out: search and ranking (Phase 4).
+
+## Decisions (grilled 2026-12-03; you accepted all recommendations)
+1. Database code is tested against a real ParadeDB container (testcontainers, marker `integration`, `make test-int`, own CI job). Unit tests stay free of Docker.
+2. The real bge-m3 model is behind `Embedder`; unit and integration tests use `FakeEmbedder(1024)`. The real model has its own slow tests (`make test-slow`); put `MODEL_CACHE_DIR` on a drive with 3+ GB free.
+3. Tokens are counted with the bge-m3 tokenizer (`HfTokenCounter`) behind `TokenCounter`; unit tests use `WhitespaceCounter`.
+4. Identity: dev-only JWT (ADR-0006). Groups come from the verified token; the form field `access_groups` must be a subset of them (else 403).
+5. The same SHA-256 (same tenant and name) uploaded again returns the existing workbook, HTTP 200.
+6. Hidden sheets and hidden cells are left out by default (`include_hidden` option). Hidden is not a security label.
+7. Totals rows stay in the text, marked `Row N [total]`.
+8. `—` marks an empty CGST/SGST/IGST cell only when another tax cell or the total in the row has a value.
+9. Uploads are saved as `<UPLOAD_DIR>/<sha256><ext>`.
+10. New dependencies: `alembic`, `pgvector`, `tokenizers`, `sentence-transformers`, `torch` (direct, so Linux takes the CPU build), `python-multipart`, `pyjwt`; dev `testcontainers`, `pytest-cov`.
+11. Job queue in Postgres (ADR-0007).
+
+### Changes against the first spec text (built)
+- `build_row_groups(table, context, *, counter, budget, overlap, group_by, include_hidden)`: the header needs the workbook and sheet name (`ChunkContext`). `chunk_workbook` runs it for every table.
+- The header has no `Period`, `Version` or "of N" text, so an unchanged row-group keeps its hash across versions (incremental re-embed).
+- `Versioning.publish` is `indexing.versioning.publish(session, workbook_id)`; `index_workbook` does embed, store and publish. `Repository.upsert(tenant_id, workbook_id, records)` refuses another tenant's workbook.
+- No `sheets` table yet (the SQL tool needs it in Phase 6).
+- Windows: psycopg async needs the selector event loop (`workers/__main__.py` and the integration `conftest.py` set it). Run the API in Docker (`make dev`) on Windows.
 
 ## Acceptance criteria
 - Given any parsed table, then every data row is in ≥ 1 row-group, every row-group starts with the contextual header, and no row-group exceeds the token budget (except one split row).
@@ -65,6 +85,6 @@ Build: `workers/queue.py`, `workers/ingest_worker.py`, `api/routers/workbooks.py
 Enables baselines: A0 (fixed chunks, vector only) and A1 (row-groups). Both run at the start of Phase 4.
 
 ## Done
-- [ ] all acceptance criteria pass
-- [ ] integration job enabled in CI
-- [ ] progress-tracker updated
+- [x] all acceptance criteria pass (unit + integration tests; real-model test open)
+- [x] integration job enabled in CI
+- [x] progress-tracker updated

@@ -18,3 +18,15 @@ def test_fake_embedder_returns_different_vectors_when_texts_differ() -> None:
     invoice, ledger = embedder.embed(["INV/24-25/0412", "INV/24-25/0413"])
 
     assert invoice != ledger
+
+
+def test_fake_embedder_keeps_batch_order() -> None:
+    embedder = FakeEmbedder()
+    texts = ["a", "b", "c"]
+    assert embedder.embed(texts) == [embedder.embed([t])[0] for t in texts]
+
+
+def test_fake_embedder_reports_its_dimensions() -> None:
+    embedder = FakeEmbedder(dimensions=1024)
+    assert embedder.dimensions == 1024
+    assert len(embedder.embed(["x"])[0]) == 1024

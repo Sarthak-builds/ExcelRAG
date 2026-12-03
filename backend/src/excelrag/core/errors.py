@@ -40,3 +40,19 @@ class TooManyCellsError(FileRejectedError):
 
 class UnsupportedFileError(FileRejectedError):
     """The extension is not allowed, or the content does not match the extension."""
+
+
+class TenantMismatchError(ExcelRagError):
+    """A write tried to put data of one tenant under another tenant's workbook."""
+
+
+class WorkbookNotFoundError(ExcelRagError):
+    """No workbook has this id."""
+
+
+class InvalidTokenError(ExcelRagError):
+    """The bearer token is missing, bad, or expired. The API answers HTTP 401."""
+
+
+class ForbiddenGroupsError(ExcelRagError):
+    """The upload asked for access groups the user does not belong to. The API answers 403."""

@@ -1,7 +1,7 @@
 # Targets are added by the task that needs them (see context/feature-specs/).
 UV := uv run --directory backend
 
-.PHONY: setup dev down worker test lint fmt audit synth eval
+.PHONY: setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration
 
 setup:
 	uv sync --directory backend
@@ -41,3 +41,18 @@ synth:
 # Runs the eval on the stub pipeline until Phase 4 adds real ones. Report: docs/eval-reports/.
 eval:
 	$(UV) python -m excelrag.eval
+
+# Needs Docker running. Starts a real ParadeDB container (testcontainers).
+test-int:
+	$(UV) pytest tests/integration -q -m integration
+
+# Real bge-m3 model: 2+ GB download. Set MODEL_CACHE_DIR to a drive with room.
+test-slow:
+	$(UV) pytest tests/slow -q -m slow
+
+migrate:
+	$(UV) alembic upgrade head
+
+# Usage: make migration m="add column"
+migration:
+	$(UV) alembic revision -m "$(m)"

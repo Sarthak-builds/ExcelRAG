@@ -35,3 +35,23 @@ def test_settings_env_file_is_repo_root_when_cwd_is_elsewhere(
     assert env_file.is_absolute()
     assert env_file.name == ".env"
     assert (env_file.parent / "backend" / "pyproject.toml").is_file()
+
+
+def test_settings_reject_default_jwt_secret_when_env_is_prod(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@db:5432/excelrag")
+    monkeypatch.setenv("ENV", "prod")
+    monkeypatch.delenv("JWT_SECRET", raising=False)
+    with pytest.raises(ValidationError, match="jwt_secret"):
+        Settings(_env_file=None)
+
+
+@pytest.mark.parametrize("budget", [199, 801])
+def test_settings_reject_chunk_budget_outside_range(
+    monkeypatch: pytest.MonkeyPatch, budget: int
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@db:5432/excelrag")
+    monkeypatch.setenv("CHUNK_TOKEN_BUDGET", str(budget))
+    with pytest.raises(ValidationError, match="chunk_token_budget"):
+        Settings(_env_file=None)
