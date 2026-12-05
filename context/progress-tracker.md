@@ -18,7 +18,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Next
 1. you: say yes to push and open the PR for Phase 5; set `ANTHROPIC_API_KEY` when you want the real answer eval
 2. you: decide open 3 and open 4
-3. Phase 6: spec 06 (router + SQL tool), `/grill-with-docs`
+3. Phase 6: spec 06 grilled in 2 rounds (decisions 1–16 in the spec); next = plan for task 6.1 after PR #15 is merged
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -44,7 +44,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 3 | chunking + indexing | done; merged (PR #12) |
 | 4 | retrieval | done; merged (PR #14); A3 report open |
 | 5 | generation + grounding | built (5.1–5.7); real answer eval open |
-| 6 | router + SQL tool | no spec |
+| 6 | router + SQL tool | spec grilled; not started |
 | 7 | observability + eval hardening | no spec |
 | 8 | frontend | no spec |
 | 9 | polish + extras | no spec |

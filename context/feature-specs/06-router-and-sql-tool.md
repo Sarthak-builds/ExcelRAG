@@ -1,6 +1,6 @@
 # 06 — Router and SQL Tool
 
-- status: grill round 1 done (2026-12-05); round 2 open
+- status: grilled in 2 rounds (2026-12-05); not started
 - branch: `phase/06-router-and-sql-tool`
 - arch: `architecture.md` §8, §9, §12.3; ADR-0002
 
@@ -18,6 +18,16 @@ Answer aggregate questions ("total taxable value", "how many invoices", "total D
 ## Scope
 - In: Parquet snapshot per table at ingest, `tables` metadata table + migration, router, schema-card context, SQL generation with one repair attempt, guard, DuckDB executor with ACL views, `[SQL]` source in the prompt and the verifier, orchestration of LOOKUP / AGGREGATE / HYBRID / OUT_OF_SCOPE, eval A4 with routing accuracy, SQL execution success and numeric match.
 - Out: query rewriting for follow-ups (Phase 7), tracing and the LLM judge (Phase 7), charts and the UI (Phase 8), joins across workbooks beyond what the join hints give (later), LangGraph unless the grill says yes.
+
+## Decisions (round 2, 2026-12-05; you accepted all recommendations)
+9. Names: view = lowercase words from workbook and sheet name joined by `_` (`gst_sales_fy24_25__sales`); column = the canonical column when known (`taxable_value`, `cgst`), else a safe word from the raw header, else `col_N`; equal names get `_2`. The schema card lists the mapping and the raw header.
+10. Totals rows are not in the views (the chunk text keeps them for lookup).
+11. Views come only from current versions; hidden sheets are left out; no `as_of` yet.
+12. The SQL result block shows each amount as the exact decimal and in Indian grouping (the verifier accepts either), at most 50 rows, and up to 100 `_row` numbers per table. The `[SQL]` source shows the SQL and the table names.
+13. Limits (config): 5 s timeout, 512 MB memory, forced `LIMIT 1000`, `enable_external_access=false`, one connection per request.
+14. Router: rules first (English, Hindi, Hinglish aggregation words; a detected code means LOOKUP); the model only if the rules are unsure; τ = 0.7 (config); OUT_OF_SCOPE declines only at or above τ, else HYBRID.
+15. Parquet is written without pyarrow: typed rows go into a DuckDB temporary table, then `COPY` to Parquet. The worker writes the snapshot in the same job as the chunks; a failed snapshot fails the job.
+16. The eval uses ground-truth numbers from the generator, replayed replies (committed), and scores the 9 SQL questions too (30 scored in total).
 
 ## Acceptance criteria
 - Given an aggregate question, then the system returns the exact number from SQL, cites `[SQL]`, and the verifier accepts it.
