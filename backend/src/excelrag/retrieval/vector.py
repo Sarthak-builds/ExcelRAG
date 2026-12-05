@@ -1,4 +1,4 @@
-from sqlalchemy import RowMapping, Text, bindparam, text
+from sqlalchemy import Text, bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -39,17 +39,4 @@ class PostgresVectorIndex:
             await session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))
             await session.execute(text(f"SET LOCAL hnsw.ef_search = {_EF_SEARCH}"))
             rows = (await session.execute(_SQL, params)).mappings().all()
-        return [_hit(row) for row in rows]
-
-
-def _hit(row: RowMapping) -> Hit:
-    return Hit(
-        chunk_id=row["id"],
-        workbook_id=row["workbook_id"],
-        workbook_name=row["workbook_name"],
-        sheet=row["sheet"],
-        row_start=row["row_start"],
-        row_end=row["row_end"],
-        text=row["text"],
-        score=float(row["score"]),
-    )
+        return [Hit.from_row(row) for row in rows]

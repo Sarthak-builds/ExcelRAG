@@ -30,3 +30,13 @@ async def test_fake_vector_index_applies_the_filter_when_entry_is_not_allowed() 
         ]
     )
     assert [h.chunk_id for h in await index.search([1.0, 0.0], FILTER, k=5)] == ["ok"]
+
+
+async def test_fake_keyword_index_ranks_code_match_first_when_codes_are_given() -> None:
+    from excelrag.retrieval.index import FakeKeywordIndex
+
+    a, b = _entry("a", [1.0]), _entry("b", [1.0])
+    a.hit.text, b.hit.text = "buyer sharma", "buyer patel"
+    index = FakeKeywordIndex([a, b], codes={"b": "INV/1"})
+    hits = await index.search("buyer sharma", ["INV/1"], FILTER, k=5)
+    assert [h.chunk_id for h in hits] == ["b", "a"]
