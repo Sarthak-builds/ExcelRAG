@@ -40,6 +40,7 @@ def source_rows(
     if root is None:
         return {}
     source = root.args.get("from_") or root.args.get("from")
+    assert source is not None  # _single_table_select checked it
     view = source.this.name
     where = root.args.get("where")
     query = exp.select("_row").from_(view)
@@ -54,4 +55,4 @@ def source_rows(
         result = execute(guarded.sql, tables, limits)
     except (SqlExecutionError, SqlRejectedError):
         return {}
-    return {view: [int(row[0]) for row in result.rows]}
+    return {view: [int(str(row[0])) for row in result.rows]}

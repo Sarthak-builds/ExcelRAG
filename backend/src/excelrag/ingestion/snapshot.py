@@ -25,6 +25,9 @@ class SnapshotColumn(BaseModel):
     raw: str  # the header as written in the file
     canonical: str | None
     dtype: str  # text | number | date | bool
+    examples: list[str] = []  # the most common values (or a few examples), for the model
+    min: str | None = None
+    max: str | None = None
 
 
 class TableSnapshot(BaseModel):
@@ -63,6 +66,9 @@ def _columns(table: ParsedTable) -> list[SnapshotColumn]:
             raw=card.raw_name,
             canonical=card.canonical,
             dtype=card.dtype if card.dtype in _SQL_TYPES else "text",
+            examples=[v.value for v in card.top_values] or card.examples,
+            min=card.min,
+            max=card.max,
         )
         for name, card in zip(_unique(base), cards, strict=True)
     ]

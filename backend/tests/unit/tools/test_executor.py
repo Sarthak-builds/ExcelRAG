@@ -5,13 +5,14 @@ import duckdb
 import pytest
 
 from excelrag.core.errors import SqlExecutionError
+from excelrag.ingestion.cell_value import CellValue
 from excelrag.ingestion.snapshot import build_snapshots
 from excelrag.tools.sql.catalog import TableInfo
 from excelrag.tools.sql.executor import SqlLimits, execute
 from tests.fixtures.tables import workbook_from_rows
 
 
-def _tables(tmp_path: Path, rows: list[list[object]]) -> list[TableInfo]:
+def _tables(tmp_path: Path, rows: list[list[CellValue]]) -> list[TableInfo]:
     workbook = workbook_from_rows(tmp_path, ["Item", "Amount"], rows, sheet="Sales")
     workbook = workbook.model_copy(update={"file_name": "Shop.xlsx"})
     return [
