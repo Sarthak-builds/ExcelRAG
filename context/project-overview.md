@@ -54,7 +54,7 @@ Values are filled from eval runs only (`docs/eval-reports/`).
 | 3 | Chunking + indexing | `feature-specs/03-chunking-and-indexing.md` |
 | 4 | Retrieval | `feature-specs/04-retrieval.md` (grilled) |
 | 5 | Generation + grounding | `feature-specs/05-generation-and-grounding.md` (grilled) |
-| 6 | Router + SQL tool | not written yet |
+| 6 | Router + SQL tool | `feature-specs/06-router-and-sql-tool.md` (draft) |
 | 7 | Observability + eval hardening | not written yet |
 | 8 | Frontend | not written yet |
 | 9 | Polish + extras | not written yet |
