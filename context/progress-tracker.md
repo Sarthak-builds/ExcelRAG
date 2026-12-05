@@ -18,7 +18,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Next
 1. you: say yes to commit the docs and A0–A2 reports, then push and PR for Phase 4
 2. you: decide open 1 (A3) and open 2
-3. Phase 5: spec 05 (generation + grounding), `/grill-with-docs`
+3. Phase 5: spec 05 grilled in 2 rounds (decisions 1–13 in the spec); next = plan for task 5.1 after PR #14 is merged. PR #14 (phase 4) is open; check CI, you merge
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
