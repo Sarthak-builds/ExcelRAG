@@ -1,5 +1,5 @@
 from excelrag.eval.evidence import EvidenceRef
-from excelrag.eval.question import Behavior, Category, Question
+from excelrag.eval.question import AnswerType, Behavior, Category, Question
 
 
 def ref(row: int, sheet: str = "S") -> EvidenceRef:
@@ -12,6 +12,8 @@ def make_question(
     needed: list[EvidenceRef] | None = None,
     category: Category = "exact_code_lookup",
     behavior: Behavior = "answer",
+    expected_answer: str | None = "x",
+    answer_type: AnswerType = "text",
 ) -> Question:
     return Question(
         id=qid,
@@ -20,8 +22,8 @@ def make_question(
         category=category,
         route="LOOKUP",
         needed_evidence=[ref(2)] if needed is None else needed,
-        expected_answer="x",
-        answer_type="text",
+        expected_answer=expected_answer,
+        answer_type=answer_type,
         expected_behavior=behavior,
         traps=[],
         user_groups=groups or ["finance"],

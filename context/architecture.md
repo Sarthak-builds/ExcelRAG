@@ -377,7 +377,7 @@ Thumbs, decline rate, SQL error rate, repeated questions. Admin can promote a th
 
 - Spans: `query` → `rewrite`, `route`, `retrieve.bm25`, `retrieve.vector`, `retrieve.rrf`, `rerank`, `sql.generate`, `sql.guard`, `sql.execute`, `prompt.assemble`, `llm.generate`, `verify`; `ingest` → `parse`, `segment`, `normalize`, `chunk`, `embed`, `index`.
 - Attributes: OTel GenAI conventions (`gen_ai.request.model`, `gen_ai.usage.input_tokens`, `gen_ai.usage.output_tokens`) + `excelrag.route`, `excelrag.candidates`, `excelrag.cost_usd`, `excelrag.declined`.
-- Cost from `llm/pricing.yaml`.
+- Cost from `llm/pricing.toml`.
 - Export OTLP → Langfuse (cloud or compose profile). Eval runs push scores to Langfuse.
 - Redaction processor: phone, email, PAN. Prompt bodies only when `TRACE_CONTENT=true`.
 - Logs: structlog JSON with `trace_id`.
@@ -424,7 +424,7 @@ ExcelRAG/
 │  │  ├─ chunking/ (row_group, render, tokens)        indexing/ (embedder, vector_index, keyword_index, repository, versioning)
 │  │  ├─ retrieval/ (filters, hybrid, rrf, rerank, rewrite)   routing/ (router, heuristics)
 │  │  ├─ tools/sql/ (catalog, generator, guard, executor)    orchestration/ (graph, state)
-│  │  ├─ generation/ (prompt, answer, verify, decline)       llm/ (base, anthropic_client, fake, pricing, pricing.yaml)
+│  │  ├─ generation/ (prompt, answer, verify, decline)       llm/ (base, anthropic_client, fake, pricing, pricing.toml)
 │  │  ├─ services/   workers/ (queue, ingest_worker)
 │  │  ├─ synth/ (providers_in, config, data, generator, gst_sales, inventory, ledger, templates, templates_traps, runner)
 │  │  └─ eval/ (evidence, question, dataset, pipeline, runner, scoring, report, evaluate, stub, ablations, judge, ragas_adapter, metrics/)

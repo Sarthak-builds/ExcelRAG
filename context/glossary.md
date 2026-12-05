@@ -129,6 +129,10 @@ A row in `ingest_jobs`: one upload waiting for, or in, parsing and indexing.
 A fixed-size piece of plain table text, used only by ablation A0. It has no header, no row borders and no filters. It is what row-groups must beat.
 _Avoid_: Naive chunk
 
+**Verifier**:
+The deterministic check that every cited source exists and every value in an answer is in a cited source. No model is used.
+_Avoid_: Fact checker, grader
+
 **Candidate**:
 A row-group that the first search stage returns, before rerank.
 

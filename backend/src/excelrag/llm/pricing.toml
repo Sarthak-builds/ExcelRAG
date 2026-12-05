@@ -1,0 +1,7 @@
+# Prices in USD per million tokens. Read from the official page; update both lines when it changes.
+source = "https://platform.claude.com/docs/en/about-claude/pricing"
+checked = "2026-12-05"
+
+[models."claude-sonnet-5-5"]
+input_per_mtok = "2"
+output_per_mtok = "10"

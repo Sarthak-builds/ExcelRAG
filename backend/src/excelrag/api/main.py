@@ -2,12 +2,13 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from excelrag.api.routers import dev_auth, health, workbooks
+from excelrag.api.routers import dev_auth, health, query, workbooks
 from excelrag.core.config import Settings
 from excelrag.core.errors import (
     FileRejectedError,
     ForbiddenGroupsError,
     InvalidTokenError,
+    LLMError,
     UnsupportedFileError,
     WorkbookNotFoundError,
 )
@@ -15,6 +16,8 @@ from excelrag.core.logging import configure_logging
 from excelrag.core.telemetry import configure_telemetry
 from excelrag.db.health import DatabaseCheck, PostgresDatabaseCheck
 from excelrag.db.session import create_engine, create_session_factory
+from excelrag.services.answer_service import AnswerService
+from excelrag.services.answer_wiring import build_answer_service
 from excelrag.services.ingest_service import IngestService
 
 
@@ -36,6 +39,10 @@ def _register_error_handlers(app: FastAPI) -> None:
         # 415 when the type is wrong; 413 for the size, zip-bomb and count limits.
         return _error(415 if isinstance(error, UnsupportedFileError) else 413, error)
 
+    async def bad_gateway(_: Request, error: Exception) -> JSONResponse:
+        return _error(502, error)  # the model service failed, not this app
+
+    app.add_exception_handler(LLMError, bad_gateway)
     app.add_exception_handler(InvalidTokenError, unauthorized)
     app.add_exception_handler(ForbiddenGroupsError, forbidden)
     app.add_exception_handler(WorkbookNotFoundError, not_found)
@@ -48,6 +55,7 @@ def create_app(
     settings: Settings | None = None,
     sessions: async_sessionmaker[AsyncSession] | None = None,
     ingest_service: IngestService | None = None,
+    answer_service: AnswerService | None = None,
 ) -> FastAPI:
     """App factory: tests build their own app with fakes instead of a shared global."""
     app = FastAPI(title="ExcelRAG")
@@ -55,8 +63,10 @@ def create_app(
     app.state.settings = settings
     app.state.sessions = sessions
     app.state.ingest_service = ingest_service
+    app.state.answer_service = answer_service
     app.include_router(health.router)
     app.include_router(workbooks.router)
+    app.include_router(query.router)
     if settings is not None and settings.env == "dev":
         app.include_router(dev_auth.router)
     _register_error_handlers(app)
@@ -74,6 +84,7 @@ def build_app() -> FastAPI:
         settings=settings,
         sessions=sessions,
         ingest_service=IngestService(sessions, settings.upload_dir),
+        answer_service=build_answer_service(settings, sessions),
     )
     configure_telemetry(app, service_name="excelrag-api")
     return app

@@ -28,6 +28,7 @@ services:
       ENV: dev
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
       UPLOAD_DIR: /data/uploads
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       MODEL_CACHE_DIR: /models
     ports:
       - "127.0.0.1:8000:8000"

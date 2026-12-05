@@ -6,3 +6,4 @@ BACKEND_ROOT = REPO_ROOT / "backend"
 SYNTH_OUT_DIR = REPO_ROOT / "data" / "synth" / "out"  # gitignored
 QUESTIONS_FILE = REPO_ROOT / "data" / "eval" / "questions.v1.jsonl"  # committed: the fixed eval set
 EVAL_REPORTS_DIR = REPO_ROOT / "docs" / "eval-reports"
+EVAL_REPLIES_DIR = REPO_ROOT / "data" / "eval" / "replies"  # recorded LLM replies, committed

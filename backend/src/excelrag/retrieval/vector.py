@@ -12,7 +12,8 @@ _EF_SEARCH = 100
 
 _SQL = text(
     f"""
-    SELECT id, workbook_id::text AS workbook_id, workbook_name, sheet, row_start, row_end, text,
+    SELECT id, workbook_id::text AS workbook_id, workbook_name, version, sheet,
+           row_start, row_end, text,
            1 - (embedding <=> CAST(:vector AS vector)) AS score
     FROM chunks
     WHERE {FILTER_CLAUSE}

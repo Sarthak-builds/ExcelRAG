@@ -1,6 +1,6 @@
 # 05 — Generation and Grounding
 
-- status: grilled in 2 rounds (2026-12-05); not started
+- status: built (5.1–5.7); real answer eval not run yet (needs `ANTHROPIC_API_KEY` and the reranker)
 - branch: `phase/05-generation-and-grounding`
 - arch: `architecture.md` §10, §14 (security), §12.3 (behaviour metrics)
 
@@ -12,7 +12,7 @@ Turn retrieved row-groups into a cited answer that declines when the sources do 
 - Structured output with claims, sources and values → `generation/answer.py`.
 - Grounding: every cited `[S#]` exists, every number appears in a cited source after normalisation (Slide 13) → `generation/verify.py`.
 - Decline rules and a threshold tuned on the eval set (decline F1) → `generation/decline.py`.
-- The LLM stays behind `LLMClient`; prices and model IDs come from config (CLAUDE.md §9) → `llm/anthropic_client.py`, `llm/pricing.yaml`.
+- The LLM stays behind `LLMClient`; prices and model IDs come from config (CLAUDE.md §9) → `llm/anthropic_client.py`, `llm/pricing.toml`.
 
 ## Scope
 - In: prompt builder, answer model, verifier (cites + numbers), decline logic, `AnthropicClient`, pricing file, `answer()` service over the `Retriever`, `POST /v1/query` (retrieval + generation, no router yet), eval pipeline A3+answer, answer metrics in the eval (answer match, decline precision/recall/F1, leak count).
@@ -23,8 +23,20 @@ Turn retrieved row-groups into a cited answer that declines when the sources do 
 9. Aggregate (7) and hybrid (2) questions need SQL: they are left out of the answer metrics and listed as "not answerable yet". 21 questions are scored.
 10. Recorded replies live in `data/eval/replies/<ablation>.jsonl`, keyed by a hash of the model ID and the full prompt, and are committed (synthetic data only). `--live` refreshes them.
 11. `PipelineResult` gets `prompt_sources`. A leak = a prompt source on a restricted sheet for a user without the group. The rule comes from `CORPUS_ACCESS` (`eval/loader.py`), the single source. Target: 0.
-12. `pricing.yaml` gets prices from Anthropic's official pricing page in task 5.1, with the source URL and the date. No entry = cost "unknown".
+12. `pricing.toml` gets prices from Anthropic's official pricing page in task 5.1, with the source URL and the date. No entry = cost "unknown".
 13. Answers are written in the language of the question; numbers are quoted exactly as the source shows them.
+
+### Changes against the first spec text (built)
+- `pricing.toml`, not `.yaml`: the project reads TOML without a new dependency (as for `columns.toml`). CLAUDE.md and architecture were changed to match. Prices: Sonnet 5.5 input $2 and output $10 per million tokens, from the official page on 2026-12-05.
+- `AnswerService` is in `services/answer_service.py` (it joins retrieval and generation). `answer_from(question, found)` answers from a search already done; the eval uses it to keep the retrieval stages.
+- `Hit` and `PromptSource` carry the workbook `version`; `PromptSource` also carries `workbook_id` (not shown to the model) so the eval can map a prompt source back to a file.
+- `ReplayLLM` (`llm/replay.py`) records and replays replies by a hash of model, messages and schema.
+- `build_answer_service` (`services/answer_wiring.py`) wires the full pipeline; with no `ANTHROPIC_API_KEY`, `POST /v1/query` answers 503.
+- Eval: `make eval ANSWERS=1`; report section "Answer metrics" (answer match, decline P/R/F1, leaks).
+- The verifier also checks every number in the answer text against the cited sources, and fails an answer that has no claims. Limit: a value such as `24` passes if `24` appears anywhere in a cited source (for example in a date or an invoice number).
+- `verify(answer, sources)` has no `sql_result` yet (SQL comes in Phase 6).
+- The prompt block says `current="true"`: the search filter keeps only current versions. Cells cannot open or close a `<source>` block (any case, spaces or new lines); an LLM failure gives HTTP 502.
+- Not proven yet: the injection trap (q030) and the decline questions need the real answer eval. The unit tests cover the fencing and the flow with fake models only.
 
 ## Acceptance criteria
 - Given sources that contain the answer, then the answer cites them and the verifier passes.
@@ -36,8 +48,8 @@ Turn retrieved row-groups into a cited answer that declines when the sources do 
 
 ## Tasks (one task = one session)
 ### 5.1 Pricing + `AnthropicClient` — AI
-Tests: usage and cost computed from `pricing.yaml`; schema output parsed; errors map to our error types; one slow/live test is optional.
-Build: `llm/pricing.yaml`, `llm/pricing.py`, `llm/anthropic_client.py`.
+Tests: usage and cost computed from `pricing.toml`; schema output parsed; errors map to our error types; one slow/live test is optional.
+Build: `llm/pricing.toml`, `llm/pricing.py`, `llm/anthropic_client.py`.
 
 ### 5.2 Prompt builder — AI
 Tests: sources numbered `[S1..]`, delimited; version and current flag shown; rules text present; injection text stays inside the source block; snapshot.

@@ -20,13 +20,36 @@ ABLATIONS: tuple[Ablation, ...] = ("A0", "A1", "A2", "A3")
 # security filters, which are never optional in real search). A2: + BM25 and RRF. A3: + rerank.
 
 
-def _refs(hits: list[Hit], key_of: Callable[[str], str]) -> list[EvidenceRef]:
+def evidence_refs(hits: list[Hit], key_of: Callable[[str], str]) -> list[EvidenceRef]:
     return [
         EvidenceRef(
             workbook=key_of(h.workbook_id), sheet=h.sheet, row_start=h.row_start, row_end=h.row_end
         )
         for h in hits
     ]
+
+
+def build_retriever(
+    ablation: Ablation,
+    *,
+    sessions: async_sessionmaker[AsyncSession],
+    embedder: Embedder,
+    reranker: Reranker | None,
+    config: RetrieverConfig,
+    codes_boost: float,
+) -> Retriever:
+    vector: VectorIndex = (
+        BaselineVectorIndex(sessions) if ablation == "A0" else PostgresVectorIndex(sessions)
+    )
+    keyword: KeywordIndex | None = (
+        PostgresKeywordIndex(sessions, codes_boost) if ablation in ("A2", "A3") else None
+    )
+    return Retriever(embedder, vector, keyword, reranker if ablation == "A3" else None, config)
+
+
+def key_function(ablation: Ablation, keys: Mapping[str, str]) -> Callable[[str], str]:
+    """A0 stores the file path itself as the workbook id; the others store a workbook uuid."""
+    return (lambda w: w) if ablation == "A0" else (lambda w: keys[w])
 
 
 def build_pipeline(
@@ -40,20 +63,20 @@ def build_pipeline(
     config: RetrieverConfig,
     codes_boost: float,
 ) -> Pipeline:
-    vector: VectorIndex = (
-        BaselineVectorIndex(sessions) if ablation == "A0" else PostgresVectorIndex(sessions)
+    retriever = build_retriever(
+        ablation,
+        sessions=sessions,
+        embedder=embedder,
+        reranker=reranker,
+        config=config,
+        codes_boost=codes_boost,
     )
-    keyword: KeywordIndex | None = (
-        PostgresKeywordIndex(sessions, codes_boost) if ablation in ("A2", "A3") else None
-    )
-    retriever = Retriever(embedder, vector, keyword, reranker if ablation == "A3" else None, config)
-    # A0 stores the file path itself as the workbook id; the others store a workbook uuid.
-    key_of: Callable[[str], str] = (lambda w: w) if ablation == "A0" else (lambda w: keys[w])
+    key_of = key_function(ablation, keys)
 
     async def pipeline(question: str, user: User) -> PipelineResult:
         found = await retriever.search(
             question, SearchFilter(tenant_id=tenant_id, groups=user.groups)
         )
-        return PipelineResult(stages={n: _refs(h, key_of) for n, h in found.stages.items()})
+        return PipelineResult(stages={n: evidence_refs(h, key_of) for n, h in found.stages.items()})
 
     return pipeline

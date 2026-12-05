@@ -92,3 +92,13 @@ def test_format_inr_uses_indian_grouping() -> None:
 )
 def test_format_inr_keeps_the_minus_sign_in_front_of_the_digits(amount: str, expected: str) -> None:
     assert format_inr(Decimal(amount)) == expected
+
+
+def test_find_numbers_reads_indian_grouping_decimals_and_lakh_units_in_text() -> None:
+    from excelrag.ingestion.normalize.numbers_inr import find_numbers
+
+    found = find_numbers("Total 1,41,600.00 and rate 5.5 or ₹1.416 lakh, row 7")
+    assert Decimal("141600.00") in found
+    assert Decimal("5.5") in found
+    assert Decimal("141600") in found  # 1.416 lakh
+    assert Decimal("7") in found

@@ -3,22 +3,22 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 4 — Retrieval (tasks 4.1–4.7 built; A3 report open)
-- spec: `context/feature-specs/04-retrieval.md` (has Results)
-- task: none active; next = your review, PR for `phase/04-retrieval` (needs your yes), A3 run
-- branch: `phase/04-retrieval`; commits: 4.1 `226cfd1`, 4.2 `fbc433e`, 4.3, 4.4–4.6 `1097164`, 4.7 `db82b19`; docs + A0–A2 reports not yet committed
-- status: 345 unit tests green; 46 integration tests green (real ParadeDB); ruff, mypy --strict clean. Built: `retrieval/{query,filters,index,vector,keyword,fusion,rerank,retriever}.py`, `eval/{baseline_chunks,baseline_store,loader,ablations}.py`, migration 0002 (`chunks_baseline`), `sheet_access` in `index_workbook`, `make eval ABL=…`.
-- results (reports in `docs/eval-reports/2026-12-05-A*.md`; 19 scored questions, k=5): recall@5 A0 0.75, A1 0.53, A2 0.79; exact-code recall A0 0.50, A1 0.33, A2 0.67. A1 < A0: the "A1 ≥ A0 on exact codes" aim is not met (reported, not a gate). Equal-weight RRF lets vector ranks outweigh a perfect BM25 hit (q001, q002 stay 0). Corpus is only 47 row-groups.
-- open 1 (A3): `make eval ABL=A3 --reuse` failed twice: the reranker (2.3 GB) ran out of memory while loading (3 GB free of 16). Options: close other programs and retry; load in half precision; or run it on the GPU build of torch. The reranker code and fallback are tested with fakes only; `tests/slow/test_bge_reranker.py` is written but not run.
-- open 2: unit tests take about 30–45 s under load; CLAUDE.md §8 says under 10 s. Decide: speed up, or change the rule.
-- open 3: the 10k bulk insert test (60 s limit) took 82 s once when the machine was busy; it passed in the last run. Time-based test, load-dependent.
-- open 4: the selective-filter vector test does not prove `relaxed_order` (planner uses an exact scan at test sizes).
-- open from before: Docker build with CPU torch, Windows API note, `sheets` table (Phase 6), GST state table check, `.xls` fixture, Slide 15 cases, review of 10 questions and Phase 2 snapshots.
+- phase: 5 — Generation and grounding (tasks 5.1–5.7 built and reviewed; real answer eval not run)
+- spec: `context/feature-specs/05-generation-and-grounding.md`
+- task: none active; next = your review, push + PR for `phase/05-generation-and-grounding` (needs your yes)
+- branch: `phase/05-generation-and-grounding` from `main` after PR #14; commits `721a601` (5.1–5.5), `01b964b` (5.6–5.7), `c19aa70` (review fixes)
+- status: 416 unit tests green; 46 integration tests green; ruff, mypy --strict clean. Built: `llm/{pricing,pricing.toml,anthropic_client,replay}.py`, `generation/{prompt,answer,verify,decline,result}.py`, `services/{answer_service,answer_wiring}.py`, `api/routers/query.py` (`POST /v1/query`), `eval/{access_rules,answer_pipeline,real_run}.py`, `eval/metrics/answer.py`, report section "Answer metrics". Dependency added: `anthropic`. Spec change: `pricing.toml` instead of `.yaml`.
+- review (2 sub-agents) found and fixed: verifier let answers with no claims and unchecked numbers in the answer text pass; lakh in sources was not scaled; prompt fencing missed tabs, new lines and case; retry message gave a Python dict; LLM failure gave 500 (now 502); number-finding code was copied (now `find_numbers`); model ID copy in compose removed.
+- open 1: the real answer eval (`make eval ANSWERS=1 LIVE=1`) is not run: it needs `ANTHROPIC_API_KEY` in your environment and the reranker to load (A3 failed twice for memory in Phase 4). `data/eval/replies/` does not exist yet, so a replay run fails until a live run records it.
+- open 2: A3 (rerank) report from Phase 4 is still missing (same memory problem).
+- open 3: unit tests take about 33 s; CLAUDE.md §8 says under 10 s. Decide: speed up, or change the rule.
+- open 4: eval imports `services` (eval is not in the CLAUDE.md §8 layer list). Decide where `eval` sits, or accept.
+- open from before: 10k insert test is load-dependent; selective-filter test does not prove `relaxed_order`; Docker build with CPU torch; Windows API note; GST state table; `.xls` fixture; Slide 15 cases; review of 10 questions and Phase 2 snapshots.
 
 ## Next
-1. you: say yes to commit the docs and A0–A2 reports, then push and PR for Phase 4
-2. you: decide open 1 (A3) and open 2
-3. Phase 5: spec 05 grilled in 2 rounds (decisions 1–13 in the spec); next = plan for task 5.1 after PR #14 is merged. PR #14 (phase 4) is open; check CI, you merge
+1. you: say yes to push and open the PR for Phase 5; set `ANTHROPIC_API_KEY` when you want the real answer eval
+2. you: decide open 3 and open 4
+3. Phase 6: spec 06 grilled in 2 rounds (decisions 1–16 in the spec); next = plan for task 6.1 after PR #15 is merged
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -42,14 +42,15 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 1 | synthetic data + eval | done; merged (PR #10); review of 10 questions + Slide 15 cases open |
 | 2 | ingestion | done; merged (PR #11); snapshot review open |
 | 3 | chunking + indexing | done; merged (PR #12) |
-| 4 | retrieval | built (4.1–4.7); A3 report open |
-| 5 | generation + grounding | no spec |
-| 6 | router + SQL tool | no spec |
+| 4 | retrieval | done; merged (PR #14); A3 report open |
+| 5 | generation + grounding | built (5.1–5.7); real answer eval open |
+| 6 | router + SQL tool | spec grilled; not started |
 | 7 | observability + eval hardening | no spec |
 | 8 | frontend | no spec |
 | 9 | polish + extras | no spec |
 
 ## Session log (last 10 only; newest first)
+- 2026-12-05: built Phase 5 (5.1–5.7), reviewed with 2 sub-agents, fixed the findings.
 - 2026-12-05: built Phase 4 (4.1–4.7); ran A0–A2 on the 30 questions; A3 blocked by memory.
 - 2026-12-04: built Phase 3 in one go (3.1–3.7): row rendering, row-groups, embedder, DB + migration, repository, versioning, queue, worker, upload API, dev JWT.
 - 2026-12-03: built tasks 2.3–2.10 (identifiers, column lexicon, merged cells, segmenter, header detection, profiler, display values, limits, reader, pipeline, `excelrag inspect`); real-style fixtures found 6 defects, all fixed.

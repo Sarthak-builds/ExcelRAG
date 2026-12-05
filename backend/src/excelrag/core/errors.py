@@ -56,3 +56,15 @@ class InvalidTokenError(ExcelRagError):
 
 class ForbiddenGroupsError(ExcelRagError):
     """The upload asked for access groups the user does not belong to. The API answers 403."""
+
+
+class LLMError(ExcelRagError):
+    """The language-model service failed (network, limit, bad request)."""
+
+
+class InvalidAnswerError(ExcelRagError):
+    """The model reply is not the JSON answer we asked for."""
+
+
+class ReplayMissError(ExcelRagError):
+    """The eval replay file has no recorded reply for this prompt. Run the eval with `--live`."""

@@ -55,3 +55,9 @@ def test_settings_reject_chunk_budget_outside_range(
     monkeypatch.setenv("CHUNK_TOKEN_BUDGET", str(budget))
     with pytest.raises(ValidationError, match="chunk_token_budget"):
         Settings(_env_file=None)
+
+
+def test_settings_treat_empty_api_key_as_no_key(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@db:5432/excelrag")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    assert Settings(_env_file=None).anthropic_api_key is None

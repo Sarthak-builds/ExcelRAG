@@ -19,6 +19,7 @@ class Hit(BaseModel):
     row_start: int
     row_end: int
     text: str
+    version: int = 1  # of the workbook; shown to the model so it can name the version
     score: float  # higher is better, only comparable inside one search
 
     @classmethod
@@ -32,6 +33,7 @@ class Hit(BaseModel):
             row_start=row["row_start"],
             row_end=row["row_end"],
             text=row["text"],
+            version=row.get("version", 1),
             score=float(row["score"]),
         )
 
