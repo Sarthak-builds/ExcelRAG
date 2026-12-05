@@ -3,21 +3,22 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 4 — Retrieval (spec grilled; no code yet). Phase 3 merged (PR #12)
-- spec: `context/feature-specs/03-chunking-and-indexing.md`
-- task: none active; spec 04 grilled in 2 rounds (decisions 1–12 in the spec); next = plan for task 4.1
-- branch: `phase/04-retrieval` (from `main` after PR #12 merged); spec/doc edits not committed
-- status: 303 unit tests green (14 snapshots, 98 % coverage on `ingestion/ chunking/ eval/metrics/`); 22 integration tests green against a real ParadeDB container; 4 real bge-m3 tests green; ruff, mypy --strict clean. Built: `chunking/{render,row_group,tokens,workbook}.py`, `indexing/{embedder,records,repository,versioning}.py`, `db/{models,session}.py`, `migrations/versions/0001_initial.py`, `core/security.py`, `services/ingest_service.py`, `api/routers/{workbooks,dev_auth}.py`, `workers/{queue,ingest_worker,runner,__main__}.py`. ADR-0006 (dev JWT), ADR-0007 (Postgres queue).
-- open 1: unit tests take about 20–35 s; CLAUDE.md §8 says under 10 s. Decide: speed up, or change the rule (my advice: 20 s).
-- open 2: Docker image build with the CPU torch is not tested; `make dev` is untested for Phase 3 (needs `ENV=dev` and a root `.env`).
-- open 3: on Windows the API must run in Docker (psycopg async needs the selector loop; uvicorn on Windows uses another one).
-- open 4: no `sheets` table yet (Phase 6 needs it); `include_hidden` is a function option only, not a setting.
-- open from before: GST state table check; `.xls` fixture; Slide 15 cases; review of 10 questions and of the Phase 2 snapshots.
+- phase: 4 — Retrieval (tasks 4.1–4.7 built; A3 report open)
+- spec: `context/feature-specs/04-retrieval.md` (has Results)
+- task: none active; next = your review, PR for `phase/04-retrieval` (needs your yes), A3 run
+- branch: `phase/04-retrieval`; commits: 4.1 `226cfd1`, 4.2 `fbc433e`, 4.3, 4.4–4.6 `1097164`, 4.7 `db82b19`; docs + A0–A2 reports not yet committed
+- status: 345 unit tests green; 46 integration tests green (real ParadeDB); ruff, mypy --strict clean. Built: `retrieval/{query,filters,index,vector,keyword,fusion,rerank,retriever}.py`, `eval/{baseline_chunks,baseline_store,loader,ablations}.py`, migration 0002 (`chunks_baseline`), `sheet_access` in `index_workbook`, `make eval ABL=…`.
+- results (reports in `docs/eval-reports/2026-12-05-A*.md`; 19 scored questions, k=5): recall@5 A0 0.75, A1 0.53, A2 0.79; exact-code recall A0 0.50, A1 0.33, A2 0.67. A1 < A0: the "A1 ≥ A0 on exact codes" aim is not met (reported, not a gate). Equal-weight RRF lets vector ranks outweigh a perfect BM25 hit (q001, q002 stay 0). Corpus is only 47 row-groups.
+- open 1 (A3): `make eval ABL=A3 --reuse` failed twice: the reranker (2.3 GB) ran out of memory while loading (3 GB free of 16). Options: close other programs and retry; load in half precision; or run it on the GPU build of torch. The reranker code and fallback are tested with fakes only; `tests/slow/test_bge_reranker.py` is written but not run.
+- open 2: unit tests take about 30–45 s under load; CLAUDE.md §8 says under 10 s. Decide: speed up, or change the rule.
+- open 3: the 10k bulk insert test (60 s limit) took 82 s once when the machine was busy; it passed in the last run. Time-based test, load-dependent.
+- open 4: the selective-filter vector test does not prove `relaxed_order` (planner uses an exact scan at test sizes).
+- open from before: Docker build with CPU torch, Windows API note, `sheets` table (Phase 6), GST state table check, `.xls` fixture, Slide 15 cases, review of 10 questions and Phase 2 snapshots.
 
 ## Next
-1. you: decide open 1 (test-time rule); create root `.env` (needed for `make eval`)
-2. you: create root `.env` from `.env.example`; install GNU make (optional)
-3. Phase 4: draft spec 04 (retrieval), `/grill-with-docs`, then build; start from `main` after the merge
+1. you: say yes to commit the docs and A0–A2 reports, then push and PR for Phase 4
+2. you: decide open 1 (A3) and open 2
+3. Phase 5: spec 05 grilled in 2 rounds (decisions 1–13 in the spec); next = plan for task 5.1 after PR #14 is merged. PR #14 (phase 4) is open; check CI, you merge
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -41,7 +42,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 1 | synthetic data + eval | done; merged (PR #10); review of 10 questions + Slide 15 cases open |
 | 2 | ingestion | done; merged (PR #11); snapshot review open |
 | 3 | chunking + indexing | done; merged (PR #12) |
-| 4 | retrieval | spec grilled; not started |
+| 4 | retrieval | built (4.1–4.7); A3 report open |
 | 5 | generation + grounding | no spec |
 | 6 | router + SQL tool | no spec |
 | 7 | observability + eval hardening | no spec |
@@ -49,6 +50,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 9 | polish + extras | no spec |
 
 ## Session log (last 10 only; newest first)
+- 2026-12-05: built Phase 4 (4.1–4.7); ran A0–A2 on the 30 questions; A3 blocked by memory.
 - 2026-12-04: built Phase 3 in one go (3.1–3.7): row rendering, row-groups, embedder, DB + migration, repository, versioning, queue, worker, upload API, dev JWT.
 - 2026-12-03: built tasks 2.3–2.10 (identifiers, column lexicon, merged cells, segmenter, header detection, profiler, display values, limits, reader, pipeline, `excelrag inspect`); real-style fixtures found 6 defects, all fixed.
 - 2026-12-03: built task 2.2 (dates and periods).

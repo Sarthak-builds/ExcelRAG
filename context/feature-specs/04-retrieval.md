@@ -1,6 +1,6 @@
 # 04 — Retrieval
 
-- status: grilled 2026-12-04; not started
+- status: built (4.1–4.7); A0–A3 report numbers: see `docs/eval-reports/`
 - branch: `phase/04-retrieval`
 - arch: `architecture.md` §7, §12.4
 
@@ -18,6 +18,15 @@ Given a question and a user, return the best row-groups: vector search, BM25 sea
 ## Scope
 - In: query normaliser, `VectorIndex` and `KeywordIndex` (Postgres), `filters.py`, RRF, `Reranker` (bge-reranker-v2-m3 adapter + fake), `Retriever`, eval pipelines A0–A3, a loader that indexes the synthetic workbooks, `make eval ABL=A0..A3`, first eval report.
 - Out: query rewriting (Phase 5), router and SQL (Phase 6), generation (Phase 5), tracing (Phase 7), answer-level metrics, chunk-budget and embedder sweeps (Phase 7).
+
+### Changes against the first spec text (built)
+- `Retriever(embedder, vector_index, keyword_index=None, reranker=None, config)`: which stages run depends on what is given (A1 vector only, A2 + keyword, A3 + reranker). Stages recorded: `vector`, `bm25`, `fused`, `reranked`, `final`.
+- `VectorIndex.search(vector, filter, k)` and `KeywordIndex.search(query, codes, filter, k)` return `Hit`; one `Hit.from_row` builds it from a SQL row.
+- `rerank()` is async: the model runs in a thread, with a timeout (default 5 s). A slow or failing model gives the fused order and `fallback=True`.
+- A0 has its own table `chunks_baseline` (migration 0002) and its own chunker (`eval/baseline_chunks.py`): words of the table, fixed token windows, header once, rows touched recorded.
+- The eval loader (`eval/loader.py`) indexes `data/synth/out/` into the tenant `eval`; folder files (`v2/`) load after top-level files, so they become the current version. `make eval ABL=A0,A1,A2,A3|all [--reuse]`.
+- `index_workbook(..., sheet_access)`: a sheet can have its own groups (the Salaries sheet is `hr`).
+- Test of the selective filter does not prove `relaxed_order` (the planner picks an exact scan at test sizes).
 
 ## Acceptance criteria
 - Given any user, then no search returns a row-group of another tenant, a non-current version, or a group the user may not read (tested for both searches, in the SQL).
@@ -82,6 +91,21 @@ First real numbers: A0–A3 on the 30 questions. The A0→A3 table goes into `do
 10. `make eval ABL=…` uses the dev Postgres (`make dev`, root `.env` needed) with tenant `eval`; the tenant is wiped before each run.
 11. BM25: the normalised question searches `text` (OR match); extracted codes search `codes` with a boost (default 3.0, in config). No code, no codes clause.
 12. No dedup of overlapping row-groups in Phase 4. Stage sizes: `bm25` 50, `vector` 50, `fused` 50, `reranked` 50, `final` 5 (config).
+
+## Results (2026-12-05; reports in `docs/eval-reports/2026-12-05-A*.md`)
+All 19 scored questions, final k = 5, corpus = 47 row-groups (small, so stage recall at 50 is always 1.00).
+
+| ablation | recall@5 | coverage@5 | MRR | exact-code recall@5 |
+|---|---|---|---|---|
+| A0 fixed chunks, vector, no filters | 0.75 | 0.68 | 0.56 | 0.50 |
+| A1 row-groups, vector, filters | 0.53 | 0.47 | 0.42 | 0.33 |
+| A2 + BM25 + RRF | 0.79 | 0.74 | 0.57 | 0.67 |
+| A3 + rerank | see report (model load failed for lack of memory) | | | |
+
+What we see:
+- A2 beats A0 and A1. BM25 alone ranks the exact-code row-group first (checked for q001), but equal-weight RRF with a flat k=60 lets vector ranks outweigh it on a corpus this small. q001 and q002 stay at 0.
+- A1 is worse than A0. The goal "A1 ≥ A0 on exact-code questions" is **not met**. It is a result, not a gate (decision 5). Likely causes to test in Phase 7: row-group header text adds noise to the vector; the 400-token budget gives about 4 rows per group here; the eval corpus is tiny.
+- No tuning was done to reach any number.
 
 ## Done
 - [ ] all acceptance criteria pass

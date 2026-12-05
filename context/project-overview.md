@@ -53,7 +53,7 @@ Values are filled from eval runs only (`docs/eval-reports/`).
 | 2 | Ingestion | `feature-specs/02-ingestion.md` |
 | 3 | Chunking + indexing | `feature-specs/03-chunking-and-indexing.md` |
 | 4 | Retrieval | `feature-specs/04-retrieval.md` (grilled) |
-| 5 | Generation + grounding | not written yet |
+| 5 | Generation + grounding | `feature-specs/05-generation-and-grounding.md` (grilled) |
 | 6 | Router + SQL tool | not written yet |
 | 7 | Observability + eval hardening | not written yet |
 | 8 | Frontend | not written yet |

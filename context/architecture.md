@@ -211,7 +211,7 @@ WHERE tenant_id = :tenant AND is_current AND access_groups && :user_groups
 
 ### 7.2 Hybrid → RRF → rerank
 1. Query normalization: same normalizer (₹, lakh, Devanagari digits). Extracted codes → must-boost BM25 clause.
-2. BM25 top-50 ‖ vector top-50 (`asyncio.gather`).
+2. BM25 top-50 ‖ vector top-50 (`asyncio.gather`). BM25 searches `text` with the normalised question (OR match) and `codes` with the extracted codes, boosted (`BM25_CODES_BOOST`, default 3.0). A failing stage raises.
 3. RRF k=60 → top-50.
 4. Cross-encoder → top-5 (config). Batched, timeout → fall back to RRF order + span attribute.
 5. Candidate ids + ranks per stage → trace and `debug` response.

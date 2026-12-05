@@ -3,6 +3,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from pydantic import BaseModel
+from sqlalchemy import RowMapping
 
 from excelrag.indexing.embedder import Vector
 from excelrag.retrieval.filters import SearchFilter
@@ -20,10 +21,32 @@ class Hit(BaseModel):
     text: str
     score: float  # higher is better, only comparable inside one search
 
+    @classmethod
+    def from_row(cls, row: RowMapping) -> "Hit":
+        """A search result row: both Postgres searches select the same columns."""
+        return cls(
+            chunk_id=row["id"],
+            workbook_id=row["workbook_id"],
+            workbook_name=row["workbook_name"],
+            sheet=row["sheet"],
+            row_start=row["row_start"],
+            row_end=row["row_end"],
+            text=row["text"],
+            score=float(row["score"]),
+        )
+
 
 class VectorIndex(Protocol):
     async def search(self, vector: Vector, search_filter: SearchFilter, k: int) -> list[Hit]:
         """The k nearest row-groups that the filter allows."""
+        ...
+
+
+class KeywordIndex(Protocol):
+    async def search(
+        self, query: str, codes: Sequence[str], search_filter: SearchFilter, k: int
+    ) -> list[Hit]:
+        """The k best BM25 matches of `query` in the text, with exact `codes` boosted."""
         ...
 
 
@@ -62,3 +85,26 @@ def _allowed(entry: FakeEntry, search_filter: SearchFilter) -> bool:
 def _cosine(a: Vector, b: Vector) -> float:
     norm = math.sqrt(sum(x * x for x in a)) * math.sqrt(sum(x * x for x in b))
     return sum(x * y for x, y in zip(a, b, strict=True)) / norm if norm else 0.0
+
+
+class FakeKeywordIndex:
+    """In-memory word match for unit tests: score = shared words, a code match counts triple."""
+
+    def __init__(self, entries: Sequence[FakeEntry], codes: dict[str, str] | None = None) -> None:
+        self._entries = list(entries)
+        self._codes = codes or {}  # chunk_id -> the chunk's `codes` text
+
+    async def search(
+        self, query: str, codes: Sequence[str], search_filter: SearchFilter, k: int
+    ) -> list[Hit]:
+        words = set(query.lower().split())
+        scored: list[Hit] = []
+        for entry in self._entries:
+            if not _allowed(entry, search_filter):
+                continue
+            own = set(self._codes.get(entry.hit.chunk_id, "").lower().split())
+            score = len(words & set(entry.hit.text.lower().split()))
+            score += 3 * len(own & {c.lower() for c in codes})
+            if score:
+                scored.append(entry.hit.model_copy(update={"score": float(score)}))
+        return sorted(scored, key=lambda h: h.score, reverse=True)[:k]

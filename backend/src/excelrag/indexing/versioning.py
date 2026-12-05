@@ -1,6 +1,6 @@
 import asyncio
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 
 from sqlalchemy import func, select, update
@@ -79,17 +79,19 @@ async def index_workbook(
     tenant_id: str,
     workbook_id: uuid.UUID,
     groups: Sequence[RowGroup],
+    sheet_access: Mapping[str, Sequence[str]] | None = None,
 ) -> IndexResult:
     """Embed what is new, store every row-group, then publish.
 
     Until `publish` commits, the new chunks have `is_current=false`, so a failure at any step
     leaves the old version current. The workbook is then marked `failed`.
+    `sheet_access` gives a sheet its own access groups (a restricted sheet in an open workbook).
     """
     records = to_records(list(groups))
     try:
         embedded = await _with_embeddings(sessions, embedder, tenant_id, workbook_id, records)
         async with sessions.begin() as session:
-            await Repository(session).upsert(tenant_id, workbook_id, records)
+            await Repository(session).upsert(tenant_id, workbook_id, records, sheet_access)
             await publish(session, workbook_id)
     except Exception:
         async with sessions.begin() as session:

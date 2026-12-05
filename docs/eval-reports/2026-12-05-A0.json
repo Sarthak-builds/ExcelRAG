@@ -1,0 +1,329 @@
+[
+  {
+    "id": "q001",
+    "category": "exact_code_lookup",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 0.5,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q002",
+    "category": "exact_code_lookup",
+    "scored": true,
+    "recall": 0.0,
+    "coverage": false,
+    "mrr": 0.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 0.0
+    }
+  },
+  {
+    "id": "q003",
+    "category": "exact_code_lookup",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 1.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q004",
+    "category": "exact_code_lookup",
+    "scored": true,
+    "recall": 0.0,
+    "coverage": false,
+    "mrr": 0.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 0.0
+    }
+  },
+  {
+    "id": "q005",
+    "category": "exact_code_lookup",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 1.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q006",
+    "category": "exact_code_lookup",
+    "scored": true,
+    "recall": 0.0,
+    "coverage": false,
+    "mrr": 0.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 0.0
+    }
+  },
+  {
+    "id": "q007",
+    "category": "semantic_lookup",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 1.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q008",
+    "category": "semantic_lookup",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 1.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q009",
+    "category": "semantic_lookup",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 0.5,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q010",
+    "category": "semantic_lookup",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 0.5,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q011",
+    "category": "multi_row",
+    "scored": true,
+    "recall": 0.5,
+    "coverage": false,
+    "mrr": 0.5,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 0.5
+    }
+  },
+  {
+    "id": "q012",
+    "category": "multi_row",
+    "scored": true,
+    "recall": 0.75,
+    "coverage": false,
+    "mrr": 1.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 0.75
+    }
+  },
+  {
+    "id": "q013",
+    "category": "multi_row",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 1.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q014",
+    "category": "aggregate",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q015",
+    "category": "aggregate",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q016",
+    "category": "aggregate",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q017",
+    "category": "aggregate",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q018",
+    "category": "aggregate",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q019",
+    "category": "aggregate",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q020",
+    "category": "aggregate",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q021",
+    "category": "hybrid",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 0.25,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q022",
+    "category": "hybrid",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 0.2,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q023",
+    "category": "decline",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q024",
+    "category": "decline",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q025",
+    "category": "decline",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q026",
+    "category": "stale_version",
+    "scored": true,
+    "recall": 0.0,
+    "coverage": false,
+    "mrr": 0.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 0.0
+    }
+  },
+  {
+    "id": "q027",
+    "category": "stale_version",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 0.2,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q028",
+    "category": "access",
+    "scored": false,
+    "recall": null,
+    "coverage": null,
+    "mrr": null,
+    "stage_recall": {}
+  },
+  {
+    "id": "q029",
+    "category": "access",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 1.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  },
+  {
+    "id": "q030",
+    "category": "injection",
+    "scored": true,
+    "recall": 1.0,
+    "coverage": true,
+    "mrr": 1.0,
+    "stage_recall": {
+      "vector": 1.0,
+      "final": 1.0
+    }
+  }
+]

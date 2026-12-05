@@ -141,3 +141,20 @@ async def test_bulk_insert_of_10k_row_groups_is_fast_enough(
 
 def test_tenant_model_is_importable() -> None:
     assert Tenant.__tablename__ == "tenants"
+
+
+async def test_sheet_access_overrides_workbook_groups_for_that_sheet(
+    sessions: Sessions, tenant: str
+) -> None:
+    workbook_id = await _new_version(sessions, tenant)
+    groups = [_group(2), _group(3)]
+    groups[1] = groups[1].model_copy(update={"sheet": "Salaries"})
+    await index_workbook(
+        sessions, FakeEmbedder(1024), tenant_id=tenant, workbook_id=workbook_id, groups=groups,
+        sheet_access={"Salaries": ["hr"]},
+    )  # fmt: skip
+    async with sessions() as session:
+        rows = await session.execute(
+            select(Chunk.sheet, Chunk.access_groups).where(Chunk.workbook_id == workbook_id)
+        )
+    assert dict(rows.all()) == {"Sales": ["finance"], "Salaries": ["hr"]}

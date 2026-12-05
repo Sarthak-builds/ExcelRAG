@@ -45,7 +45,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Format: `make fmt`
 - Dependency audit: `make audit` (pip-audit; CI runs it)
 - Inspect a workbook: `uv run --directory backend excelrag inspect <file>` (schema cards as text)
-- Data + eval: `make synth` (workbooks + `data/eval/questions.v1.jsonl`) · `make eval` (stub pipeline until Phase 4; report in `docs/eval-reports/`). Later: `make eval ABL=A0` (A0–A5) · `make eval-compare A=<run> B=<run>`
+- Data + eval: `make synth` (workbooks + `data/eval/questions.v1.jsonl`) · `make eval` (stub pipeline; report in `docs/eval-reports/`). Real retrieval: `make eval ABL=A0,A1,A2,A3` or `ABL=all` (needs Postgres, `make synth`, models). Later: A4–A5 · `make eval-compare A=<run> B=<run>`
 - Migrations: `make migrate` · new: `make migration m="message"`
 - Windows: install GNU make first (`winget install ezwinports.make`).
 
