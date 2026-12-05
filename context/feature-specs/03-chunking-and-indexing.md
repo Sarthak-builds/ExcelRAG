@@ -1,6 +1,6 @@
 # 03 — Chunking and Indexing
 
-- status: built (3.1–3.7); the real-model test (`make test-slow`) and your review are open
+- status: built (3.1–3.7); PR #12 open, CI green; real-model tests pass
 - branch: `phase/03-chunking-and-indexing`
 - arch: `architecture.md` §5, §6
 
@@ -85,6 +85,6 @@ Build: `workers/queue.py`, `workers/ingest_worker.py`, `api/routers/workbooks.py
 Enables baselines: A0 (fixed chunks, vector only) and A1 (row-groups). Both run at the start of Phase 4.
 
 ## Done
-- [x] all acceptance criteria pass (unit + integration tests; real-model test open)
+- [x] all acceptance criteria pass (unit + integration tests; real-model tests pass)
 - [x] integration job enabled in CI
 - [x] progress-tracker updated

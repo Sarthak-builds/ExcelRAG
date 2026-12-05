@@ -3,22 +3,21 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 3 — Chunking and indexing (tasks 3.1–3.7 built; real-model test and your review open)
+- phase: 4 — Retrieval (spec grilled; no code yet). Phase 3 merged (PR #12)
 - spec: `context/feature-specs/03-chunking-and-indexing.md`
-- task: none active; next = code review (done below), PR for `phase/03-chunking-and-indexing` (needs your yes), then Phase 4 (no spec yet: `/to-spec`, then grill)
-- branch: `phase/03-chunking-and-indexing` (from `main` after PR #11)
-- status: unit tests green (14 snapshots); 22 integration tests green against a real ParadeDB container; ruff, mypy --strict clean. Built: `chunking/{render,row_group,tokens,workbook}.py`, `indexing/{embedder,records,repository,versioning}.py`, `db/{models,session}.py`, `migrations/versions/0001_initial.py`, `core/security.py`, `services/ingest_service.py`, `api/routers/{workbooks,dev_auth}.py`, `workers/{queue,ingest_worker,runner,__main__}.py`. ADR-0006 (dev JWT), ADR-0007 (Postgres queue).
-- open 1: unit tests take about 20–35 s (with coverage); CLAUDE.md §8 says under 10 s. Decide: speed up, or change the rule.
-- open 2: done: the real bge-m3 tests pass (4 tests, 2026-12-04; `MODEL_CACHE_DIR=D:/hf-cache`).
-- open 3: Docker image build with the CPU torch is not tested here; `make dev` is untested for Phase 3 (the API needs `ENV=dev` and a root `.env`).
-- open 4: on Windows the API must run in Docker (psycopg async needs the selector loop; uvicorn on Windows uses another one).
-- open 5: coverage on `ingestion/ chunking/ eval/metrics/` is 98 % (measured with pytest-cov).
+- task: none active; spec 04 grilled in 2 rounds (decisions 1–12 in the spec); next = plan for task 4.1
+- branch: `phase/04-retrieval` (from `main` after PR #12 merged); spec/doc edits not committed
+- status: 303 unit tests green (14 snapshots, 98 % coverage on `ingestion/ chunking/ eval/metrics/`); 22 integration tests green against a real ParadeDB container; 4 real bge-m3 tests green; ruff, mypy --strict clean. Built: `chunking/{render,row_group,tokens,workbook}.py`, `indexing/{embedder,records,repository,versioning}.py`, `db/{models,session}.py`, `migrations/versions/0001_initial.py`, `core/security.py`, `services/ingest_service.py`, `api/routers/{workbooks,dev_auth}.py`, `workers/{queue,ingest_worker,runner,__main__}.py`. ADR-0006 (dev JWT), ADR-0007 (Postgres queue).
+- open 1: unit tests take about 20–35 s; CLAUDE.md §8 says under 10 s. Decide: speed up, or change the rule (my advice: 20 s).
+- open 2: Docker image build with the CPU torch is not tested; `make dev` is untested for Phase 3 (needs `ENV=dev` and a root `.env`).
+- open 3: on Windows the API must run in Docker (psycopg async needs the selector loop; uvicorn on Windows uses another one).
+- open 4: no `sheets` table yet (Phase 6 needs it); `include_hidden` is a function option only, not a setting.
 - open from before: GST state table check; `.xls` fixture; Slide 15 cases; review of 10 questions and of the Phase 2 snapshots.
 
 ## Next
-1. you: say yes to the PR for Phase 3 (and to commits); decide open 1; run `make test-slow` if you want the real model checked
+1. you: decide open 1 (test-time rule); create root `.env` (needed for `make eval`)
 2. you: create root `.env` from `.env.example`; install GNU make (optional)
-3. Phase 4: `/to-spec` for retrieval, then `/grill-with-docs`
+3. Phase 4: draft spec 04 (retrieval), `/grill-with-docs`, then build; start from `main` after the merge
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -41,8 +40,8 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 0 | foundations | done; merged (PR #6, #9) |
 | 1 | synthetic data + eval | done; merged (PR #10); review of 10 questions + Slide 15 cases open |
 | 2 | ingestion | done; merged (PR #11); snapshot review open |
-| 3 | chunking + indexing | built (3.1–3.7); review + real-model test open |
-| 4 | retrieval | no spec |
+| 3 | chunking + indexing | done; merged (PR #12) |
+| 4 | retrieval | spec grilled; not started |
 | 5 | generation + grounding | no spec |
 | 6 | router + SQL tool | no spec |
 | 7 | observability + eval hardening | no spec |
