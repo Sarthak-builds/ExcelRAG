@@ -133,6 +133,7 @@ def render_markdown(
             f"| {s.id} | {s.category} | {'yes' if s.scored else 'no'} | {_fmt(s.recall)} "
             f"| {covered} | {_fmt(s.mrr)} | {s.failure_stage or '-'} | {stages} |"
         )
+    lines += _failure_section(scores)
     lines += _answer_section(scores)
     return "\n".join(lines) + "\n"
 
