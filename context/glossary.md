@@ -125,6 +125,10 @@ _Avoid_: Activate, deploy
 **Ingest job**:
 A row in `ingest_jobs`: one upload waiting for, or in, parsing and indexing.
 
+**Baseline chunk**:
+A fixed-size piece of plain table text, used only by ablation A0. It has no header, no row borders and no filters. It is what row-groups must beat.
+_Avoid_: Naive chunk
+
 **Candidate**:
 A row-group that the first search stage returns, before rerank.
 
