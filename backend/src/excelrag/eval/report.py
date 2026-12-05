@@ -97,6 +97,17 @@ def _routing_rows(answered: Sequence[QuestionScore]) -> list[str]:
     ]
 
 
+def _failure_section(scores: Sequence[QuestionScore]) -> list[str]:
+    counts: dict[str, int] = {}
+    for score in scores:
+        if score.failure_stage:
+            counts[score.failure_stage] = counts.get(score.failure_stage, 0) + 1
+    if not counts:
+        return []
+    rows = [f"| {stage} | {n} |" for stage, n in sorted(counts.items(), key=lambda x: -x[1])]
+    return ["", "## Failures by stage", "", "| stage | questions |", "|---|---|", *rows]
+
+
 def render_markdown(
     label: str, day: date, k: int, note: str, scores: Sequence[QuestionScore]
 ) -> str:
@@ -112,15 +123,15 @@ def render_markdown(
         "",
         "## Per question",
         "",
-        f"| id | category | scored | recall@{k} | covered | MRR | stage recall |",
+        f"| id | category | scored | recall@{k} | covered | MRR | failure | stage recall |",
     ]
-    lines.append("|---|---|---|---|---|---|---|")
+    lines.append("|---|---|---|---|---|---|---|---|")
     for s in scores:
         stages = ", ".join(f"{name} {value:.2f}" for name, value in s.stage_recall.items()) or "-"
         covered = "-" if s.coverage is None else ("yes" if s.coverage else "no")
         lines.append(
             f"| {s.id} | {s.category} | {'yes' if s.scored else 'no'} | {_fmt(s.recall)} "
-            f"| {covered} | {_fmt(s.mrr)} | {stages} |"
+            f"| {covered} | {_fmt(s.mrr)} | {s.failure_stage or '-'} | {stages} |"
         )
     lines += _answer_section(scores)
     return "\n".join(lines) + "\n"

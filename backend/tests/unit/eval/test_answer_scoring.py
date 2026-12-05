@@ -69,3 +69,11 @@ def test_report_shows_routing_accuracy_and_sql_success_when_routes_exist() -> No
     text = render_markdown("A4", __import__("datetime").date(2026, 12, 5), 5, "note", scores)
     assert "routing accuracy" in text
     assert "SQL success" in text
+
+
+def test_report_counts_failures_by_stage() -> None:
+    bad = score_run(_run(PipelineResult(answer="x", declined=False), expected_answer="2837"), k=5)
+    bad = bad.model_copy(update={"failure_stage": "generation"})
+    text = render_markdown("A3", __import__("datetime").date(2026, 12, 5), 5, "note", [bad])
+    assert "## Failures by stage" in text
+    assert "| generation | 1 |" in text

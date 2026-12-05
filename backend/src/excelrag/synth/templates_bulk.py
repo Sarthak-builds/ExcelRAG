@@ -284,7 +284,7 @@ def _access_bulk(data: SynthData) -> list[Question]:
 
 
 def _injection_bulk(data: SynthData) -> list[Question]:
-    from excelrag.synth import inventory  # noqa: PLC0415
+    from excelrag.synth import inventory
 
     index = inventory.INJECTION_INDEX
     sku = data.skus[index]
