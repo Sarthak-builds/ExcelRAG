@@ -30,6 +30,10 @@ class Settings(BaseSettings):
     model_cache_dir: Path | None = None  # bge-m3 is 2+ GB: point this at a drive with room
     chunk_token_budget: int = Field(default=400, ge=200, le=800)
     chunk_overlap_rows: int = Field(default=1, ge=0, le=3)
+    rerank_model: str = "BAAI/bge-reranker-v2-m3"
+    bm25_codes_boost: float = Field(default=3.0, gt=0)  # tuned in Phase 7
+    retrieval_stage_size: int = Field(default=50, ge=1)
+    retrieval_final_k: int = Field(default=5, ge=1)
     upload_dir: Path = REPO_ROOT / "data" / "uploads"
     # Dev-only token signing (ADR-0006). `prod` must set its own.
     jwt_secret: SecretStr = SecretStr(_DEV_JWT_SECRET)

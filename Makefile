@@ -38,9 +38,10 @@ audit:
 synth:
 	$(UV) python -m excelrag.synth
 
-# Runs the eval on the stub pipeline until Phase 4 adds real ones. Report: docs/eval-reports/.
+# Eval report in docs/eval-reports/. No ABL: the stub pipeline. ABL=A0..A3 or ABL=all: real retrieval
+# (needs Postgres from `make dev`, migrations applied, `make synth` done, and the bge models).
 eval:
-	$(UV) python -m excelrag.eval
+	$(UV) python -m excelrag.eval $(if $(ABL),--ablation $(ABL),)
 
 # Needs Docker running. Starts a real ParadeDB container (testcontainers).
 test-int:

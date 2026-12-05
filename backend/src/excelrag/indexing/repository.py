@@ -1,5 +1,5 @@
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from datetime import date
 
 from sqlalchemy import select
@@ -78,7 +78,11 @@ class Repository:
         return {h: [float(x) for x in vector] for h, vector in rows}
 
     async def upsert(
-        self, tenant_id: str, workbook_id: uuid.UUID, records: Sequence[ChunkRecord]
+        self,
+        tenant_id: str,
+        workbook_id: uuid.UUID,
+        records: Sequence[ChunkRecord],
+        sheet_access: Mapping[str, Sequence[str]] | None = None,
     ) -> int:
         """Insert chunks of a workbook; the same chunk id again replaces the row (a retry).
 
@@ -87,7 +91,7 @@ class Repository:
         workbook = await self.get_workbook(workbook_id)
         if workbook.tenant_id != tenant_id:
             raise TenantMismatchError(f"workbook {workbook_id} belongs to another tenant")
-        values = [self._values(workbook, record) for record in records]
+        values = [self._values(workbook, record, sheet_access or {}) for record in records]
         for start in range(0, len(values), _BATCH):
             statement = insert(Chunk).values(values[start : start + _BATCH])
             await self._session.execute(
@@ -105,7 +109,9 @@ class Repository:
         return len(values)
 
     @staticmethod
-    def _values(workbook: Workbook, record: ChunkRecord) -> dict[str, object]:
+    def _values(
+        workbook: Workbook, record: ChunkRecord, sheet_access: Mapping[str, Sequence[str]]
+    ) -> dict[str, object]:
         if record.embedding is None:
             raise ValueError("record has no embedding")
         g = record.group
@@ -123,7 +129,7 @@ class Repository:
             "row_end": g.row_end,
             "kind": g.kind,
             "hidden": g.hidden,
-            "access_groups": list(workbook.access_groups),
+            "access_groups": list(sheet_access.get(g.sheet, workbook.access_groups)),
             "codes": g.codes,
             "lang": g.lang,
             "token_count": g.token_count,
