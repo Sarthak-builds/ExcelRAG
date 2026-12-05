@@ -1,0 +1,88 @@
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from excelrag.core.errors import SqlRejectedError
+from excelrag.tools.sql.guard import guard
+
+VIEWS = {"gst_sales__sales", "inventory__stock"}
+
+
+def test_guard_accepts_a_plain_aggregate_on_an_allowed_view() -> None:
+    sql = guard("SELECT SUM(taxable_value) FROM gst_sales__sales WHERE cgst > 0", VIEWS).sql
+    assert "SUM(taxable_value)" in sql
+
+
+def test_guard_accepts_group_by_cte_and_join_on_allowed_views() -> None:
+    guard(
+        "SELECT warehouse, SUM(stock) FROM inventory__stock GROUP BY warehouse ORDER BY 2 DESC",
+        VIEWS,
+    )
+    guard("WITH t AS (SELECT * FROM inventory__stock) SELECT COUNT(*) FROM t", VIEWS)
+    guard("SELECT a.item FROM inventory__stock a JOIN gst_sales__sales b ON a.item = b.item", VIEWS)
+
+
+@pytest.mark.parametrize(
+    "attack",
+    [
+        "DROP TABLE gst_sales__sales",
+        "DELETE FROM gst_sales__sales",
+        "INSERT INTO gst_sales__sales VALUES (1)",
+        "UPDATE gst_sales__sales SET cgst = 0",
+        "CREATE TABLE x AS SELECT 1",
+        "ATTACH 'other.db'",
+        "INSTALL httpfs",
+        "LOAD httpfs",
+        "COPY gst_sales__sales TO 'out.csv'",
+        "PRAGMA database_list",
+        "SET enable_external_access = true",
+        "SELECT 1; SELECT 2",
+        "SELECT 1; DROP TABLE gst_sales__sales",
+        "SELECT * FROM read_csv('/etc/passwd')",
+        "SELECT * FROM read_parquet('data/tables/x.parquet')",
+        "SELECT * FROM 'data/tables/x.parquet'",
+        "SELECT * FROM glob('*')",
+        "SELECT * FROM salaries__sheet",
+        "SELECT * FROM gst_sales__sales, hr__salaries",
+        "SELECT * FROM (SELECT * FROM hr__salaries)",
+        "SELECT (SELECT COUNT(*) FROM hr__salaries)",
+        "SELECT * FROM duckdb_tables()",
+        "SELECT * FROM information_schema.tables",
+        "SELECT current_setting('home_directory')",
+        "EXPLAIN SELECT 1",
+        "",
+        "not sql at all",
+    ],
+)
+def test_guard_rejects_when_statement_is_not_a_safe_select(attack: str) -> None:
+    with pytest.raises(SqlRejectedError):
+        guard(attack, VIEWS)
+
+
+def test_guard_adds_limit_when_the_query_has_none() -> None:
+    assert "LIMIT 1000" in guard("SELECT * FROM inventory__stock", VIEWS).sql
+
+
+def test_guard_lowers_a_larger_limit_to_the_cap() -> None:
+    assert "LIMIT 1000" in guard("SELECT * FROM inventory__stock LIMIT 5000000", VIEWS).sql
+
+
+def test_guard_keeps_a_smaller_limit() -> None:
+    assert "LIMIT 5" in guard("SELECT * FROM inventory__stock LIMIT 5", VIEWS).sql
+
+
+def test_guard_hides_nothing_in_comments() -> None:
+    guarded = guard("SELECT 1 FROM inventory__stock -- ; DROP TABLE x", VIEWS)
+    assert "DROP" not in guarded.sql  # the executed text is rebuilt from the parsed tree
+
+
+def test_guard_reports_the_views_the_query_reads() -> None:
+    assert guard("SELECT COUNT(*) FROM inventory__stock", VIEWS).views == ["inventory__stock"]
+
+
+@given(st.text(max_size=200))
+def test_guard_only_raises_its_own_error_for_any_text(text: str) -> None:
+    try:
+        guard(text, VIEWS)
+    except SqlRejectedError:
+        pass
