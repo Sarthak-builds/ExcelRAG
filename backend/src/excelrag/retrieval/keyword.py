@@ -8,7 +8,8 @@ from excelrag.retrieval.filters import FILTER_CLAUSE, SearchFilter, filter_param
 from excelrag.retrieval.index import Hit
 
 _COLUMNS = """
-    SELECT id, workbook_id::text AS workbook_id, workbook_name, sheet, row_start, row_end, text,
+    SELECT id, workbook_id::text AS workbook_id, workbook_name, version, sheet,
+           row_start, row_end, text,
            pdb.score(id) AS score
     FROM chunks
 """

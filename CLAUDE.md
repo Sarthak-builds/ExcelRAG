@@ -72,7 +72,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 ## 8. Code standards
 ### Architecture
 - Style: layered packages, one per pipeline stage (`architecture.md` §3, §16). Imports point down only: `api → services → {orchestration, retrieval, routing, tools, generation} → {indexing, llm} → db`. The frontend is feature-based (`src/features/`).
-- Single source of truth: every fact lives in one place. Other code imports it and never copies it. Examples: settings in `core/config.py`, errors in `core/errors.py`, prices in `llm/pricing.yaml`, the access-group filter in `retrieval/filters.py`, API types generated from OpenAPI, domain terms in `context/glossary.md`. In docs, one file owns each fact and other files link to it.
+- Single source of truth: every fact lives in one place. Other code imports it and never copies it. Examples: settings in `core/config.py`, errors in `core/errors.py`, prices in `llm/pricing.toml`, the access-group filter in `retrieval/filters.py`, API types generated from OpenAPI, domain terms in `context/glossary.md`. In docs, one file owns each fact and other files link to it.
 - Separation of concerns: one module = one concern. Each concern has its own dedicated module or file. No catch-all `utils`, `helpers` or `common` files. Routers hold no business logic (they call `services/`). Business logic holds no HTTP or DB detail.
 - A new concern gets a new file. Same fact in two places: stop and merge it into one.
 ### Python
@@ -107,7 +107,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Never add a dependency without my approval. State why it is needed.
 - Never read, print or commit `.env` or secrets. Never commit real customer spreadsheets or `data/synth/out/`.
 - Never invent eval numbers. Numbers in docs come from `docs/eval-reports/` only.
-- Never hard-code model IDs or prices. Prices in `llm/pricing.yaml`; IDs from config.
+- Never hard-code model IDs or prices. Prices in `llm/pricing.toml`; IDs from config.
 - No features "for later". Build only what the active task needs.
 - No edits to applied Alembic migrations. Add a new migration.
 - No P2 feature work before its phase.
