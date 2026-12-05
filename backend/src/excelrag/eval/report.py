@@ -4,6 +4,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from excelrag.eval.metrics.answer import decline_scores
 from excelrag.eval.question import Category
 from excelrag.eval.scoring import QuestionScore
 
@@ -45,6 +46,34 @@ def _fmt(value: float | None) -> str:
     return "-" if value is None else f"{value:.2f}"
 
 
+def _answer_section(scores: Sequence[QuestionScore]) -> list[str]:
+    answered = [s for s in scores if s.declined is not None]
+    if not answered:
+        return []
+    counted = [s for s in answered if s.answerable]
+    needs_answer = [s for s in counted if s.answer_correct is not None]
+    pairs = [(s.expected_decline, bool(s.declined)) for s in counted]
+    decline = decline_scores(pairs)
+    correct = sum(1 for s in needs_answer if s.answer_correct)
+    leaks = sum(1 for s in answered if s.leak)
+    match = f"{correct}/{len(needs_answer)}" if needs_answer else "-"
+    return [
+        "",
+        "## Answer metrics",
+        "",
+        f"Scored: {len(counted)} questions. Left out (need SQL, Phase 6): "
+        f"{len(answered) - len(counted)}.",
+        "",
+        "| metric | value |",
+        "|---|---|",
+        f"| answer match | {match} |",
+        f"| decline precision | {_fmt(decline.precision)} |",
+        f"| decline recall | {_fmt(decline.recall)} |",
+        f"| decline F1 | {_fmt(decline.f1)} |",
+        f"| leaks | {leaks} |",
+    ]
+
+
 def render_markdown(
     label: str, day: date, k: int, note: str, scores: Sequence[QuestionScore]
 ) -> str:
@@ -70,6 +99,7 @@ def render_markdown(
             f"| {s.id} | {s.category} | {'yes' if s.scored else 'no'} | {_fmt(s.recall)} "
             f"| {covered} | {_fmt(s.mrr)} | {stages} |"
         )
+    lines += _answer_section(scores)
     return "\n".join(lines) + "\n"
 
 

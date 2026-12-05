@@ -21,6 +21,7 @@ _CLOSING_TAG = re.compile(r"</\s*source", re.IGNORECASE)
 
 class PromptSource(BaseModel):
     label: str  # S1, S2, ...
+    workbook_id: str = ""  # not shown to the model; the eval maps it back to a file
     workbook_name: str
     sheet: str
     row_start: int
@@ -33,6 +34,7 @@ def to_sources(hits: Sequence[Hit]) -> list[PromptSource]:
     return [
         PromptSource(
             label=f"S{n}",
+            workbook_id=hit.workbook_id,
             workbook_name=hit.workbook_name,
             sheet=hit.sheet,
             row_start=hit.row_start,

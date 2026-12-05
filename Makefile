@@ -38,10 +38,11 @@ audit:
 synth:
 	$(UV) python -m excelrag.synth
 
-# Eval report in docs/eval-reports/. No ABL: the stub pipeline. ABL=A0..A3 or ABL=all: real retrieval
+# Eval report in docs/eval-reports/. No ABL: the stub pipeline. ABL=A0..A3 or ABL=all: real retrieval; ANSWERS=1: A3 + answers
+# (replayed from data/eval/replies/; LIVE=1 calls the model, needs ANTHROPIC_API_KEY)
 # (needs Postgres from `make dev`, migrations applied, `make synth` done, and the bge models).
 eval:
-	$(UV) python -m excelrag.eval $(if $(ABL),--ablation $(ABL),)
+	$(UV) python -m excelrag.eval $(if $(ABL),--ablation $(ABL),) $(if $(ANSWERS),--answers,) $(if $(LIVE),--live,)
 
 # Needs Docker running. Starts a real ParadeDB container (testcontainers).
 test-int:

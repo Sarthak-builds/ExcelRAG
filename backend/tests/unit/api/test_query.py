@@ -1,0 +1,78 @@
+import json
+
+import httpx
+from pydantic import SecretStr
+
+from excelrag.api.main import create_app
+from excelrag.core.config import Settings
+from excelrag.core.security import Identity, issue_token
+from excelrag.indexing.embedder import FakeEmbedder
+from excelrag.llm.fake import FakeLLM
+from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
+from excelrag.retrieval.retriever import Retriever
+from excelrag.services.answer_service import AnswerService
+
+EMBEDDER = FakeEmbedder(16)
+SETTINGS = Settings(_env_file=None, database_url=SecretStr("postgresql+psycopg://x"))
+FINANCE = Identity(user_id="u1", tenant_id="acme", groups=["finance"])
+REPLY = json.dumps(
+    {"answer": "Stock is 2837 [S1]", "declined": False, "decline_reason": None,
+     "claims": [{"text": "stock", "sources": ["S1"], "values": ["2837"]}]}
+)  # fmt: skip
+
+
+def _entry(n: int, text: str, groups: list[str]) -> FakeEntry:
+    hit = Hit(chunk_id=f"c{n}", workbook_id="w", workbook_name="Stock.xlsx", sheet="Stock",
+              row_start=n, row_end=n, text=text, version=1, score=0.0)  # fmt: skip
+    return FakeEntry(hit=hit, vector=EMBEDDER.embed([text])[0], tenant_id="acme",
+                     access_groups=groups, is_current=True)  # fmt: skip
+
+
+def _client(llm: FakeLLM, entries: list[FakeEntry]) -> httpx.AsyncClient:
+    retriever = Retriever(EMBEDDER, FakeVectorIndex(entries), FakeKeywordIndex(entries))
+    app = create_app(settings=SETTINGS, answer_service=AnswerService(retriever, llm))
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
+
+
+def _auth(identity: Identity = FINANCE) -> dict[str, str]:
+    return {"Authorization": f"Bearer {issue_token(SETTINGS.jwt_secret, identity)}"}
+
+
+async def test_query_returns_answer_and_sources_when_token_is_valid() -> None:
+    entries = [_entry(12, "Row 12: Item: Bolt | Stock: 2837", ["finance"])]
+    async with _client(FakeLLM([REPLY]), entries) as client:
+        response = await client.post(
+            "/v1/query", json={"question": "stock of bolt"}, headers=_auth()
+        )
+    body = response.json()
+    assert response.status_code == 200
+    assert body["answer"] == "Stock is 2837 [S1]"
+    assert body["sources"][0]["label"] == "S1"
+    assert (body["sources"][0]["row_start"], body["declined"]) == (12, False)
+
+
+async def test_query_returns_401_when_token_is_missing() -> None:
+    async with _client(FakeLLM([]), []) as client:
+        response = await client.post("/v1/query", json={"question": "stock"})
+    assert response.status_code == 401
+
+
+async def test_query_uses_groups_of_the_token_not_of_the_body() -> None:
+    secret = _entry(5, "Row 5: Employee: Ramesh | Salary: 54341.70", ["hr"])
+    async with _client(FakeLLM([]), [secret]) as client:
+        response = await client.post(
+            "/v1/query",
+            json={"question": "salary of Ramesh", "groups": ["hr"], "tenant_id": "acme"},
+            headers=_auth(),
+        )
+    body = response.json()
+    assert (body["declined"], body["decline_reason"]) == (True, "no_sources")
+    assert body["sources"] == []
+
+
+async def test_query_returns_503_when_no_model_is_configured() -> None:
+    app = create_app(settings=SETTINGS)
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post("/v1/query", json={"question": "q"}, headers=_auth())
+    assert response.status_code == 503

@@ -17,6 +17,8 @@ class PipelineResult(BaseModel):
     declined: bool = False
     # Stage name -> candidates, e.g. "bm25", "vector", "fused", "reranked", "final".
     stages: dict[str, list[EvidenceRef]] = Field(default_factory=dict)
+    # What was put in the prompt. The leak check looks at these (CLAUDE.md §10).
+    prompt_sources: list[EvidenceRef] = Field(default_factory=list)
 
 
 # Any system under test: from the stub to the full pipeline. Async, because the real ones do I/O.

@@ -1,6 +1,6 @@
 # 05 — Generation and Grounding
 
-- status: grilled in 2 rounds (2026-12-05); not started
+- status: built (5.1–5.7); real answer eval not run yet (needs `ANTHROPIC_API_KEY` and the reranker)
 - branch: `phase/05-generation-and-grounding`
 - arch: `architecture.md` §10, §14 (security), §12.3 (behaviour metrics)
 
@@ -25,6 +25,15 @@ Turn retrieved row-groups into a cited answer that declines when the sources do 
 11. `PipelineResult` gets `prompt_sources`. A leak = a prompt source on a restricted sheet for a user without the group. The rule comes from `CORPUS_ACCESS` (`eval/loader.py`), the single source. Target: 0.
 12. `pricing.toml` gets prices from Anthropic's official pricing page in task 5.1, with the source URL and the date. No entry = cost "unknown".
 13. Answers are written in the language of the question; numbers are quoted exactly as the source shows them.
+
+### Changes against the first spec text (built)
+- `pricing.toml`, not `.yaml`: the project reads TOML without a new dependency (as for `columns.toml`). CLAUDE.md and architecture were changed to match. Prices: Sonnet 5.5 input $2 and output $10 per million tokens, from the official page on 2026-12-05.
+- `AnswerService` is in `services/answer_service.py` (it joins retrieval and generation). `answer_from(question, found)` answers from a search already done; the eval uses it to keep the retrieval stages.
+- `Hit` and `PromptSource` carry the workbook `version`; `PromptSource` also carries `workbook_id` (not shown to the model) so the eval can map a prompt source back to a file.
+- `ReplayLLM` (`llm/replay.py`) records and replays replies by a hash of model, messages and schema.
+- `build_answer_service` (`services/answer_wiring.py`) wires the full pipeline; with no `ANTHROPIC_API_KEY`, `POST /v1/query` answers 503.
+- Eval: `make eval ANSWERS=1`; report section "Answer metrics" (answer match, decline P/R/F1, leaks).
+- Known limit of the verifier: a value such as `24` passes if `24` appears anywhere in a cited source (for example in a date or an invoice number).
 
 ## Acceptance criteria
 - Given sources that contain the answer, then the answer cites them and the verifier passes.

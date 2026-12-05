@@ -84,3 +84,10 @@ async def test_prompt_never_holds_a_row_group_the_user_may_not_read() -> None:
     secret = _entry(access=["hr"], text="Row 5: Employee: Ramesh | Salary: 54341.70")
     await _service(llm, [secret, _entry()]).answer("salary of Ramesh stock", USER)
     assert all("54341.70" not in prompt for prompt in llm.prompts)
+
+
+async def test_answer_from_uses_the_given_search_without_searching_again() -> None:
+    service = _service(FakeLLM([_reply("2837")]))
+    found = await service._retriever.search("stock of bolt", USER)
+    result = await service.answer_from("stock of bolt", found)
+    assert result.text == "Stock is 2837 [S1]"

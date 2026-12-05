@@ -7,7 +7,7 @@ from excelrag.generation.verify import verify
 from excelrag.llm.base import LLMClient, LLMResult, Message, Usage
 from excelrag.llm.pricing import Pricing
 from excelrag.retrieval.filters import SearchFilter
-from excelrag.retrieval.retriever import Retriever
+from excelrag.retrieval.retriever import RetrievalResult, Retriever
 
 _MAX_ATTEMPTS = 2  # the first answer and one regeneration (architecture §10.2)
 
@@ -47,7 +47,10 @@ class AnswerService:
         self._pricing = pricing
 
     async def answer(self, question: str, user: SearchFilter) -> AnswerResult:
-        found = await self._retriever.search(question, user)
+        return await self.answer_from(question, await self._retriever.search(question, user))
+
+    async def answer_from(self, question: str, found: RetrievalResult) -> AnswerResult:
+        """Answer from a search that was already done (the eval keeps the stages of the search)."""
         sources = to_sources(found.stages["final"])
         if not sources:
             return reasons.decline(reasons.NO_SOURCES)  # no model call: nothing to ground on

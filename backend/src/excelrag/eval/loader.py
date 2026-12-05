@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from excelrag.chunking.tokens import TokenCounter
 from excelrag.chunking.workbook import chunk_workbook
 from excelrag.db.models import Tenant, User, Workbook
+from excelrag.eval.access_rules import CORPUS_ACCESS, WorkbookAccess
 from excelrag.eval.baseline_chunks import BaselineChunk, baseline_chunks
 from excelrag.eval.baseline_store import replace_baseline
 from excelrag.indexing.embedder import Embedder
@@ -22,17 +23,6 @@ from excelrag.ingestion.pipeline import parse_workbook
 EVAL_TENANT = "eval"
 _USER = "eval-user"
 _SHEET_FILES = ("*.xlsx", "**/*.xlsx")
-
-
-class WorkbookAccess(BaseModel):
-    groups: list[str] = ["finance"]
-    sheets: dict[str, list[str]] = {}  # a sheet with its own groups (restricted sheet)
-
-
-# Access rules of the synthetic corpus (see `synth/ledger.py`: the Salaries sheet is for `hr`).
-CORPUS_ACCESS: dict[str, WorkbookAccess] = {
-    "Ledger_FY24-25.xlsx": WorkbookAccess(groups=["finance", "hr"], sheets={"Salaries": ["hr"]}),
-}
 
 
 class LoadedCorpus(BaseModel):
