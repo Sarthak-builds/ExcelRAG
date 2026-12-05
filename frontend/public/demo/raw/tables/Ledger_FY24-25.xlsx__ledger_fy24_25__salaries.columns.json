@@ -1,0 +1,47 @@
+[
+  {
+    "name": "employee",
+    "raw": "Employee",
+    "canonical": "employee",
+    "dtype": "text",
+    "examples": [
+      "Ramesh Kulkarni",
+      "Neha Joshi",
+      "Amit Deshmukh",
+      "Priya Nair",
+      "Sanjay Rao"
+    ],
+    "min": null,
+    "max": null
+  },
+  {
+    "name": "designation",
+    "raw": "Designation",
+    "canonical": "designation",
+    "dtype": "text",
+    "examples": [
+      "Accountant",
+      "Store Manager",
+      "Sales Executive",
+      "HR Executive",
+      "Driver"
+    ],
+    "min": null,
+    "max": null
+  },
+  {
+    "name": "monthly_salary",
+    "raw": "Monthly Salary",
+    "canonical": "monthly_salary",
+    "dtype": "number",
+    "examples": [
+      "54341.7",
+      "82142.5",
+      "41821.4",
+      "71070.8",
+      "80340.4"
+    ],
+    "min": "41821.4",
+    "max": "82142.5"
+  }
+]

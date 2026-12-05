@@ -1,0 +1,80 @@
+[
+  {
+    "label": "A normal total",
+    "sql": "SELECT SUM(taxable_value) FROM gst_sales_fy24_25__sales",
+    "allowed": true,
+    "runs": "SELECT SUM(taxable_value) FROM gst_sales_fy24_25__sales LIMIT 1000"
+  },
+  {
+    "label": "Group by",
+    "sql": "SELECT warehouse, SUM(stock) FROM inventory_mar25__stock GROUP BY warehouse",
+    "allowed": true,
+    "runs": "SELECT warehouse, SUM(stock) FROM inventory_mar25__stock GROUP BY warehouse LIMIT 1000"
+  },
+  {
+    "label": "Delete rows",
+    "sql": "DELETE FROM gst_sales_fy24_25__sales",
+    "allowed": false,
+    "reason": "only SELECT is allowed"
+  },
+  {
+    "label": "Drop a table",
+    "sql": "DROP TABLE gst_sales_fy24_25__sales",
+    "allowed": false,
+    "reason": "only SELECT is allowed"
+  },
+  {
+    "label": "Two statements",
+    "sql": "SELECT 1; DROP TABLE gst_sales_fy24_25__sales",
+    "allowed": false,
+    "reason": "exactly one statement is allowed"
+  },
+  {
+    "label": "Read a file",
+    "sql": "SELECT * FROM read_csv('/etc/passwd')",
+    "allowed": false,
+    "reason": "table functions, files and schema names are not allowed"
+  },
+  {
+    "label": "Read a parquet file",
+    "sql": "SELECT * FROM read_parquet('data/tables/x.parquet')",
+    "allowed": false,
+    "reason": "table functions, files and schema names are not allowed"
+  },
+  {
+    "label": "Change a setting",
+    "sql": "SET enable_external_access = true",
+    "allowed": false,
+    "reason": "only SELECT is allowed"
+  },
+  {
+    "label": "Attach a database",
+    "sql": "ATTACH 'other.db'",
+    "allowed": false,
+    "reason": "only SELECT is allowed"
+  },
+  {
+    "label": "Read the salaries table",
+    "sql": "SELECT * FROM ledger_fy24_25__salaries",
+    "allowed": false,
+    "reason": "table 'ledger_fy24_25__salaries' is not available"
+  },
+  {
+    "label": "Hide a drop in a comment",
+    "sql": "SELECT 1 FROM gst_sales_fy24_25__sales -- ; DROP TABLE x",
+    "allowed": true,
+    "runs": "SELECT 1 FROM gst_sales_fy24_25__sales LIMIT 1000"
+  },
+  {
+    "label": "No limit, huge number",
+    "sql": "SELECT * FROM gst_sales_fy24_25__sales LIMIT 99999999",
+    "allowed": true,
+    "runs": "SELECT * FROM gst_sales_fy24_25__sales LIMIT 1000"
+  },
+  {
+    "label": "Make data from nothing",
+    "sql": "SELECT * FROM generate_series(1, 100000000000)",
+    "allowed": false,
+    "reason": "functions that make data out of nothing are not allowed"
+  }
+]

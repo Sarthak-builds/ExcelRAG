@@ -1,0 +1,58 @@
+[
+  {
+    "id": "q014",
+    "question": "What is the total taxable value of all GST sales invoices?",
+    "sql": "SELECT SUM(taxable_value) FROM gst_sales_fy24_25__sales",
+    "result": "5135884.880000",
+    "expected": "5135884.88",
+    "matches": true
+  },
+  {
+    "id": "q015",
+    "question": "FY 2024-25 mein कुल CGST कितना है?",
+    "sql": "SELECT SUM(cgst) FROM gst_sales_fy24_25__sales",
+    "result": "69215.430000",
+    "expected": "69215.43",
+    "matches": true
+  },
+  {
+    "id": "q016",
+    "question": "How many invoices are in the GST sales register?",
+    "sql": "SELECT COUNT(*) FROM gst_sales_fy24_25__sales",
+    "result": "200",
+    "expected": "200",
+    "matches": true
+  },
+  {
+    "id": "q017",
+    "question": "Indore warehouse mein total stock kitna hai?",
+    "sql": "SELECT SUM(stock) FROM inventory_mar25__stock WHERE warehouse = 'Indore'",
+    "result": "43693.000000",
+    "expected": "43693",
+    "matches": true
+  },
+  {
+    "id": "q018",
+    "question": "What is the total valuation of all inventory?",
+    "sql": "SELECT SUM(valuation) FROM inventory_mar25__stock",
+    "result": "178777946.490000",
+    "expected": "178777946.49",
+    "matches": true
+  },
+  {
+    "id": "q019",
+    "question": "How many SKUs are in the Mumbai warehouse?",
+    "sql": "SELECT COUNT(*) FROM inventory_mar25__stock WHERE warehouse = 'Mumbai'",
+    "result": "15",
+    "expected": "15",
+    "matches": true
+  },
+  {
+    "id": "q020",
+    "question": "What is the total Dr amount for Patel Hardware?",
+    "sql": "SELECT SUM(debit) FROM ledger_fy24_25__ledger WHERE party = 'Patel Hardware'",
+    "result": "152473.730000",
+    "expected": "152473.73",
+    "matches": true
+  }
+]
