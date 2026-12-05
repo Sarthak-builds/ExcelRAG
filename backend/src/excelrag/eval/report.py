@@ -5,6 +5,7 @@ from pathlib import Path
 from pydantic import BaseModel
 
 from excelrag.eval.metrics.answer import decline_scores
+from excelrag.eval.metrics.routing import confusion, routing_accuracy
 from excelrag.eval.question import Category
 from excelrag.eval.scoring import QuestionScore
 
@@ -58,6 +59,18 @@ def _answer_section(scores: Sequence[QuestionScore]) -> list[str]:
     leaks = sum(1 for s in answered if s.leak)
     match = f"{correct}/{len(needs_answer)}" if needs_answer else "-"
     return [
+        *_head(counted, answered),
+        f"| answer match | {match} |",
+        f"| decline precision | {_fmt(decline.precision)} |",
+        f"| decline recall | {_fmt(decline.recall)} |",
+        f"| decline F1 | {_fmt(decline.f1)} |",
+        f"| leaks | {leaks} |",
+        *_routing_rows(answered),
+    ]
+
+
+def _head(counted: Sequence[QuestionScore], answered: Sequence[QuestionScore]) -> list[str]:
+    return [
         "",
         "## Answer metrics",
         "",
@@ -66,11 +79,21 @@ def _answer_section(scores: Sequence[QuestionScore]) -> list[str]:
         "",
         "| metric | value |",
         "|---|---|",
-        f"| answer match | {match} |",
-        f"| decline precision | {_fmt(decline.precision)} |",
-        f"| decline recall | {_fmt(decline.recall)} |",
-        f"| decline F1 | {_fmt(decline.f1)} |",
-        f"| leaks | {leaks} |",
+    ]
+
+
+def _routing_rows(answered: Sequence[QuestionScore]) -> list[str]:
+    routed = [s for s in answered if s.route is not None and s.expected_route is not None]
+    if not routed:
+        return []
+    pairs = [(str(s.expected_route), str(s.route)) for s in routed]
+    sql = [s for s in routed if s.sql_ok is not None]
+    sql_text = f"{sum(1 for s in sql if s.sql_ok)}/{len(sql)}" if sql else "-"
+    wrong = ", ".join(f"{e} as {a} x{n}" for (e, a), n in confusion(pairs).items() if e != a)
+    return [
+        f"| routing accuracy | {_fmt(routing_accuracy(pairs))} |",
+        f"| SQL success | {sql_text} |",
+        f"| wrong routes | {wrong or 'none'} |",
     ]
 
 

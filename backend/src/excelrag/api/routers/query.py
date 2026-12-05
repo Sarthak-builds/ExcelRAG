@@ -3,10 +3,10 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 
-from excelrag.api.deps import get_answer_service, get_identity
+from excelrag.api.deps import get_identity, get_query_service
 from excelrag.core.security import Identity
 from excelrag.retrieval.filters import SearchFilter
-from excelrag.services.answer_service import AnswerService
+from excelrag.services.query_service import QueryService
 
 router = APIRouter(prefix="/v1")
 
@@ -30,16 +30,18 @@ class QueryResponse(BaseModel):
     decline_reason: str | None
     sources: list[SourceOut]
     regenerated: bool
+    route: str  # LOOKUP | AGGREGATE | HYBRID | OUT_OF_SCOPE
 
 
 @router.post("/query", response_model=QueryResponse)
 async def query(
     body: QueryRequest,
     identity: Annotated[Identity, Depends(get_identity)],
-    service: Annotated[AnswerService, Depends(get_answer_service)],
+    service: Annotated[QueryService, Depends(get_query_service)],
 ) -> QueryResponse:
     user = SearchFilter(tenant_id=identity.tenant_id, groups=identity.groups)
-    result = await service.answer(body.question, user)
+    outcome = await service.answer(body.question, user)
+    result = outcome.result
     return QueryResponse(
         answer=result.text,
         declined=result.declined,
@@ -56,4 +58,5 @@ async def query(
             for s in result.sources
         ],
         regenerated=result.regenerated,
+        route=outcome.route.route,
     )

@@ -129,6 +129,14 @@ A row in `ingest_jobs`: one upload waiting for, or in, parsing and indexing.
 A fixed-size piece of plain table text, used only by ablation A0. It has no header, no row borders and no filters. It is what row-groups must beat.
 _Avoid_: Naive chunk
 
+**SQL guard**:
+The check that parses model-written SQL and allows only one SELECT on the views the user may read. The text that runs is rebuilt from the parsed tree.
+_Avoid_: Sanitizer
+
+**Table snapshot**:
+A Parquet file with the typed values of one table, read by the SQL tool. Totals rows are not in it.
+_Avoid_: Export, dump
+
 **Verifier**:
 The deterministic check that every cited source exists and every value in an answer is in a cited source. No model is used.
 _Avoid_: Fact checker, grader

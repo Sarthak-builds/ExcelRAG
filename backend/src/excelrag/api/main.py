@@ -16,9 +16,9 @@ from excelrag.core.logging import configure_logging
 from excelrag.core.telemetry import configure_telemetry
 from excelrag.db.health import DatabaseCheck, PostgresDatabaseCheck
 from excelrag.db.session import create_engine, create_session_factory
-from excelrag.services.answer_service import AnswerService
-from excelrag.services.answer_wiring import build_answer_service
 from excelrag.services.ingest_service import IngestService
+from excelrag.services.query_service import QueryService
+from excelrag.services.query_wiring import build_query_service
 
 
 def _error(status_code: int, error: Exception) -> JSONResponse:
@@ -55,7 +55,7 @@ def create_app(
     settings: Settings | None = None,
     sessions: async_sessionmaker[AsyncSession] | None = None,
     ingest_service: IngestService | None = None,
-    answer_service: AnswerService | None = None,
+    query_service: QueryService | None = None,
 ) -> FastAPI:
     """App factory: tests build their own app with fakes instead of a shared global."""
     app = FastAPI(title="ExcelRAG")
@@ -63,7 +63,7 @@ def create_app(
     app.state.settings = settings
     app.state.sessions = sessions
     app.state.ingest_service = ingest_service
-    app.state.answer_service = answer_service
+    app.state.query_service = query_service
     app.include_router(health.router)
     app.include_router(workbooks.router)
     app.include_router(query.router)
@@ -84,7 +84,7 @@ def build_app() -> FastAPI:
         settings=settings,
         sessions=sessions,
         ingest_service=IngestService(sessions, settings.upload_dir),
-        answer_service=build_answer_service(settings, sessions),
+        query_service=build_query_service(settings, sessions),
     )
     configure_telemetry(app, service_name="excelrag-api")
     return app
