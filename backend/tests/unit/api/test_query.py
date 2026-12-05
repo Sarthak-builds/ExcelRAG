@@ -76,3 +76,21 @@ async def test_query_returns_503_when_no_model_is_configured() -> None:
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         response = await client.post("/v1/query", json={"question": "q"}, headers=_auth())
     assert response.status_code == 503
+
+
+async def test_query_returns_502_when_the_model_service_fails() -> None:
+    from excelrag.core.errors import LLMError
+
+    class Down:
+        async def complete(self, messages, schema=None):  # type: ignore[no-untyped-def]
+            raise LLMError("service unavailable")
+
+    entries = [_entry(12, "Row 12: Item: Bolt | Stock: 2837", ["finance"])]
+    retriever = Retriever(EMBEDDER, FakeVectorIndex(entries), FakeKeywordIndex(entries))
+    app = create_app(settings=SETTINGS, answer_service=AnswerService(retriever, Down()))
+    transport = httpx.ASGITransport(app=app)
+    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+        response = await client.post(
+            "/v1/query", json={"question": "stock of bolt"}, headers=_auth()
+        )
+    assert response.status_code == 502

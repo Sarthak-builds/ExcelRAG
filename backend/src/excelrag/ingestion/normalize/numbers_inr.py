@@ -60,6 +60,23 @@ def parse_inr(text: str, *, dr_positive: bool = True) -> Decimal:
     return sign * _magnitude(body)
 
 
+_NUMBER_IN_TEXT = re.compile(
+    r"\d[\d,]*(?:\.\d+)?(?:\s*(?:lakhs?|lacs?|crores?|cr|लाख|करोड़|करोड)(?![A-Za-z]))?",
+    re.IGNORECASE,
+)
+
+
+def find_numbers(text: str) -> list[Decimal]:
+    """Every number in free text, read the Indian way (`1,41,600.00`, `1.416 lakh`)."""
+    found: list[Decimal] = []
+    for token in _NUMBER_IN_TEXT.findall(text):
+        try:
+            found.append(parse_inr(token))
+        except InvalidNumberError:
+            continue
+    return found
+
+
 def group_indian(digits: str) -> str:
     """Group a string of digits the Indian way: 1234567 -> 12,34,567."""
     head, tail = digits[:-3], digits[-3:]

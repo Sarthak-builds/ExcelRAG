@@ -16,7 +16,8 @@ _RULES = """RULES
   Hinglish (Hindi in Latin letters) for Hinglish, English for English.
 - In `claims`, list each statement with its source labels and the exact values it uses."""
 
-_CLOSING_TAG = re.compile(r"</\s*source", re.IGNORECASE)
+_SOURCE_TAG = re.compile(r"<(\s*/?\s*source)", re.IGNORECASE)
+_UNSAFE_ATTRIBUTE = re.compile(r"[\"<>\r\n]+")
 
 
 class PromptSource(BaseModel):
@@ -47,16 +48,18 @@ def to_sources(hits: Sequence[Hit]) -> list[PromptSource]:
 
 
 def _attribute(value: str) -> str:
-    return value.replace('"', "'")
+    return _UNSAFE_ATTRIBUTE.sub(" ", value)
 
 
 def _block(source: PromptSource) -> str:
-    # A cell must not be able to close its own block and write outside it.
-    text = _CLOSING_TAG.sub("<&#47;source", source.text).replace("<source ", "<&#115;ource ")
+    # A cell must not be able to open or close a block and write outside it. Any `<source`,
+    # `</source`, with spaces, tabs, new lines or other case, loses its `<`.
+    text = _SOURCE_TAG.sub(r"&lt;\1", source.text)
+    # The search filter keeps only current versions, so every source here is the current one.
     return (
         f'<source id="{source.label}" workbook="{_attribute(source.workbook_name)}" '
         f'sheet="{_attribute(source.sheet)}" rows="{source.row_start}-{source.row_end}" '
-        f'version="{source.version}">\n{text}\n</source>'
+        f'version="{source.version}" current="true">\n{text}\n</source>'
     )
 
 

@@ -66,3 +66,28 @@ def test_verify_passes_when_answer_is_a_decline() -> None:
 @given(st.text(max_size=40))
 def test_verify_never_raises_for_any_value_text(value: str) -> None:
     verify(_answer(Claim(text="t", sources=["S1"], values=[value])), SOURCES)
+
+
+def test_verify_passes_when_source_states_the_amount_in_lakh() -> None:
+    sources = [_source("S1", "Row 3: Sales: ₹1.416 lakh")]
+    assert verify(_answer(Claim(text="t", sources=["S1"], values=["141600"])), sources).ok
+
+
+def test_verify_fails_when_answer_has_no_claims_and_is_not_a_decline() -> None:
+    assert not verify(Answer(answer="Total is 141600", claims=[]), SOURCES).ok
+
+
+def test_verify_fails_when_answer_text_has_a_number_that_no_cited_source_has() -> None:
+    answer = Answer(
+        answer="Total is 99999 [S1]", claims=[Claim(text="t", sources=["S1"], values=[])]
+    )
+    result = verify(answer, SOURCES)
+    assert not result.ok
+    assert "99999" in result.failures[0]
+
+
+def test_verify_ignores_citation_markers_when_it_reads_numbers_of_the_answer() -> None:
+    answer = Answer(
+        answer="Total is 141600 [S1]", claims=[Claim(text="t", sources=["S1"], values=[])]
+    )
+    assert verify(answer, SOURCES).ok

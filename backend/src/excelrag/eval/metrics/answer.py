@@ -1,24 +1,12 @@
-import re
 from collections.abc import Sequence
 from decimal import Decimal
 
 from pydantic import BaseModel
 
 from excelrag.core.errors import InvalidNumberError
-from excelrag.ingestion.normalize.numbers_inr import parse_inr
+from excelrag.ingestion.normalize.numbers_inr import find_numbers, parse_inr
 
-_NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 _TOLERANCE = Decimal("0.01")  # one paisa (architecture §12.3)
-
-
-def _numbers(text: str) -> list[Decimal]:
-    found: list[Decimal] = []
-    for token in _NUMBER.findall(text):
-        try:
-            found.append(parse_inr(token))
-        except InvalidNumberError:
-            continue
-    return found
 
 
 def _item_in(item: str, answer: str) -> bool:
@@ -26,7 +14,7 @@ def _item_in(item: str, answer: str) -> bool:
         wanted = parse_inr(item)
     except InvalidNumberError:
         return item.strip().casefold() in answer.casefold()
-    return any(abs(n - wanted) <= _TOLERANCE for n in _numbers(answer))
+    return any(abs(n - wanted) <= _TOLERANCE for n in find_numbers(answer))
 
 
 def answer_matches(expected: str | None, answer_type: str, answer: str) -> bool:

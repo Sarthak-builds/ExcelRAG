@@ -8,6 +8,7 @@ from excelrag.core.errors import (
     FileRejectedError,
     ForbiddenGroupsError,
     InvalidTokenError,
+    LLMError,
     UnsupportedFileError,
     WorkbookNotFoundError,
 )
@@ -38,6 +39,10 @@ def _register_error_handlers(app: FastAPI) -> None:
         # 415 when the type is wrong; 413 for the size, zip-bomb and count limits.
         return _error(415 if isinstance(error, UnsupportedFileError) else 413, error)
 
+    async def bad_gateway(_: Request, error: Exception) -> JSONResponse:
+        return _error(502, error)  # the model service failed, not this app
+
+    app.add_exception_handler(LLMError, bad_gateway)
     app.add_exception_handler(InvalidTokenError, unauthorized)
     app.add_exception_handler(ForbiddenGroupsError, forbidden)
     app.add_exception_handler(WorkbookNotFoundError, not_found)

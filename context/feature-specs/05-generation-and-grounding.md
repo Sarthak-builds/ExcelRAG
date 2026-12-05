@@ -33,7 +33,10 @@ Turn retrieved row-groups into a cited answer that declines when the sources do 
 - `ReplayLLM` (`llm/replay.py`) records and replays replies by a hash of model, messages and schema.
 - `build_answer_service` (`services/answer_wiring.py`) wires the full pipeline; with no `ANTHROPIC_API_KEY`, `POST /v1/query` answers 503.
 - Eval: `make eval ANSWERS=1`; report section "Answer metrics" (answer match, decline P/R/F1, leaks).
-- Known limit of the verifier: a value such as `24` passes if `24` appears anywhere in a cited source (for example in a date or an invoice number).
+- The verifier also checks every number in the answer text against the cited sources, and fails an answer that has no claims. Limit: a value such as `24` passes if `24` appears anywhere in a cited source (for example in a date or an invoice number).
+- `verify(answer, sources)` has no `sql_result` yet (SQL comes in Phase 6).
+- The prompt block says `current="true"`: the search filter keeps only current versions. Cells cannot open or close a `<source>` block (any case, spaces or new lines); an LLM failure gives HTTP 502.
+- Not proven yet: the injection trap (q030) and the decline questions need the real answer eval. The unit tests cover the fencing and the flow with fake models only.
 
 ## Acceptance criteria
 - Given sources that contain the answer, then the answer cites them and the verifier passes.

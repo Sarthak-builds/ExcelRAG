@@ -1,3 +1,5 @@
+import json
+
 from excelrag.core.errors import InvalidAnswerError
 from excelrag.generation import decline as reasons
 from excelrag.generation.answer import Answer, parse_answer
@@ -63,7 +65,7 @@ class AnswerService:
             answer, failures = self._check(result, sources)
             if answer is not None:
                 return self._result(answer, sources, usage, regenerated=attempt > 0)
-            previous = result.text or str(result.json_data)
+            previous = result.text or json.dumps(result.json_data, ensure_ascii=False)
             messages = [
                 *messages,
                 Message(role="assistant", content=previous),
