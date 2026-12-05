@@ -54,10 +54,17 @@ def _check_functions(root: exp.Expression) -> None:
             raise SqlRejectedError(f"function {node.name!r} is not allowed")
         if isinstance(node, exp.Command | exp.Pragma | exp.Set | exp.Attach):
             raise SqlRejectedError("only SELECT is allowed")
+        if isinstance(node, exp.Unnest | exp.GenerateSeries | exp.Repeat):
+            raise SqlRejectedError("functions that make data out of nothing are not allowed")
+        if isinstance(node, exp.With) and node.args.get("recursive"):
+            raise SqlRejectedError("recursive queries are not allowed")
 
 
 def _cap_limit(root: exp.Expression, cap: int) -> None:
     limit = root.args.get("limit")
+    options = limit.args.get("limit_options") if limit is not None else None
+    if limit is not None and (options is not None or limit.args.get("expressions")):
+        raise SqlRejectedError("only a plain LIMIT is allowed")
     current = limit.expression if limit is not None else None
     if isinstance(current, exp.Literal) and current.is_int and int(current.name) <= cap:
         return

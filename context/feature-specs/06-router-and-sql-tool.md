@@ -39,6 +39,9 @@ Answer aggregate questions ("total taxable value", "how many invoices", "total D
 - New settings: `ROUTER_MODEL`, `ROUTER_THRESHOLD`, `SQL_TIMEOUT_SECONDS`, `SQL_MEMORY_LIMIT`, `SQL_MAX_ROWS`, `TABLES_DIR`.
 - Eval: `make eval ABL=A4`; the report adds routing accuracy, SQL success and wrong routes. Known limit: the leak check looks at row-group sources only; SQL access is covered by `tests/integration/test_sql_tables.py` (a user without the group has no view).
 - No LangGraph (decision 1).
+- Review fixes: the verifier reads only the result rows of a `[SQL]` source (not the query text or the row ranges); the guard refuses `LIMIT n PERCENT`, `LIMIT n BY`, `UNNEST`, `generate_series`, `repeat` and recursive queries; `/v1/query` returns `kind` per source and `sql_ok`.
+- Differences from the text above: numbers are `DECIMAL(28,6)` (not `(18,2)`: quantities and rates have more decimals; amounts show without trailing zeros); a question with a code and an aggregation word routes to HYBRID (not LOOKUP); SQL success is a flag in the score, so there is no `eval/metrics/sql.py`; a cell that is not a number in a number column becomes NULL in the snapshot (a column is typed `number` when 90 % of its values are numbers).
+- Not shown to the user yet: a SQL timeout or a cut result is reported as a decline or in the prompt only.
 
 ## Acceptance criteria
 - Given an aggregate question, then the system returns the exact number from SQL, cites `[SQL]`, and the verifier accepts it.

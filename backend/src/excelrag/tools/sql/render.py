@@ -55,6 +55,7 @@ def render_result(
         lines.append(f"Result: first {max_rows} of {len(result.rows)} rows")
     if result.truncated:
         lines.append("Result: more rows exist than the limit allows")
+    lines.append("RESULT")  # the verifier reads only what follows this line
     lines.append(" | ".join(result.columns))
     lines += [" | ".join(render_value(v) for v in row) for row in shown]
     return "\n".join(lines)

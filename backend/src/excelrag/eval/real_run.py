@@ -18,14 +18,12 @@ from excelrag.indexing.embedder import SentenceTransformerEmbedder
 from excelrag.llm.anthropic_client import AnthropicClient
 from excelrag.llm.pricing import load_pricing
 from excelrag.llm.replay import ReplayLLM
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.rerank import CrossEncoderReranker
 from excelrag.retrieval.retriever import RetrieverConfig
 from excelrag.routing.router import Router
 from excelrag.services.answer_service import AnswerService
 from excelrag.services.query_service import QueryService
-from excelrag.tools.sql.catalog import TableInfo, permitted_tables
-from excelrag.tools.sql.executor import SqlLimits
+from excelrag.services.query_wiring import sql_limits, tables_lookup
 
 KEYS_FILE = SYNTH_OUT_DIR / "eval_corpus.json"  # which workbook id is which file (gitignored)
 ANSWER_LABEL = "A3-answer"
@@ -158,20 +156,13 @@ async def run_query(reuse: bool, live: bool) -> None:
         codes_boost=settings.bm25_codes_boost,
     )
 
-    async def tables_for(user: SearchFilter) -> list[TableInfo]:
-        return await permitted_tables(ctx.sessions, user)
-
     service = QueryService(
         Router(llm, settings.router_threshold),
         retriever,
         AnswerService(retriever, llm, model=settings.llm_model, pricing=load_pricing()),
         llm,
-        tables_for,
-        SqlLimits(
-            timeout_seconds=settings.sql_timeout_seconds,
-            memory_limit=settings.sql_memory_limit,
-            max_rows=settings.sql_max_rows,
-        ),
+        tables_lookup(ctx.sessions),
+        sql_limits(settings),
     )
     pipeline = build_query_pipeline(
         service, key_function("A3", ctx.corpus.keys), tenant_id=EVAL_TENANT

@@ -77,3 +77,9 @@ def test_execute_uses_no_file_after_it_returns(tmp_path: Path) -> None:
     execute("SELECT 1", tables)
     assert duckdb  # the connection is per call: nothing stays open (a leak would lock the file)
     Path(tables[0].parquet_path).unlink()  # on Windows this fails if the file is still open
+
+
+def test_execute_stops_a_query_that_needs_more_memory_than_the_cap(tmp_path: Path) -> None:
+    tables = _tables(tmp_path, [["a", 5]])
+    with pytest.raises(SqlExecutionError):
+        execute("SELECT list(range(2000000000))", tables, SqlLimits(memory_limit="64MB"))

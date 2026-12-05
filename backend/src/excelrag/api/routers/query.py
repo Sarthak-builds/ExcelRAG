@@ -16,6 +16,7 @@ class QueryRequest(BaseModel):
 
 
 class SourceOut(BaseModel):
+    kind: str  # rows | sql
     label: str  # S1, S2: what `[S1]` in the answer points at
     workbook: str
     sheet: str
@@ -31,6 +32,9 @@ class QueryResponse(BaseModel):
     sources: list[SourceOut]
     regenerated: bool
     route: str  # LOOKUP | AGGREGATE | HYBRID | OUT_OF_SCOPE
+    sql_ok: (
+        bool | None
+    )  # None: no SQL was tried; False: it failed (a HYBRID answer then used rows only)
 
 
 @router.post("/query", response_model=QueryResponse)
@@ -48,6 +52,7 @@ async def query(
         decline_reason=result.decline_reason,
         sources=[
             SourceOut(
+                kind=s.kind,
                 label=s.label,
                 workbook=s.workbook_name,
                 sheet=s.sheet,
@@ -59,4 +64,5 @@ async def query(
         ],
         regenerated=result.regenerated,
         route=outcome.route.route,
+        sql_ok=outcome.sql_ok,
     )

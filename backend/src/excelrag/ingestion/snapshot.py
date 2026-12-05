@@ -109,7 +109,8 @@ def _write(table: ParsedTable, columns: list[SnapshotColumn], path: Path) -> int
         ],
     )
     path.parent.mkdir(parents=True, exist_ok=True)
-    connection.execute(f"COPY t TO '{path.as_posix()}' (FORMAT parquet)")
+    quoted = path.as_posix().replace("'", "''")
+    connection.execute(f"COPY t TO '{quoted}' (FORMAT parquet)")
     connection.close()
     return len(rows)
 

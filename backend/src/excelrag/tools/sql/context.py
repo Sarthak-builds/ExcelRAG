@@ -14,7 +14,9 @@ def _column(column: SnapshotColumn) -> str:
             "values: " + ", ".join(escape_tag(e, "table") for e in column.examples[:_EXAMPLES])
         )
     if column.min is not None and column.max is not None and column.dtype in ("number", "date"):
-        parts.append(f"range {column.min} to {column.max}")
+        parts.append(
+            f"range {escape_tag(column.min, 'table')} to {escape_tag(column.max, 'table')}"
+        )
     return "  - " + "; ".join(parts)
 
 

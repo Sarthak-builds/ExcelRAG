@@ -86,3 +86,19 @@ def test_guard_reports_the_views_the_query_reads() -> None:
 def test_guard_only_raises_its_own_error_for_any_text(text: str) -> None:
     with contextlib.suppress(SqlRejectedError):
         guard(text, VIEWS)
+
+
+@pytest.mark.parametrize(
+    "attack",
+    [
+        "SELECT * FROM inventory__stock LIMIT 100 PERCENT",
+        "SELECT * FROM inventory__stock LIMIT 5 BY warehouse",
+        "SELECT * FROM UNNEST(range(100000000000))",
+        "SELECT repeat('a', 1000000000)",
+        "WITH RECURSIVE r AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM r) SELECT * FROM r",
+        "SELECT * FROM generate_series(1, 100000000000)",
+    ],
+)
+def test_guard_rejects_when_statement_can_make_huge_data_or_skip_the_limit(attack: str) -> None:
+    with pytest.raises(SqlRejectedError):
+        guard(attack, VIEWS)
