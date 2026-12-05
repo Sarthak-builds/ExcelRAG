@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.chunking.tokens import TokenCounter
 from excelrag.chunking.workbook import chunk_workbook
+from excelrag.core.paths import TABLES_DIR
 from excelrag.db.models import Tenant, User, Workbook
 from excelrag.eval.access_rules import CORPUS_ACCESS, WorkbookAccess
 from excelrag.eval.baseline_chunks import BaselineChunk, baseline_chunks
@@ -19,6 +20,7 @@ from excelrag.indexing.repository import Repository
 from excelrag.indexing.versioning import index_workbook
 from excelrag.ingestion.models import ParsedWorkbook
 from excelrag.ingestion.pipeline import parse_workbook
+from excelrag.ingestion.snapshot import build_snapshots
 
 EVAL_TENANT = "eval"
 _USER = "eval-user"
@@ -63,6 +65,7 @@ async def load_corpus(
     tenant_id: str = EVAL_TENANT,
     budget: int = 400,
     overlap: int = 1,
+    tables_dir: Path | None = None,
     access: Mapping[str, WorkbookAccess] = CORPUS_ACCESS,
 ) -> LoadedCorpus:
     """Index every workbook under `directory` for the eval, through the service functions."""
@@ -80,9 +83,12 @@ async def load_corpus(
                 uploaded_by=_user_id(tenant_id), access_groups=rule.groups,
             )  # fmt: skip
         groups = chunk_workbook(parsed, counter=counter, budget=budget, overlap=overlap)
+        snapshots = await asyncio.to_thread(
+            build_snapshots, parsed, (tables_dir or TABLES_DIR) / str(workbook.id)
+        )
         await index_workbook(
             sessions, embedder, tenant_id=tenant_id, workbook_id=workbook.id, groups=groups,
-            sheet_access=rule.sheets,
+            sheet_access=rule.sheets, snapshots=snapshots,
         )  # fmt: skip
         keys[str(workbook.id)] = key
         baseline += baseline_chunks(parsed, key, counter=counter)

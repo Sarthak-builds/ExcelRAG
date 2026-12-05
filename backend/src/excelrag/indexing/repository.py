@@ -2,14 +2,15 @@ import uuid
 from collections.abc import Mapping, Sequence
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from excelrag.core.errors import TenantMismatchError, WorkbookNotFoundError
-from excelrag.db.models import Chunk, Workbook
+from excelrag.db.models import Chunk, Workbook, WorkbookTable
 from excelrag.indexing.embedder import Vector
 from excelrag.indexing.records import ChunkRecord, chunk_id
+from excelrag.ingestion.snapshot import TableSnapshot
 
 _BATCH = 1000
 
@@ -107,6 +108,40 @@ class Repository:
                 )
             )
         return len(values)
+
+    async def add_tables(
+        self,
+        tenant_id: str,
+        workbook_id: uuid.UUID,
+        snapshots: Sequence[TableSnapshot],
+        sheet_access: Mapping[str, Sequence[str]] | None = None,
+    ) -> int:
+        """Record the Parquet snapshots of a workbook (not current until `publish`)."""
+        workbook = await self.get_workbook(workbook_id)
+        if workbook.tenant_id != tenant_id:
+            raise TenantMismatchError(f"workbook {workbook_id} belongs to another tenant")
+        await self._session.execute(
+            delete(WorkbookTable).where(WorkbookTable.workbook_id == workbook_id)
+        )  # a retry writes them again
+        for snapshot in snapshots:
+            groups = (sheet_access or {}).get(snapshot.sheet, workbook.access_groups)
+            self._session.add(
+                WorkbookTable(
+                    tenant_id=tenant_id,
+                    workbook_id=workbook_id,
+                    workbook_name=workbook.name,
+                    version=workbook.version,
+                    view_name=snapshot.view_name,
+                    sheet=snapshot.sheet,
+                    table_id=snapshot.table_id,
+                    parquet_path=snapshot.parquet_path,
+                    n_rows=snapshot.n_rows,
+                    columns=[c.model_dump() for c in snapshot.columns],
+                    access_groups=list(groups),
+                )
+            )
+        await self._session.flush()
+        return len(snapshots)
 
     @staticmethod
     def _values(

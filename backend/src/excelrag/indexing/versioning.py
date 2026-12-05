@@ -8,10 +8,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.chunking.row_group import RowGroup
 from excelrag.core.errors import WorkbookNotFoundError
-from excelrag.db.models import Chunk, Workbook
+from excelrag.db.models import Chunk, Workbook, WorkbookTable
 from excelrag.indexing.embedder import Embedder
 from excelrag.indexing.records import ChunkRecord, to_records
 from excelrag.indexing.repository import Repository
+from excelrag.ingestion.snapshot import TableSnapshot
 
 
 @dataclass(frozen=True)
@@ -45,10 +46,18 @@ async def publish(session: AsyncSession, workbook_id: uuid.UUID) -> None:
         retired = {"is_current": False, "effective_to": func.now()}
         await session.execute(update(Workbook).where(Workbook.id.in_(old_ids)).values(**retired))
         await session.execute(update(Chunk).where(Chunk.workbook_id.in_(old_ids)).values(**retired))
+        await session.execute(
+            update(WorkbookTable)
+            .where(WorkbookTable.workbook_id.in_(old_ids))
+            .values(is_current=False)
+        )
     new.is_current = True
     new.status = "ready"
     await session.flush()
     await session.execute(update(Chunk).where(Chunk.workbook_id == new.id).values(is_current=True))
+    await session.execute(
+        update(WorkbookTable).where(WorkbookTable.workbook_id == new.id).values(is_current=True)
+    )
 
 
 async def _with_embeddings(
@@ -80,6 +89,7 @@ async def index_workbook(
     workbook_id: uuid.UUID,
     groups: Sequence[RowGroup],
     sheet_access: Mapping[str, Sequence[str]] | None = None,
+    snapshots: Sequence[TableSnapshot] = (),
 ) -> IndexResult:
     """Embed what is new, store every row-group, then publish.
 
@@ -91,7 +101,9 @@ async def index_workbook(
     try:
         embedded = await _with_embeddings(sessions, embedder, tenant_id, workbook_id, records)
         async with sessions.begin() as session:
-            await Repository(session).upsert(tenant_id, workbook_id, records, sheet_access)
+            repository = Repository(session)
+            await repository.upsert(tenant_id, workbook_id, records, sheet_access)
+            await repository.add_tables(tenant_id, workbook_id, snapshots, sheet_access)
             await publish(session, workbook_id)
     except Exception:
         async with sessions.begin() as session:

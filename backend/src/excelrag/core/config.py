@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from excelrag.core.paths import REPO_ROOT
+from excelrag.core.paths import REPO_ROOT, TABLES_DIR
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     llm_model: str = "claude-sonnet-5-5"
     anthropic_api_key: SecretStr | None = None
     upload_dir: Path = REPO_ROOT / "data" / "uploads"
+    tables_dir: Path = TABLES_DIR
     # Dev-only token signing (ADR-0006). `prod` must set its own.
     jwt_secret: SecretStr = SecretStr(_DEV_JWT_SECRET)
 

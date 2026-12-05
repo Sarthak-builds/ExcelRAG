@@ -26,6 +26,7 @@ async def _main() -> None:
         HfTokenCounter(settings.embedding_model),
         budget=settings.chunk_token_budget,
         overlap=settings.chunk_overlap_rows,
+        tables_dir=settings.tables_dir,
     )
     task = asyncio.create_task(run_worker(step))
     if sys.platform != "win32":

@@ -52,6 +52,7 @@ async def _context(reuse: bool) -> _Context:
             SYNTH_OUT_DIR,
             budget=settings.chunk_token_budget,
             overlap=settings.chunk_overlap_rows,
+            tables_dir=settings.tables_dir,
         )
         KEYS_FILE.write_text(corpus.model_dump_json(), encoding="utf-8")
     return _Context(
