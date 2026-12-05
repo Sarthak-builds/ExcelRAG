@@ -1,3 +1,5 @@
+import contextlib
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -82,7 +84,5 @@ def test_guard_reports_the_views_the_query_reads() -> None:
 
 @given(st.text(max_size=200))
 def test_guard_only_raises_its_own_error_for_any_text(text: str) -> None:
-    try:
+    with contextlib.suppress(SqlRejectedError):
         guard(text, VIEWS)
-    except SqlRejectedError:
-        pass

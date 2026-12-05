@@ -27,9 +27,11 @@ def _open(tables: Sequence[TableInfo], limits: SqlLimits) -> duckdb.DuckDBPyConn
     for table in tables:
         # Data is loaded now, while file access is on. After this nothing can read a file.
         path = table.parquet_path.replace("'", "''")
-        connection.execute(
-            f"CREATE TABLE \"{table.view_name}\" AS SELECT * FROM read_parquet('{path}')"
+        # The view name is a slug we made and the path is escaped: no model text gets here.
+        statement = (
+            f'CREATE TABLE "{table.view_name}" AS SELECT * FROM read_parquet(' + "'" + path + "')"
         )
+        connection.execute(statement)
     connection.execute("SET enable_external_access = false")
     connection.execute("SET lock_configuration = true")
     return connection

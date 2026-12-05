@@ -165,9 +165,18 @@ async def test_sheet_access_overrides_workbook_groups_for_that_sheet(
 async def test_publish_makes_snapshots_current_and_retires_the_old_ones(
     sessions: Sessions, tenant: str, tmp_path: Path
 ) -> None:
+    column = SnapshotColumn(name="item", raw="Item", canonical=None, dtype="text")
+
     def snap(name: str) -> TableSnapshot:
-        return TableSnapshot(view_name=name, sheet="Sales", table_id="t1", parquet_path=str(tmp_path / f"{name}.parquet"),
-                             n_rows=2, columns=[SnapshotColumn(name="item", raw="Item", canonical=None, dtype="text")])  # fmt: skip
+        path = str(tmp_path / f"{name}.parquet")
+        return TableSnapshot(
+            view_name=name,
+            sheet="Sales",
+            table_id="t1",
+            parquet_path=path,
+            n_rows=2,
+            columns=[column],
+        )
 
     first = await _new_version(sessions, tenant, "a" * 64)
     await index_workbook(sessions, FakeEmbedder(1024), tenant_id=tenant, workbook_id=first,

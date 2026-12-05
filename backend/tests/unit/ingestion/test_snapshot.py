@@ -40,7 +40,8 @@ def test_snapshot_names_unmappable_header_col_n_and_makes_names_unique(tmp_path:
     (snapshot,) = build_snapshots(workbook, tmp_path / "out")
     names = [c.name for c in snapshot.columns]
     assert len(set(names)) == 3
-    assert "zone" in names and "zone_2" in names
+    assert "zone" in names
+    assert "zone_2" in names
     assert any(n.startswith("col_") for n in names)
 
 

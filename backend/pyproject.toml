@@ -61,6 +61,8 @@ allowed-confusables = ["›", "–"]
 "tests/**" = ["S101", "S106", "S311", "S608"]
 # Seeded, reproducible test data on purpose; nothing here is a secret.
 "src/excelrag/synth/**" = ["S311"]
+# The view name is a slug we made and the path is escaped; no model text reaches this statement.
+"src/excelrag/tools/sql/executor.py" = ["S608"]
 
 [tool.mypy]
 strict = true

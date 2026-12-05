@@ -40,7 +40,8 @@ def source_rows(
     if root is None:
         return {}
     source = root.args.get("from_") or root.args.get("from")
-    assert source is not None  # _single_table_select checked it
+    if source is None:
+        return {}
     view = source.this.name
     where = root.args.get("where")
     query = exp.select("_row").from_(view)

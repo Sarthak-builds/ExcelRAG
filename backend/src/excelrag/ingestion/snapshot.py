@@ -101,7 +101,7 @@ def _write(table: ParsedTable, columns: list[SnapshotColumn], path: Path) -> int
     connection.execute(f'CREATE TABLE t ({definition}, "{ROW_COLUMN}" BIGINT)')
     marks = ", ".join("?" for _ in range(len(columns) + 1))
     connection.executemany(
-        f"INSERT INTO t VALUES ({marks})",
+        f"INSERT INTO t VALUES ({marks})",  # noqa: S608 - only `?` marks
         [
             [_typed(cell, column.dtype) for cell, column in zip(row.cells, columns, strict=False)]
             + [row.row_number]

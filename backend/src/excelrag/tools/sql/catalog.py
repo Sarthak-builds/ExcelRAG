@@ -22,7 +22,7 @@ class TableInfo(BaseModel):
 
 # The same clause as both searches (retrieval/filters.py): tenant, current version, groups.
 _SQL = text(
-    "SELECT view_name, workbook_name, version, sheet, table_id, parquet_path, n_rows, columns"
+    "SELECT view_name, workbook_name, version, sheet, table_id, parquet_path, n_rows, columns"  # noqa: S608 - FILTER_CLAUSE is a constant; values are bound
     f" FROM workbook_tables WHERE {FILTER_CLAUSE} ORDER BY view_name"
 ).bindparams(
     bindparam("groups", type_=ARRAY(Text())),

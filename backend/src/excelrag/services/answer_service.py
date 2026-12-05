@@ -53,11 +53,16 @@ class AnswerService:
 
     async def answer_from(self, question: str, found: RetrievalResult) -> AnswerResult:
         """Answer from a search that was already done (the eval keeps the stages of the search)."""
-        sources = to_sources(found.stages["final"])
+        return await self.answer_from_sources(question, to_sources(found.stages["final"]))
+
+    async def answer_from_sources(
+        self, question: str, sources: list[PromptSource], extra_usage: Usage | None = None
+    ) -> AnswerResult:
+        """Answer from sources chosen by the caller (row-groups, a SQL result, or both)."""
         if not sources:
             return reasons.decline(reasons.NO_SOURCES)  # no model call: nothing to ground on
         messages = build_prompt(question, sources)
-        usage = Usage()
+        usage = extra_usage or Usage()  # tokens already spent (for example on the SQL)
         failures: list[str] = []
         for attempt in range(_MAX_ATTEMPTS):
             result = await self._llm.complete(messages, schema=Answer)

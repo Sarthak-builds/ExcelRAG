@@ -24,7 +24,8 @@ def _table(tmp_path: Path) -> list[TableInfo]:
 def test_schema_context_lists_view_columns_headers_and_examples(tmp_path: Path) -> None:
     text = schema_context(_table(tmp_path))
     assert 'view="shop__sales"' in text
-    assert "amount" in text and '"Amount"' in text
+    assert "amount" in text
+    assert '"Amount"' in text
     assert "_row" in text  # the model is told about the row column
 
 
