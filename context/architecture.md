@@ -411,30 +411,42 @@ API client generated from OpenAPI (`openapi-typescript`). Tokens from `context/d
 
 ## 16. Repo layout
 
+One package per pipeline stage. One module = one concern. Imports point down (§3).
+
 ```
 ExcelRAG/
-├─ CLAUDE.md  AGENTS.md
-├─ context/            project-overview, architecture, design, glossary, progress-tracker, adr/, feature-specs/
-├─ backend/
-│  ├─ pyproject.toml  uv.lock  alembic.ini
-│  ├─ src/excelrag/
-│  │  ├─ api/ (main, deps, errors, routers/, schemas/)   core/ (config, security, telemetry, logging)
-│  │  ├─ db/ (models, session, migrations/)
-│  │  ├─ ingestion/ (reader, segmenter, merged_cells, header_detect, profiler, pipeline, normalize/{numbers_inr,dates,display,columns_i18n,identifiers,lexicon/})
-│  │  ├─ chunking/ (row_group, render, tokens)        indexing/ (embedder, vector_index, keyword_index, repository, versioning)
-│  │  ├─ retrieval/ (filters, hybrid, rrf, rerank, rewrite)   routing/ (router, heuristics)
-│  │  ├─ tools/sql/ (catalog, generator, guard, executor)    orchestration/ (graph, state)
-│  │  ├─ generation/ (prompt, answer, verify, decline)       llm/ (base, anthropic_client, fake, pricing, pricing.toml)
-│  │  ├─ services/   workers/ (queue, ingest_worker)
-│  │  ├─ synth/ (providers_in, config, data, generator, gst_sales, inventory, ledger, templates, templates_traps, runner)
-│  │  └─ eval/ (evidence, question, dataset, pipeline, runner, scoring, report, evaluate, stub, ablations, judge, ragas_adapter, metrics/)
-│  └─ tests/ unit/ integration/ api/ eval/ fixtures/ conftest.py
-├─ frontend/  (src/{api,components,features/{workbooks,ask,debugger,evals},lib}, tests/, e2e/)
-├─ data/  (synth/out/ gitignored, eval/questions.v1.jsonl: data files only, no code)
-├─ infra/  (docker-compose.yml, compose.observability.yml, otel-collector.yaml, postgres/init.sql)
-├─ docs/  (agents/, eval-reports/, learning/)
-└─ .github/workflows/ci.yml   Makefile   README.md
+├─ CLAUDE.md  AGENTS.md  README.md  Makefile
+├─ context/            overview, architecture, design, glossary, progress-tracker, adr/, feature-specs/
+├─ backend/src/excelrag/
+│  ├─ api/            main (app + error map), middleware (request id, access log), deps (DI), routers/
+│  ├─ services/       ingest_service, answer_service, query_service, query_wiring (the one place that builds the pipeline)
+│  ├─ routing/        router (rules first, model fallback)
+│  ├─ tools/sql/      catalog, context, generate, guard, executor, render, provenance
+│  ├─ retrieval/      filters (access filter, one place), vector, keyword, fusion, rerank, retriever, index (Protocols + fakes)
+│  ├─ generation/     prompt, answer, verify (the grounding check), decline (reasons + messages), result
+│  ├─ llm/            base (Protocol), anthropic_client, fake, replay, pricing(.toml), size
+│  │  └─ middleware/  retry, fallback, limit, pii, review, summarise, guardrails, stack (the order)
+│  ├─ indexing/       embedder, records, repository, versioning
+│  ├─ chunking/       render, row_group, tokens, workbook
+│  ├─ ingestion/      reader, segmenter, merged_cells, header_detect, profiler, snapshot, pipeline, normalize/
+│  ├─ workers/        queue (SKIP LOCKED), ingest_worker, runner
+│  ├─ db/             models, session, health      core/  config, errors, security, fencing, redact, tracing, telemetry, logging, paths
+│  ├─ synth/          fake Indian workbooks + eval questions (templates*, ground_truth)
+│  ├─ eval/           pipelines, scoring, report, failure_stage, compare, gate, sweeps, judge, metrics/
+│  └─ demo/           builds the recorded files for the UI
+├─ backend/tests/     unit/ (mirrors src) · integration/ (testcontainers)
+├─ frontend/          Vite + React: src/{pages,components,lib,styles}, public/demo/ (recorded data)
+├─ data/              eval/questions.v1+v2.jsonl, eval/replies/ (data only)
+├─ infra/             docker-compose, postgres init
+├─ docs/              eval-reports/ (the only source of metrics), agents/, research/
+└─ .github/workflows/ci.yml
 ```
+
+---
+
+## 16a. LLM middleware (ADR-0008)
+
+`llm/middleware/stack.py` builds: guardrails → PII → human review → summarise → budget → fallback → retry → model. `AnswerService` turns a failed call into a decline with the matched rows (graceful degradation). Settings: `LLM_FALLBACK_MODEL`, `LLM_RETRY_ATTEMPTS`, `LLM_MAX_CALLS`, `LLM_MAX_TOKENS`, `PII_MODE`, `SUMMARISE_OVER_TOKENS`, `DECLINE_THRESHOLD` (τ).
 
 ---
 

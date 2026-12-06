@@ -1,6 +1,11 @@
 import json
 
-from excelrag.core.errors import InvalidAnswerError
+from excelrag.core.errors import (
+    GuardrailError,
+    InvalidAnswerError,
+    LLMError,
+    ReviewDeniedError,
+)
 from excelrag.core.tracing import Tracing
 from excelrag.generation import decline as reasons
 from excelrag.generation.answer import Answer, parse_answer
@@ -10,7 +15,7 @@ from excelrag.generation.verify import verify
 from excelrag.llm.base import LLMClient, LLMResult, Message, Usage
 from excelrag.llm.pricing import Pricing
 from excelrag.retrieval.filters import SearchFilter
-from excelrag.retrieval.retriever import RetrievalResult, Retriever
+from excelrag.retrieval.retriever import FINAL_STAGE, RetrievalResult, Retriever
 
 _MAX_ATTEMPTS = 2  # the first answer and one regeneration (architecture §10.2)
 
@@ -44,19 +49,24 @@ class AnswerService:
         model: str = "",
         pricing: Pricing | None = None,
         tracing: Tracing | None = None,
+        decline_threshold: float | None = None,
     ) -> None:
         self._retriever = retriever
         self._llm = llm
         self._model = model
         self._pricing = pricing
         self._tracing = tracing or Tracing()
+        self._threshold = decline_threshold
 
     async def answer(self, question: str, user: SearchFilter) -> AnswerResult:
         return await self.answer_from(question, await self._retriever.search(question, user))
 
     async def answer_from(self, question: str, found: RetrievalResult) -> AnswerResult:
         """Answer from a search that was already done (the eval keeps the stages of the search)."""
-        return await self.answer_from_sources(question, to_sources(found.stages["final"]))
+        final = found.stages[FINAL_STAGE]
+        if self._threshold is not None and final and final[0].score < self._threshold:
+            return reasons.decline(reasons.LOW_SCORE)  # weak evidence: no model call
+        return await self.answer_from_sources(question, to_sources(final))
 
     async def answer_from_sources(
         self, question: str, sources: list[PromptSource], extra_usage: Usage | None = None
@@ -71,7 +81,14 @@ class AnswerService:
             with self._tracing.span(
                 "llm.generate", **{"gen_ai.request.model": self._model}
             ) as span:
-                result = await self._llm.complete(messages, schema=Answer)
+                try:
+                    result = await self._llm.complete(messages, schema=Answer)
+                except LLMError:  # graceful degradation: show the matched rows, not an error
+                    return self._finish(
+                        reasons.decline(reasons.MODEL_UNAVAILABLE, sources), usage, False
+                    )
+                except (GuardrailError, ReviewDeniedError):
+                    return self._finish(reasons.decline(reasons.BLOCKED, sources), usage, False)
                 span.set_attribute("gen_ai.usage.input_tokens", result.usage.input_tokens)
                 span.set_attribute("gen_ai.usage.output_tokens", result.usage.output_tokens)
             usage = _add(usage, result.usage)

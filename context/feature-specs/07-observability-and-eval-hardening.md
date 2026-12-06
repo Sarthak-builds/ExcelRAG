@@ -51,11 +51,11 @@ Build: `synth/templates*.py` (more templates), `data/eval/questions.v2.jsonl`.
 Tests (fake judge): prompts per metric; JSON score parsing; κ from labels; a metric is hidden when κ < 0.6.
 Build: `eval/judge.py`, `eval/ragas_adapter.py` (if Ragas is approved), `eval/calibration.py`, `data/eval/human_labels.jsonl` (you label 50).
 
-### 7.6 Sweeps + τ — AI
+### 7.6 Sweeps + τ — AI (built 2026-12-07; real sweep and A5 run need real scores)
 Tests: a sweep runs a list of configs and writes one table; τ is chosen on a train split and reported on a held-out split.
 Build: `eval/sweeps.py`, `generation/decline.py` (τ from config).
 
-### 7.7 CI gate + A5 — AI
+### 7.7 CI gate + A5 — AI (built 2026-12-07; real sweep and A5 run need real scores)
 Tests: gate passes equal runs, fails a 4-point drop, fails any leak; A5 pipeline = all filters, verifier and decline.
 Build: `eval/gate.py`, `.github/workflows/ci.yml` job, `eval/ablations.py` (A5).
 

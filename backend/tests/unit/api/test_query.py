@@ -90,7 +90,7 @@ async def test_query_returns_503_when_no_model_is_configured() -> None:
     assert response.status_code == 503
 
 
-async def test_query_returns_502_when_the_model_service_fails() -> None:
+async def test_query_degrades_to_a_decline_when_the_model_service_fails() -> None:
     from excelrag.core.errors import LLMError
 
     class Down:
@@ -105,4 +105,5 @@ async def test_query_returns_502_when_the_model_service_fails() -> None:
         response = await client.post(
             "/v1/query", json={"question": "stock of bolt"}, headers=_auth()
         )
-    assert response.status_code == 502
+    assert response.status_code == 200  # graceful degradation, not a 502
+    assert response.json()["decline_reason"] == "model_unavailable"

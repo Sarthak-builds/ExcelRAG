@@ -3,9 +3,9 @@ from collections.abc import Awaitable, Callable
 from pydantic import BaseModel, Field
 
 from excelrag.eval.evidence import EvidenceRef
+from excelrag.retrieval.retriever import FINAL_STAGE  # the scored stage; others are only recorded
 
-# The stage that is scored: the top results the model would see. Other stages are only recorded.
-FINAL_STAGE = "final"
+__all__ = ["FINAL_STAGE", "Pipeline", "PipelineResult", "User"]
 
 
 class User(BaseModel):

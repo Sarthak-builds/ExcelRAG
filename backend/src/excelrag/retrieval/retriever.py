@@ -11,6 +11,9 @@ from excelrag.retrieval.index import Hit, KeywordIndex, VectorIndex
 from excelrag.retrieval.query import normalise_query
 from excelrag.retrieval.rerank import Reranker, rerank
 
+# The stage the model sees. The eval scores it; the services read it. One name, one place.
+FINAL_STAGE = "final"
+
 
 class RetrieverConfig(BaseModel):
     stage_size: int = Field(default=50, ge=1)  # candidates kept after each search and fusion
@@ -95,5 +98,5 @@ class Retriever:
                 span.set_attribute("excelrag.fallback", result.fallback)
             stages["reranked"], fallback = result.hits, result.fallback
             candidates = result.hits if not fallback else candidates
-        stages["final"] = candidates[: self._config.final_k]
+        stages[FINAL_STAGE] = candidates[: self._config.final_k]
         return RetrievalResult(stages=stages, rerank_fallback=fallback)

@@ -62,6 +62,18 @@ class LLMError(ExcelRagError):
     """The language-model service failed (network, limit, bad request)."""
 
 
+class ModelLimitError(LLMError):
+    """A call budget (calls or tokens) is used up. Retrying does not help."""
+
+
+class GuardrailError(ExcelRagError):
+    """A guardrail refused the prompt or the model reply."""
+
+
+class ReviewDeniedError(ExcelRagError):
+    """A high-risk call needs a human approval and did not get it."""
+
+
 class InvalidAnswerError(ExcelRagError):
     """The model reply is not the JSON answer we asked for."""
 

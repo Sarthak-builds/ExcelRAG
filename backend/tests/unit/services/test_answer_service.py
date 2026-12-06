@@ -91,3 +91,26 @@ async def test_answer_from_uses_the_given_search_without_searching_again() -> No
     found = await service._retriever.search("stock of bolt", USER)
     result = await service.answer_from("stock of bolt", found)
     assert result.text == "Stock is 2837 [S1]"
+
+
+async def test_answer_declines_when_best_score_is_below_threshold() -> None:
+    entries = [_entry()]
+    retriever = Retriever(EMBEDDER, FakeVectorIndex(entries), FakeKeywordIndex(entries))
+    service = AnswerService(retriever, FakeLLM([]), decline_threshold=99.0)  # no reply scripted
+    result = await service.answer("stock of bolt", USER)
+    assert (result.declined, result.decline_reason) == (True, "low_score")
+
+
+async def test_answer_degrades_to_a_decline_with_sources_when_the_model_fails() -> None:
+    from excelrag.core.errors import LLMError
+
+    class Down:
+        async def complete(self, messages, schema=None):  # type: ignore[no-untyped-def]
+            raise LLMError("down")
+
+    result = await _service(Down()).answer("stock of bolt", USER)  # type: ignore[arg-type]
+    assert (result.declined, result.decline_reason) == (
+        "model_unavailable" != None,
+        "model_unavailable",
+    )
+    assert [s.label for s in result.sources] == ["S1"]

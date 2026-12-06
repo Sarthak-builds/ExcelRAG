@@ -195,3 +195,17 @@ _Avoid_: Experiment, variant
 
 **Failure stage**:
 The pipeline step that caused a wrong answer: retrieval, ranking, routing, SQL or generation.
+
+**Decline threshold (τ)**:
+The lowest top-source score at which the system still answers. Below it, it declines with `low_score`. Chosen on a train split, reported on a held-out split (`eval/sweeps.py`).
+_Avoid_: Cutoff, confidence
+
+**LLM middleware**:
+A class that wraps an `LLMClient` and does one job (retry, fallback, budget, PII, review, summarise, guardrails). See ADR-0008.
+_Avoid_: Plugin, hook
+
+**Graceful degradation**:
+When the model fails, the answer is a decline that still shows the matched rows, not an error.
+
+**Review gate**:
+The place where a person approves a high-risk model call. The default gate denies.

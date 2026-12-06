@@ -4,6 +4,7 @@ from excelrag.core.config import Settings
 from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
 from excelrag.llm.anthropic_client import AnthropicClient
+from excelrag.llm.middleware.stack import StackConfig, build_llm_stack
 from excelrag.llm.pricing import load_pricing
 from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.keyword import PostgresKeywordIndex
@@ -54,13 +55,30 @@ def build_query_service(
         ),
         tracing,
     )
-    llm = AnthropicClient(settings.anthropic_api_key, settings.llm_model)
+    llm = build_llm_stack(
+        AnthropicClient(settings.anthropic_api_key, settings.llm_model),
+        AnthropicClient(settings.anthropic_api_key, settings.llm_fallback_model)
+        if settings.llm_fallback_model
+        else None,
+        config=StackConfig(
+            retry_attempts=settings.llm_retry_attempts,
+            max_calls=settings.llm_max_calls,
+            max_tokens=settings.llm_max_tokens,
+            pii_mode=settings.pii_mode,
+            summarise_over_tokens=settings.summarise_over_tokens,
+        ),
+    )
     # The router may use a smaller model (its own config key); the default is the answer model.
     router_llm = AnthropicClient(
         settings.anthropic_api_key, settings.router_model or settings.llm_model, max_tokens=256
     )
     answers = AnswerService(
-        retriever, llm, model=settings.llm_model, pricing=load_pricing(), tracing=tracing
+        retriever,
+        llm,
+        model=settings.llm_model,
+        pricing=load_pricing(),
+        tracing=tracing,
+        decline_threshold=settings.decline_threshold,
     )
     router = Router(router_llm, settings.router_threshold)
     return QueryService(

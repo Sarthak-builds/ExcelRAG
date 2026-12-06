@@ -2,13 +2,17 @@ from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.api.middleware import RequestContextMiddleware
 from excelrag.api.routers import dev_auth, health, query, workbooks
 from excelrag.core.config import Settings
 from excelrag.core.errors import (
     FileRejectedError,
     ForbiddenGroupsError,
+    GuardrailError,
     InvalidTokenError,
     LLMError,
+    ModelLimitError,
+    ReviewDeniedError,
     UnsupportedFileError,
     WorkbookNotFoundError,
 )
@@ -42,6 +46,15 @@ def _register_error_handlers(app: FastAPI) -> None:
     async def bad_gateway(_: Request, error: Exception) -> JSONResponse:
         return _error(502, error)  # the model service failed, not this app
 
+    async def too_many(_: Request, error: Exception) -> JSONResponse:
+        return _error(429, error)  # a model budget is used up
+
+    async def refused(_: Request, error: Exception) -> JSONResponse:
+        return _error(422, error)  # a guardrail or a human review stopped the call
+
+    app.add_exception_handler(ModelLimitError, too_many)  # before its parent, LLMError
+    app.add_exception_handler(GuardrailError, refused)
+    app.add_exception_handler(ReviewDeniedError, refused)
     app.add_exception_handler(LLMError, bad_gateway)
     app.add_exception_handler(InvalidTokenError, unauthorized)
     app.add_exception_handler(ForbiddenGroupsError, forbidden)
@@ -59,6 +72,7 @@ def create_app(
 ) -> FastAPI:
     """App factory: tests build their own app with fakes instead of a shared global."""
     app = FastAPI(title="ExcelRAG")
+    app.add_middleware(RequestContextMiddleware)
     app.state.database_check = database_check
     app.state.settings = settings
     app.state.sessions = sessions
