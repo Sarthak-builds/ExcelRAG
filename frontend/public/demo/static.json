@@ -1,7 +1,7 @@
 {
   "workbooks": [
     {
-      "key": "GST_Sales_FY24-25.xlsx",
+      "path": "GST_Sales_FY24-25.xlsx",
       "sheets": [
         {
           "name": "Sales",
@@ -690,7 +690,7 @@
       "join_hints": []
     },
     {
-      "key": "Inventory_Mar25.xlsx",
+      "path": "Inventory_Mar25.xlsx",
       "sheets": [
         {
           "name": "Stock",
@@ -1416,7 +1416,7 @@
       "join_hints": []
     },
     {
-      "key": "Ledger_FY24-25.xlsx",
+      "path": "Ledger_FY24-25.xlsx",
       "sheets": [
         {
           "name": "Ledger",
@@ -2120,7 +2120,7 @@
       "join_hints": []
     },
     {
-      "key": "v2/GST_Sales_FY24-25.xlsx",
+      "path": "v2/GST_Sales_FY24-25.xlsx",
       "sheets": [
         {
           "name": "Sales",

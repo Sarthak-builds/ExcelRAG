@@ -47,7 +47,7 @@ function Preview({ path }: { path: string }) {
 export function RawPage() {
   const info = useStatic();
   const [open, setOpen] = useState<string | null>(null);
-  const files = info.data ? info.data.workbooks.map((w) => w.key) : [];
+  const files = info.data ? info.data.workbooks.map((w) => w.path) : [];
   return (
     <div>
       <h1 className="text-4xl">The files behind each screen</h1>

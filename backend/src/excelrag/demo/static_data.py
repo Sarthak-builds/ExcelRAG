@@ -95,7 +95,7 @@ def _table_json(table: ParsedTable) -> dict[str, Any]:
 
 def _workbook_json(key: str, workbook: ParsedWorkbook) -> dict[str, Any]:
     return {
-        "key": key,
+        "path": key,
         "sheets": [
             {"name": s.name, "hidden": s.hidden, "tables": [_table_json(t) for t in s.tables]}
             for s in workbook.sheets

@@ -20,7 +20,7 @@ export type TableData = {
   rows: { row: number; total: boolean; cells: Cell[] }[];
 };
 export type WorkbookData = {
-  key: string;
+  path: string;
   sheets: { name: string; hidden: boolean; tables: TableData[] }[];
   join_hints: { left: string; right: string; canonical: string; overlap: number }[];
 };
