@@ -1,0 +1,98 @@
+@import "@fontsource-variable/newsreader";
+@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource/noto-sans-devanagari/400.css";
+@import "@fontsource/noto-sans-devanagari/600.css";
+@import "tailwindcss";
+
+/* Tokens: context/design.md is the source of truth. Ledger paper, indigo ink, a turmeric highlighter. */
+:root {
+  --paper: #f3f6ef;
+  --paper-2: #e8eee3;
+  --rule: #c9d9cb;
+  --ink: #18214d;
+  --ink-2: #48527a;
+  --ink-3: #747da0;
+  --mark: #f0be2f; /* turmeric: the evidence the answer stands on */
+  --mark-wash: rgb(240 190 47 / 0.28);
+  --ok: #2a7753;
+  --stop: #b0372b;
+  --series-a0: #9aa3c4;
+  --series-a1: #c9772c;
+  --series-a2: #18214d;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --paper: #0e1330;
+  --paper-2: #151b3f;
+  --rule: #28306a;
+  --ink: #e8ebfb;
+  --ink-2: #aab2d8;
+  --ink-3: #7e87b0;
+  --mark: #f2c648;
+  --mark-wash: rgb(242 198 72 / 0.22);
+  --ok: #5cc496;
+  --stop: #ee7a6d;
+  --series-a0: #6c76a8;
+  --series-a1: #e39a55;
+  --series-a2: #e8ebfb;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-display: "Newsreader Variable", "Noto Sans Devanagari", Georgia, serif;
+  --font-sans: "Hanken Grotesk Variable", "Noto Sans Devanagari", system-ui, sans-serif;
+  --color-paper: var(--paper);
+  --color-paper-2: var(--paper-2);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-mark: var(--mark);
+  --color-mark-wash: var(--mark-wash);
+  --color-ok: var(--ok);
+  --color-stop: var(--stop);
+}
+
+html {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The page is ledger paper: faint ruled lines behind the content. Panels stay solid. */
+.ledger {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    var(--rule) 31px,
+    var(--rule) 32px
+  );
+}
+
+h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+
+/* The highlighter: used only for rows that hold the answer. */
+.mark { background: linear-gradient(transparent 12%, var(--mark-wash) 12% 92%, transparent 92%); }
+.mark-row { background: var(--mark-wash); box-shadow: inset 3px 0 0 var(--mark); }
+
+.hi { font-family: var(--font-sans), "Noto Sans Devanagari", sans-serif; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { animation: reveal 420ms ease-out both; }
+  @keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+
+::selection { background: var(--mark-wash); }

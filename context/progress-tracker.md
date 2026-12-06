@@ -3,22 +3,20 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 6 — Router and SQL tool (tasks 6.1–6.7 built and reviewed; real A4 eval not run)
-- spec: `context/feature-specs/06-router-and-sql-tool.md`
-- task: none active; next = your review, push + PR for `phase/06-router-and-sql-tool` (stacked on PR #15), then Phase 7
-- branch: `phase/06-router-and-sql-tool` from `phase/05-generation-and-grounding` (PR #15 still open: merge it first, or the Phase 6 PR also shows Phase 5 commits)
-- status: 530 unit tests green; integration tests green (run before the review fixes: 51); ruff, mypy --strict clean. Built: `ingestion/snapshot.py`, migration 0003 (`workbook_tables`), `tools/sql/{guard,executor,catalog,context,generate,render,provenance}.py`, `routing/router.py`, `services/{query_service,query_wiring}.py`, `core/fencing.py`, `eval/{query_pipeline,metrics/routing}.py`. Dependencies added (approved): `duckdb`, `sqlglot`.
-- review (2 sub-agents) found and fixed: the verifier accepted numbers from the SQL text and row ranges; the guard let `LIMIT n PERCENT`, `LIMIT n BY`, `UNNEST`, `generate_series`, `repeat` and recursive CTEs through; wiring was copied between the API and the eval (now `sql_limits`, `tables_lookup`); two small fencing and quoting gaps.
-- not fixed (judgement): about 50 new test names lack `_when_<condition>`; `route: str` could use the `Route` type; `QueryService.answer` branches by route in one function; the guard's CTE scope is global.
-- open 1: real A4 eval (`make eval ABL=A4 LIVE=1`) needs `ANTHROPIC_API_KEY`, the reranker (memory) and the eval database; `data/eval/replies/` is still empty.
-- open 2: unit tests take about 40 s; CLAUDE.md §8 says under 10 s.
-- open 3: a big table is read into DuckDB on every SQL question; measure before changing.
-- open from before: A3 report; PR #15 merge; `eval` layer rule; selective-filter test; Docker build; Windows API note; GST table; `.xls`; Slide 15; review of 10 questions and Phase 2 snapshots.
+- phase: 8 (first slice, for the interview demo) — frontend built; Phase 6 built (PR not opened); Phase 7 spec drafted
+- spec: `context/feature-specs/08-frontend.md`; design tokens in `context/design.md`
+- branch: `phase/08-frontend` (from `phase/06-router-and-sql-tool`; Phase 5 is merged, Phase 6 is not pushed)
+- demo: `make ui` → http://localhost:5173 (use `127.0.0.1` if another app owns `localhost:5173`). Screens: Pipeline, Workbooks, Row-groups, Search, SQL tool, Evals, Ask live, Raw files. All but Ask live read recorded files in `frontend/public/demo/` (rebuild: `make demo-data`; with search: `make demo-data RETRIEVAL=1`, needs Postgres + bge-m3). No server needed for the demo.
+- recorded data is real: parsed workbooks, 169 row-groups (102 current), table snapshots, 13 guard verdicts, 7 reference SQL results equal to ground truth, search stages of A2 for 30 questions, saved eval scores A0–A2. Not recorded: reranker and answer model (no key; memory).
+- correction: earlier docs said the corpus has 47 row-groups; that came from a word count. With the real tokenizer it is 102 current (169 total). Spec 04 and this file are fixed.
+- verified: 530 unit tests, ruff, mypy --strict green; `npm run typecheck` and `npm run build` green; all 8 screens render in the dev server (checked by script; no screenshot, the preview window was hidden).
+- not done: screenshots by eye; generated API client; UI tests; Phase 6 PR; Phase 7 grill round 2; real A3/A4/answer evals (need key, memory).
+- open: unit tests 40 s vs 10 s rule; `eval` layer rule; A3 report; judge key.
 
 ## Next
-1. you: merge PR #15, then say yes to push and open the PR for Phase 6
-2. you: set `ANTHROPIC_API_KEY` for the real evals (A3-answer, A4); decide open 2
-3. Phase 7: spec 07 (observability + eval hardening), `/grill-with-docs`
+1. you: look at the UI (`make ui`), tell me what to change
+2. you: push and PR for Phase 6 and Phase 8 (needs your yes)
+3. Phase 7: finish the grill (spec 07), then build
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -46,7 +44,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 5 | generation + grounding | built (5.1–5.7); real answer eval open |
 | 6 | router + SQL tool | built (6.1–6.7); real A4 eval open |
 | 7 | observability + eval hardening | no spec |
-| 8 | frontend | no spec |
+| 8 | frontend | first slice built (demo UI); upload screen, API client, tests open |
 | 9 | polish + extras | no spec |
 
 ## Session log (last 10 only; newest first)

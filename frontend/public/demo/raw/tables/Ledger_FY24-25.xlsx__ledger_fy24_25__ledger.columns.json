@@ -1,0 +1,69 @@
+[
+  {
+    "name": "date",
+    "raw": "Date",
+    "canonical": "date",
+    "dtype": "date",
+    "examples": [
+      "2024-12-26",
+      "2025-02-09",
+      "2024-06-30"
+    ],
+    "min": "2024-04-02",
+    "max": "2025-03-26"
+  },
+  {
+    "name": "voucher_no",
+    "raw": "Voucher No",
+    "canonical": "voucher_no",
+    "dtype": "text",
+    "examples": [
+      "V/24-25/0001",
+      "V/24-25/0002",
+      "V/24-25/0003"
+    ],
+    "min": null,
+    "max": null
+  },
+  {
+    "name": "party",
+    "raw": "Party",
+    "canonical": "party",
+    "dtype": "text",
+    "examples": [
+      "Verma Electricals",
+      "Mehta Plastics",
+      "Patel Hardware",
+      "Kulkarni Steel",
+      "Gupta Agencies"
+    ],
+    "min": null,
+    "max": null
+  },
+  {
+    "name": "debit",
+    "raw": "Dr",
+    "canonical": "debit",
+    "dtype": "number",
+    "examples": [
+      "12717.78",
+      "114.33",
+      "17012.38"
+    ],
+    "min": "114.33",
+    "max": "19990.71"
+  },
+  {
+    "name": "credit",
+    "raw": "Cr",
+    "canonical": "credit",
+    "dtype": "number",
+    "examples": [
+      "14875.23",
+      "3403.09",
+      "10317.32"
+    ],
+    "min": "475.72",
+    "max": "19903.42"
+  }
+]

@@ -1,0 +1,689 @@
+{
+  "path": "GST_Sales_FY24-25.xlsx",
+  "sheets": [
+    {
+      "name": "Sales",
+      "hidden": false,
+      "tables": [
+        {
+          "name": "Sales!A1:H201",
+          "title": null,
+          "header_rows": [
+            1,
+            1
+          ],
+          "header_confidence": 0.9624999999999999,
+          "flags": [],
+          "columns": [
+            {
+              "raw": "Invoice No",
+              "canonical": "invoice_no",
+              "lang": "en",
+              "dtype": "text",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": null,
+              "max": null
+            },
+            {
+              "raw": "Date",
+              "canonical": "date",
+              "lang": "en",
+              "dtype": "date",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": "2024-04-06",
+              "max": "2025-03-31"
+            },
+            {
+              "raw": "Buyer GSTIN",
+              "canonical": "gstin",
+              "lang": "en",
+              "dtype": "text",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": null,
+              "max": null
+            },
+            {
+              "raw": "Taxable Value",
+              "canonical": "taxable_value",
+              "lang": "en",
+              "dtype": "number",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": "383.29",
+              "max": "49990.53"
+            },
+            {
+              "raw": "CGST",
+              "canonical": "cgst",
+              "lang": "en",
+              "dtype": "number",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": "0",
+              "max": "4469.54"
+            },
+            {
+              "raw": "SGST",
+              "canonical": "sgst",
+              "lang": "en",
+              "dtype": "number",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": "0",
+              "max": "4469.54"
+            },
+            {
+              "raw": "IGST",
+              "canonical": "igst",
+              "lang": "en",
+              "dtype": "number",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": "0",
+              "max": "8986.66"
+            },
+            {
+              "raw": "Total",
+              "canonical": "total",
+              "lang": "en",
+              "dtype": "number",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": "452.28",
+              "max": "58912.57"
+            }
+          ],
+          "mapped_lang": [
+            "en",
+            "en",
+            "en",
+            "en",
+            "en",
+            "en",
+            "en",
+            "en"
+          ],
+          "row_count": 200,
+          "rows": [
+            {
+              "row": 2,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0001",
+                  "flags": []
+                },
+                {
+                  "v": "2025-01-13",
+                  "flags": []
+                },
+                {
+                  "v": "33TGDCT5500H1ZV",
+                  "flags": []
+                },
+                {
+                  "v": "9349.12",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "467.46",
+                  "flags": []
+                },
+                {
+                  "v": "9816.58",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 3,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0002",
+                  "flags": []
+                },
+                {
+                  "v": "2024-05-23",
+                  "flags": []
+                },
+                {
+                  "v": "24QOFPV0863E6ZE",
+                  "flags": []
+                },
+                {
+                  "v": "16689.71",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "3004.15",
+                  "flags": []
+                },
+                {
+                  "v": "19693.86",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0003",
+                  "flags": []
+                },
+                {
+                  "v": "2025-01-21",
+                  "flags": []
+                },
+                {
+                  "v": "33CWPUS5935U6ZS",
+                  "flags": []
+                },
+                {
+                  "v": "7790.08",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "934.81",
+                  "flags": []
+                },
+                {
+                  "v": "8724.89",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 5,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0004",
+                  "flags": []
+                },
+                {
+                  "v": "2024-07-17",
+                  "flags": []
+                },
+                {
+                  "v": "27BRUZW8348F6Z3",
+                  "flags": []
+                },
+                {
+                  "v": "16140.33",
+                  "flags": []
+                },
+                {
+                  "v": "1452.63",
+                  "flags": []
+                },
+                {
+                  "v": "1452.63",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "19045.59",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 6,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0005",
+                  "flags": []
+                },
+                {
+                  "v": "2024-04-29",
+                  "flags": []
+                },
+                {
+                  "v": "24YQPES1396R6ZL",
+                  "flags": []
+                },
+                {
+                  "v": "22405.72",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "4033.03",
+                  "flags": []
+                },
+                {
+                  "v": "26438.75",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 7,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0006",
+                  "flags": []
+                },
+                {
+                  "v": "2024-08-14",
+                  "flags": []
+                },
+                {
+                  "v": "29UKBXO7248U3Z0",
+                  "flags": []
+                },
+                {
+                  "v": "19223.94",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "961.2",
+                  "flags": []
+                },
+                {
+                  "v": "20185.14",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 8,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0007",
+                  "flags": []
+                },
+                {
+                  "v": "2024-06-18",
+                  "flags": []
+                },
+                {
+                  "v": "07TOTLP3914Y2Z8",
+                  "flags": []
+                },
+                {
+                  "v": "11723.04",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "586.15",
+                  "flags": []
+                },
+                {
+                  "v": "12309.19",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 9,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0008",
+                  "flags": []
+                },
+                {
+                  "v": "2025-02-23",
+                  "flags": []
+                },
+                {
+                  "v": "33KBJZN9807V5ZO",
+                  "flags": []
+                },
+                {
+                  "v": "13430.26",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "2417.45",
+                  "flags": []
+                },
+                {
+                  "v": "15847.71",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 10,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0009",
+                  "flags": []
+                },
+                {
+                  "v": "2025-02-06",
+                  "flags": []
+                },
+                {
+                  "v": "27HEASS9751U9ZR",
+                  "flags": []
+                },
+                {
+                  "v": "28545.98",
+                  "flags": []
+                },
+                {
+                  "v": "713.65",
+                  "flags": []
+                },
+                {
+                  "v": "713.65",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "29973.28",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 11,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0010",
+                  "flags": []
+                },
+                {
+                  "v": "2024-04-30",
+                  "flags": []
+                },
+                {
+                  "v": "27JEYXX5413Z4ZY",
+                  "flags": []
+                },
+                {
+                  "v": "16695.87",
+                  "flags": []
+                },
+                {
+                  "v": "417.4",
+                  "flags": []
+                },
+                {
+                  "v": "417.39",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "17530.66",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 12,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0011",
+                  "flags": []
+                },
+                {
+                  "v": "2024-07-18",
+                  "flags": []
+                },
+                {
+                  "v": "33YCMBT7145I7Z5",
+                  "flags": []
+                },
+                {
+                  "v": "20215.77",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "3638.84",
+                  "flags": []
+                },
+                {
+                  "v": "23854.61",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 13,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0012",
+                  "flags": []
+                },
+                {
+                  "v": "2024-07-27",
+                  "flags": []
+                },
+                {
+                  "v": "33RSKRJ8420A9ZE",
+                  "flags": [
+                    "invalid_gstin"
+                  ]
+                },
+                {
+                  "v": "45249.43",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "8144.9",
+                  "flags": []
+                },
+                {
+                  "v": "53394.33",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 14,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0013",
+                  "flags": []
+                },
+                {
+                  "v": "2024-08-03",
+                  "flags": []
+                },
+                {
+                  "v": "24ASBBA3524R8ZF",
+                  "flags": []
+                },
+                {
+                  "v": "49371.93",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "2468.6",
+                  "flags": []
+                },
+                {
+                  "v": "51840.53",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 15,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0014",
+                  "flags": []
+                },
+                {
+                  "v": "2024-08-06",
+                  "flags": []
+                },
+                {
+                  "v": "27ECLLM7690M2ZS",
+                  "flags": []
+                },
+                {
+                  "v": "39685.84",
+                  "flags": []
+                },
+                {
+                  "v": "2381.15",
+                  "flags": []
+                },
+                {
+                  "v": "2381.15",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "44448.14",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 16,
+              "total": false,
+              "cells": [
+                {
+                  "v": "INV/24-25/0015",
+                  "flags": []
+                },
+                {
+                  "v": "2024-05-18",
+                  "flags": []
+                },
+                {
+                  "v": "33NDEMW0880U1ZI",
+                  "flags": []
+                },
+                {
+                  "v": "16081.74",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "0",
+                  "flags": []
+                },
+                {
+                  "v": "804.09",
+                  "flags": []
+                },
+                {
+                  "v": "16885.83",
+                  "flags": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "join_hints": []
+}

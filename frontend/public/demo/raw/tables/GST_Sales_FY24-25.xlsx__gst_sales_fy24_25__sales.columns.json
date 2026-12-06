@@ -1,0 +1,106 @@
+[
+  {
+    "name": "invoice_no",
+    "raw": "Invoice No",
+    "canonical": "invoice_no",
+    "dtype": "text",
+    "examples": [
+      "INV/24-25/0001",
+      "INV/24-25/0002",
+      "INV/24-25/0003"
+    ],
+    "min": null,
+    "max": null
+  },
+  {
+    "name": "date",
+    "raw": "Date",
+    "canonical": "date",
+    "dtype": "date",
+    "examples": [
+      "2025-01-13",
+      "2024-05-23",
+      "2025-01-21"
+    ],
+    "min": "2024-04-06",
+    "max": "2025-03-31"
+  },
+  {
+    "name": "gstin",
+    "raw": "Buyer GSTIN",
+    "canonical": "gstin",
+    "dtype": "text",
+    "examples": [
+      "33TGDCT5500H1ZV",
+      "24QOFPV0863E6ZE",
+      "33CWPUS5935U6ZS"
+    ],
+    "min": null,
+    "max": null
+  },
+  {
+    "name": "taxable_value",
+    "raw": "Taxable Value",
+    "canonical": "taxable_value",
+    "dtype": "number",
+    "examples": [
+      "9349.12",
+      "16689.71",
+      "7790.08"
+    ],
+    "min": "383.29",
+    "max": "49990.53"
+  },
+  {
+    "name": "cgst",
+    "raw": "CGST",
+    "canonical": "cgst",
+    "dtype": "number",
+    "examples": [
+      "0",
+      "1452.63",
+      "713.65"
+    ],
+    "min": "0",
+    "max": "4469.54"
+  },
+  {
+    "name": "sgst",
+    "raw": "SGST",
+    "canonical": "sgst",
+    "dtype": "number",
+    "examples": [
+      "0",
+      "1452.63",
+      "713.65"
+    ],
+    "min": "0",
+    "max": "4469.54"
+  },
+  {
+    "name": "igst",
+    "raw": "IGST",
+    "canonical": "igst",
+    "dtype": "number",
+    "examples": [
+      "467.46",
+      "3004.15",
+      "934.81"
+    ],
+    "min": "0",
+    "max": "8986.66"
+  },
+  {
+    "name": "total",
+    "raw": "Total",
+    "canonical": "total",
+    "dtype": "number",
+    "examples": [
+      "9816.58",
+      "19693.86",
+      "8724.89"
+    ],
+    "min": "452.28",
+    "max": "58912.57"
+  }
+]

@@ -1,0 +1,704 @@
+{
+  "path": "Ledger_FY24-25.xlsx",
+  "sheets": [
+    {
+      "name": "Ledger",
+      "hidden": false,
+      "tables": [
+        {
+          "name": "Ledger!A1:E151",
+          "title": null,
+          "header_rows": [
+            1,
+            1
+          ],
+          "header_confidence": 0.9099999999999999,
+          "flags": [],
+          "columns": [
+            {
+              "raw": "Date",
+              "canonical": "date",
+              "lang": "en",
+              "dtype": "date",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": "2024-04-02",
+              "max": "2025-03-26"
+            },
+            {
+              "raw": "Voucher No",
+              "canonical": "voucher_no",
+              "lang": "en",
+              "dtype": "text",
+              "null_pct": 0.0,
+              "top_values": [],
+              "min": null,
+              "max": null
+            },
+            {
+              "raw": "Party",
+              "canonical": "party",
+              "lang": "en",
+              "dtype": "text",
+              "null_pct": 0.0,
+              "top_values": [
+                {
+                  "value": "Verma Electricals",
+                  "count": 30
+                },
+                {
+                  "value": "Mehta Plastics",
+                  "count": 30
+                },
+                {
+                  "value": "Patel Hardware",
+                  "count": 27
+                },
+                {
+                  "value": "Kulkarni Steel",
+                  "count": 24
+                },
+                {
+                  "value": "Gupta Agencies",
+                  "count": 20
+                }
+              ],
+              "min": null,
+              "max": null
+            },
+            {
+              "raw": "Dr",
+              "canonical": "debit",
+              "lang": "en",
+              "dtype": "number",
+              "null_pct": 47.333333333333336,
+              "top_values": [],
+              "min": "114.33",
+              "max": "19990.71"
+            },
+            {
+              "raw": "Cr",
+              "canonical": "credit",
+              "lang": "en",
+              "dtype": "number",
+              "null_pct": 52.666666666666664,
+              "top_values": [],
+              "min": "475.72",
+              "max": "19903.42"
+            }
+          ],
+          "mapped_lang": [
+            "en",
+            "en",
+            "en",
+            "en",
+            "en"
+          ],
+          "row_count": 150,
+          "rows": [
+            {
+              "row": 2,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-12-26",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0001",
+                  "flags": []
+                },
+                {
+                  "v": "Kulkarni Steel",
+                  "flags": []
+                },
+                {
+                  "v": "12717.78",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 3,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2025-02-09",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0002",
+                  "flags": []
+                },
+                {
+                  "v": "Patel Hardware",
+                  "flags": []
+                },
+                {
+                  "v": "114.33",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-06-30",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0003",
+                  "flags": []
+                },
+                {
+                  "v": "Verma Electricals",
+                  "flags": []
+                },
+                {
+                  "v": "17012.38",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 5,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2025-01-26",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0004",
+                  "flags": []
+                },
+                {
+                  "v": "Mehta Plastics",
+                  "flags": []
+                },
+                {
+                  "v": "1348.97",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 6,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-05-27",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0005",
+                  "flags": []
+                },
+                {
+                  "v": "Gupta Agencies",
+                  "flags": []
+                },
+                {
+                  "v": "19335.58",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 7,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-05-08",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0006",
+                  "flags": []
+                },
+                {
+                  "v": "Verma Electricals",
+                  "flags": []
+                },
+                {
+                  "v": "18149.54",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 8,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-10-20",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0007",
+                  "flags": []
+                },
+                {
+                  "v": "Gupta Agencies",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                },
+                {
+                  "v": "14875.23",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 9,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-09-13",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0008",
+                  "flags": []
+                },
+                {
+                  "v": "Patel Hardware",
+                  "flags": []
+                },
+                {
+                  "v": "2218.79",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 10,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-11-10",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0009",
+                  "flags": []
+                },
+                {
+                  "v": "Mehta Plastics",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                },
+                {
+                  "v": "3403.09",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 11,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-06-29",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0010",
+                  "flags": []
+                },
+                {
+                  "v": "Mehta Plastics",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                },
+                {
+                  "v": "10317.32",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 12,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2025-02-09",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0011",
+                  "flags": []
+                },
+                {
+                  "v": "Verma Electricals",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                },
+                {
+                  "v": "11885.51",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 13,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-06-29",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0012",
+                  "flags": []
+                },
+                {
+                  "v": "Kulkarni Steel",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                },
+                {
+                  "v": "4781.62",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 14,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2024-08-29",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0013",
+                  "flags": []
+                },
+                {
+                  "v": "Patel Hardware",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                },
+                {
+                  "v": "6534.54",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 15,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2025-03-26",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0014",
+                  "flags": []
+                },
+                {
+                  "v": "Gupta Agencies",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                },
+                {
+                  "v": "3826.81",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 16,
+              "total": false,
+              "cells": [
+                {
+                  "v": "2025-01-16",
+                  "flags": []
+                },
+                {
+                  "v": "V/24-25/0015",
+                  "flags": []
+                },
+                {
+                  "v": "Sharma Traders",
+                  "flags": []
+                },
+                {
+                  "v": "",
+                  "flags": []
+                },
+                {
+                  "v": "8312.47",
+                  "flags": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Salaries",
+      "hidden": false,
+      "tables": [
+        {
+          "name": "Salaries!A1:C6",
+          "title": null,
+          "header_rows": [
+            1,
+            1
+          ],
+          "header_confidence": 0.9,
+          "flags": [],
+          "columns": [
+            {
+              "raw": "Employee",
+              "canonical": "employee",
+              "lang": "en",
+              "dtype": "text",
+              "null_pct": 0.0,
+              "top_values": [
+                {
+                  "value": "Ramesh Kulkarni",
+                  "count": 1
+                },
+                {
+                  "value": "Neha Joshi",
+                  "count": 1
+                },
+                {
+                  "value": "Amit Deshmukh",
+                  "count": 1
+                },
+                {
+                  "value": "Priya Nair",
+                  "count": 1
+                },
+                {
+                  "value": "Sanjay Rao",
+                  "count": 1
+                }
+              ],
+              "min": null,
+              "max": null
+            },
+            {
+              "raw": "Designation",
+              "canonical": "designation",
+              "lang": "en",
+              "dtype": "text",
+              "null_pct": 0.0,
+              "top_values": [
+                {
+                  "value": "Accountant",
+                  "count": 1
+                },
+                {
+                  "value": "Store Manager",
+                  "count": 1
+                },
+                {
+                  "value": "Sales Executive",
+                  "count": 1
+                },
+                {
+                  "value": "HR Executive",
+                  "count": 1
+                },
+                {
+                  "value": "Driver",
+                  "count": 1
+                }
+              ],
+              "min": null,
+              "max": null
+            },
+            {
+              "raw": "Monthly Salary",
+              "canonical": "monthly_salary",
+              "lang": "en",
+              "dtype": "number",
+              "null_pct": 0.0,
+              "top_values": [
+                {
+                  "value": "54341.7",
+                  "count": 1
+                },
+                {
+                  "value": "82142.5",
+                  "count": 1
+                },
+                {
+                  "value": "41821.4",
+                  "count": 1
+                },
+                {
+                  "value": "71070.8",
+                  "count": 1
+                },
+                {
+                  "value": "80340.4",
+                  "count": 1
+                }
+              ],
+              "min": "41821.4",
+              "max": "82142.5"
+            }
+          ],
+          "mapped_lang": [
+            "en",
+            "en",
+            "en"
+          ],
+          "row_count": 5,
+          "rows": [
+            {
+              "row": 2,
+              "total": false,
+              "cells": [
+                {
+                  "v": "Ramesh Kulkarni",
+                  "flags": []
+                },
+                {
+                  "v": "Accountant",
+                  "flags": []
+                },
+                {
+                  "v": "54341.7",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 3,
+              "total": false,
+              "cells": [
+                {
+                  "v": "Neha Joshi",
+                  "flags": []
+                },
+                {
+                  "v": "Store Manager",
+                  "flags": []
+                },
+                {
+                  "v": "82142.5",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 4,
+              "total": false,
+              "cells": [
+                {
+                  "v": "Amit Deshmukh",
+                  "flags": []
+                },
+                {
+                  "v": "Sales Executive",
+                  "flags": []
+                },
+                {
+                  "v": "41821.4",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 5,
+              "total": false,
+              "cells": [
+                {
+                  "v": "Priya Nair",
+                  "flags": []
+                },
+                {
+                  "v": "HR Executive",
+                  "flags": []
+                },
+                {
+                  "v": "71070.8",
+                  "flags": []
+                }
+              ]
+            },
+            {
+              "row": 6,
+              "total": false,
+              "cells": [
+                {
+                  "v": "Sanjay Rao",
+                  "flags": []
+                },
+                {
+                  "v": "Driver",
+                  "flags": []
+                },
+                {
+                  "v": "80340.4",
+                  "flags": []
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "join_hints": []
+}

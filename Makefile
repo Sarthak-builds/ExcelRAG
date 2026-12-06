@@ -1,7 +1,7 @@
 # Targets are added by the task that needs them (see context/feature-specs/).
 UV := uv run --directory backend
 
-.PHONY: setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration
+.PHONY: setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration demo-data ui
 
 setup:
 	uv sync --directory backend
@@ -58,3 +58,12 @@ migrate:
 # Usage: make migration m="add column"
 migration:
 	$(UV) alembic revision -m "$(m)"
+
+# Files the UI reads (frontend/public/demo/). Add RETRIEVAL=1 to record the search too (needs Postgres + bge-m3).
+demo-data:
+	$(UV) python -m excelrag.demo $(if $(RETRIEVAL),--retrieval,)
+
+# The demo UI at http://localhost:5173 (reads the recorded files; needs no API).
+ui:
+	npm --prefix frontend install
+	npm --prefix frontend run dev

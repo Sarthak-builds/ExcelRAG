@@ -93,7 +93,7 @@ First real numbers: A0–A3 on the 30 questions. The A0→A3 table goes into `do
 12. No dedup of overlapping row-groups in Phase 4. Stage sizes: `bm25` 50, `vector` 50, `fused` 50, `reranked` 50, `final` 5 (config).
 
 ## Results (2026-12-05; reports in `docs/eval-reports/2026-12-05-A*.md`)
-All 19 scored questions, final k = 5, corpus = 47 row-groups (small, so stage recall at 50 is always 1.00).
+All 19 scored questions, final k = 5, corpus = 102 current row-groups (169 with the old versions; counted with the real tokenizer on 2026-12-05).
 
 | ablation | recall@5 | coverage@5 | MRR | exact-code recall@5 |
 |---|---|---|---|---|
