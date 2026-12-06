@@ -4,6 +4,7 @@ from excelrag.eval.question import Lang, Question
 from excelrag.synth.data import SynthData
 from excelrag.synth.evidence_refs import entry_ref, invoice_ref, sku_ref
 from excelrag.synth.question_factory import make_question
+from excelrag.synth.templates_bulk import bulk_questions
 from excelrag.synth.templates_traps import (
     access_questions,
     decline_questions,
@@ -204,7 +205,8 @@ def hybrid_questions(data: SynthData) -> list[Question]:
     ]
 
 
-def build_questions(data: SynthData) -> list[Question]:
+def build_questions(data: SynthData, version: int = 1) -> list[Question]:
+    """Version 1 is the first 30 questions. Version 2 adds bulk questions after them."""
     drafts = [
         *exact_code_lookups(data),
         *semantic_lookups(data),
@@ -216,6 +218,9 @@ def build_questions(data: SynthData) -> list[Question]:
         *access_questions(data),
         *injection_questions(data),
     ]
+    if version >= 2:
+        known = {d.question for d in drafts}  # a bulk question must not repeat a v1 one
+        drafts += [q for q in bulk_questions(data) if q.question not in known]
     return [
         draft.model_copy(update={"id": f"q{number:03d}"})
         for number, draft in enumerate(drafts, start=1)

@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from pydantic import BaseModel, ValidationError
 
 from excelrag.core.errors import SqlExecutionError, SqlGenerationError, SqlRejectedError
+from excelrag.core.tracing import Tracing
 from excelrag.llm.base import LLMClient, LLMResult, Message, Usage
 from excelrag.tools.sql.catalog import TableInfo
 from excelrag.tools.sql.context import schema_context
@@ -52,11 +53,14 @@ def _add(total: Usage, more: Usage) -> Usage:
 
 
 async def _attempt(
-    reply: LLMResult, tables: Sequence[TableInfo], limits: SqlLimits
+    reply: LLMResult, tables: Sequence[TableInfo], limits: SqlLimits, tracing: Tracing
 ) -> tuple[SqlPlan, SqlResult, dict[str, list[int]]]:
     plan = _parse_plan(reply)
-    guarded = guard(plan.sql, {t.view_name for t in tables}, limits.max_rows)
-    result = await asyncio.to_thread(execute, guarded.sql, tables, limits)
+    with tracing.span("sql.guard"):
+        guarded = guard(plan.sql, {t.view_name for t in tables}, limits.max_rows)
+    with tracing.span("sql.execute", **{"excelrag.views": ",".join(guarded.views)}) as span:
+        result = await asyncio.to_thread(execute, guarded.sql, tables, limits)
+        span.set_attribute("excelrag.rows", len(result.rows))
     rows = await asyncio.to_thread(source_rows, guarded.sql, tables, limits)
     return plan, result.model_copy(update={"views": guarded.views}), rows
 
@@ -66,10 +70,12 @@ async def run_sql_tool(
     question: str,
     tables: Sequence[TableInfo],
     limits: SqlLimits | None = None,
+    tracing: Tracing | None = None,
 ) -> SqlOutcome:
     """Ask for SQL, check it, run it. On a failure the model sees the error once and tries
     again (architecture §8.2 step 5). A second failure raises `SqlGenerationError`."""
     limits = limits or SqlLimits()
+    tracing = tracing or Tracing()
     messages = [
         Message(role="system", content=_RULES),
         Message(role="user", content=f"TABLES\n{schema_context(tables)}\n\nQUESTION\n{question}"),
@@ -77,10 +83,11 @@ async def run_sql_tool(
     usage = Usage()
     last_error = ""
     for attempt in range(2):
-        reply = await llm.complete(messages, schema=SqlPlan)
+        with tracing.span("sql.generate"):
+            reply = await llm.complete(messages, schema=SqlPlan)
         usage = _add(usage, reply.usage)
         try:
-            plan, result, rows = await _attempt(reply, tables, limits)
+            plan, result, rows = await _attempt(reply, tables, limits, tracing)
         except (SqlRejectedError, SqlExecutionError) as error:
             last_error = str(error)
             previous = reply.text or json.dumps(reply.json_data, ensure_ascii=False)

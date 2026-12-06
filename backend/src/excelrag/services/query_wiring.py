@@ -1,6 +1,7 @@
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.core.config import Settings
+from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
 from excelrag.llm.anthropic_client import AnthropicClient
 from excelrag.llm.pricing import load_pricing
@@ -34,7 +35,7 @@ def tables_lookup(sessions: async_sessionmaker[AsyncSession]) -> TablesFor:
 
 
 def build_query_service(
-    settings: Settings, sessions: async_sessionmaker[AsyncSession]
+    settings: Settings, sessions: async_sessionmaker[AsyncSession], tracing: Tracing | None = None
 ) -> QueryService | None:
     """The full pipeline: router, search, SQL tool, answer. None when no API key is set: the API
     then answers 503 on /v1/query and everything else still works. Models load on first use."""
@@ -51,14 +52,17 @@ def build_query_service(
         RetrieverConfig(
             stage_size=settings.retrieval_stage_size, final_k=settings.retrieval_final_k
         ),
+        tracing,
     )
     llm = AnthropicClient(settings.anthropic_api_key, settings.llm_model)
     # The router may use a smaller model (its own config key); the default is the answer model.
     router_llm = AnthropicClient(
         settings.anthropic_api_key, settings.router_model or settings.llm_model, max_tokens=256
     )
-    answers = AnswerService(retriever, llm, model=settings.llm_model, pricing=load_pricing())
+    answers = AnswerService(
+        retriever, llm, model=settings.llm_model, pricing=load_pricing(), tracing=tracing
+    )
     router = Router(router_llm, settings.router_threshold)
     return QueryService(
-        router, retriever, answers, llm, tables_lookup(sessions), sql_limits(settings)
+        router, retriever, answers, llm, tables_lookup(sessions), sql_limits(settings), tracing
     )

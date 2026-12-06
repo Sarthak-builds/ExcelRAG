@@ -28,6 +28,7 @@ class QuestionScore(BaseModel):
     route: str | None = None
     expected_route: str | None = None
     sql_ok: bool | None = None
+    failure_stage: str | None = None  # set by `evaluate` (eval/failure_stage.py)
     answerable: bool = True  # False: needs SQL (Phase 6), left out of the answer metrics
 
 

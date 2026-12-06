@@ -13,7 +13,7 @@ from excelrag.core.errors import (
     WorkbookNotFoundError,
 )
 from excelrag.core.logging import configure_logging
-from excelrag.core.telemetry import configure_telemetry
+from excelrag.core.telemetry import build_tracing, instrument_app
 from excelrag.db.health import DatabaseCheck, PostgresDatabaseCheck
 from excelrag.db.session import create_engine, create_session_factory
 from excelrag.services.ingest_service import IngestService
@@ -79,12 +79,13 @@ def build_app() -> FastAPI:
     configure_logging(settings.log_level)
     engine = create_engine(settings.database_url)
     sessions = create_session_factory(engine)
+    tracing, provider = build_tracing(settings, "excelrag-api")
     app = create_app(
         PostgresDatabaseCheck(engine),
         settings=settings,
         sessions=sessions,
         ingest_service=IngestService(sessions, settings.upload_dir),
-        query_service=build_query_service(settings, sessions),
+        query_service=build_query_service(settings, sessions, tracing),
     )
-    configure_telemetry(app, service_name="excelrag-api")
+    instrument_app(app, provider)
     return app

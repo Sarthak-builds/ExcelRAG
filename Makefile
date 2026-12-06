@@ -1,7 +1,7 @@
 # Targets are added by the task that needs them (see context/feature-specs/).
 UV := uv run --directory backend
 
-.PHONY: setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration demo-data ui
+.PHONY: eval-compare setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration demo-data ui
 
 setup:
 	uv sync --directory backend
@@ -67,3 +67,7 @@ demo-data:
 ui:
 	npm --prefix frontend install
 	npm --prefix frontend run dev
+
+# Questions fixed and broken between two saved eval reports. Usage: make eval-compare A=2026-12-05-A1.json B=2026-12-05-A2.json
+eval-compare:
+	$(UV) python -m excelrag.eval.compare $(A) $(B)

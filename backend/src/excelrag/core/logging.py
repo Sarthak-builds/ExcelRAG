@@ -3,6 +3,7 @@ import logging
 import structlog
 
 from excelrag.core.config import LogLevel
+from excelrag.core.tracing import add_trace_id
 
 
 def configure_logging(level: LogLevel) -> None:
@@ -10,6 +11,7 @@ def configure_logging(level: LogLevel) -> None:
     structlog.configure(
         processors=[
             structlog.contextvars.merge_contextvars,
+            add_trace_id,
             structlog.processors.add_log_level,
             structlog.processors.TimeStamper(fmt="iso", utc=True),
             structlog.processors.dict_tracebacks,
