@@ -1,0 +1,11 @@
+title = "ExcelRAG gitleaks config"
+
+[extend]
+useDefault = true
+
+# Early demo-data commits hold `"key": "Inventory_Mar25.xlsx"` (a file name, not a secret).
+# History cannot be rewritten, so allow that one rule in that one folder.
+[[allowlists]]
+description = "Recorded demo JSON: file-name keys"
+targetRules = ["generic-api-key"]
+paths = ['''frontend/public/demo/''']
