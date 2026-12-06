@@ -79,7 +79,12 @@ def test_execute_uses_no_file_after_it_returns(tmp_path: Path) -> None:
     Path(tables[0].parquet_path).unlink()  # on Windows this fails if the file is still open
 
 
-def test_execute_stops_a_query_that_needs_more_memory_than_the_cap(tmp_path: Path) -> None:
+def test_execute_sets_the_memory_cap_from_the_limits(tmp_path: Path) -> None:
+    # DuckDB's cap covers buffered work (sorts, joins) but not every allocation: a query such as
+    # `list(range(2000000000))` is killed by the OS on Linux, not stopped by the cap. The guard
+    # refuses such functions; this test only proves the cap is applied.
     tables = _tables(tmp_path, [["a", 5]])
-    with pytest.raises(SqlExecutionError):
-        execute("SELECT list(range(2000000000))", tables, SqlLimits(memory_limit="64MB"))
+    result = execute(
+        "SELECT current_setting('memory_limit')", tables, SqlLimits(memory_limit="64MB")
+    )
+    assert "MiB" in str(result.rows[0][0])
