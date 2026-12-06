@@ -1,7 +1,7 @@
 # Targets are added by the task that needs them (see context/feature-specs/).
 UV := uv run --directory backend
 
-.PHONY: eval-compare setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration demo-data ui
+.PHONY: eval-gate eval-compare setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration demo-data ui
 
 setup:
 	uv sync --directory backend
@@ -71,3 +71,8 @@ ui:
 # Questions fixed and broken between two saved eval reports. Usage: make eval-compare A=2026-12-05-A1.json B=2026-12-05-A2.json
 eval-compare:
 	$(UV) python -m excelrag.eval.compare $(A) $(B)
+
+# The CI gate: fails if run B leaks, or loses more than 4 points of recall or answer match against baseline A.
+# Usage: make eval-gate A=2026-12-03-stub.json B=<new report>.json
+eval-gate:
+	$(UV) python -m excelrag.eval.gate $(A) $(B)

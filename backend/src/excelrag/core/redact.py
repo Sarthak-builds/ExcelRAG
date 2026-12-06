@@ -10,6 +10,15 @@ _RULES = [
 ]
 
 
+def find_pii(text: str) -> list[str]:
+    """Labels of the personal identifiers in `text`, one per match (same rules as `redact`)."""
+    found: list[str] = []
+    for pattern, label in _RULES:
+        found += [label] * len(pattern.findall(text))
+        text = pattern.sub(label, text)  # a GSTIN must not also count as a PAN
+    return found
+
+
 def redact(text: str) -> str:
     for pattern, label in _RULES:
         text = pattern.sub(label, text)

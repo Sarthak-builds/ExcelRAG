@@ -10,7 +10,7 @@ from excelrag.generation.prompt import PromptSource, to_sources
 from excelrag.generation.result import AnswerResult
 from excelrag.llm.base import LLMClient, Usage
 from excelrag.retrieval.filters import SearchFilter
-from excelrag.retrieval.retriever import RetrievalResult, Retriever
+from excelrag.retrieval.retriever import FINAL_STAGE, RetrievalResult, Retriever
 from excelrag.routing.router import RouteDecision, Router
 from excelrag.services.answer_service import AnswerService
 from excelrag.tools.sql.catalog import TableInfo
@@ -81,7 +81,7 @@ class QueryService:
             return QueryOutcome(result=reasons.decline(reasons.OUT_OF_SCOPE), route=route)
         found = None if route.route == "AGGREGATE" else await self._retriever.search(question, user)
         sql = None if route.route == "LOOKUP" else await self._try_sql(question, user)
-        sources = to_sources(found.stages["final"]) if found else []
+        sources = to_sources(found.stages[FINAL_STAGE]) if found else []
         if sql is not None and sql[0] is not None:
             sources.append(sql_source(sql[0]))
         if route.route == "AGGREGATE" and not sources:

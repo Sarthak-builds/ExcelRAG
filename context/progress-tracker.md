@@ -3,20 +3,19 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 8 (first slice, for the interview demo) — frontend built; Phase 6 built (PR not opened); Phase 7 spec drafted
-- spec: `context/feature-specs/08-frontend.md`; design tokens in `context/design.md`
-- branch: `phase/08-frontend` (from `phase/06-router-and-sql-tool`; Phase 5 is merged, Phase 6 is not pushed)
-- demo: `make ui` → http://localhost:5173 (use `127.0.0.1` if another app owns `localhost:5173`). Screens: Pipeline, Workbooks, Row-groups, Search, SQL tool, Evals, Ask live, Raw files. All but Ask live read recorded files in `frontend/public/demo/` (rebuild: `make demo-data`; with search: `make demo-data RETRIEVAL=1`, needs Postgres + bge-m3). No server needed for the demo.
-- recorded data is real: parsed workbooks, 169 row-groups (102 current), table snapshots, 13 guard verdicts, 7 reference SQL results equal to ground truth, search stages of A2 for 30 questions, saved eval scores A0–A2. Not recorded: reranker and answer model (no key; memory).
-- correction: earlier docs said the corpus has 47 row-groups; that came from a word count. With the real tokenizer it is 102 current (169 total). Spec 04 and this file are fixed.
-- verified: 530 unit tests, ruff, mypy --strict green; `npm run typecheck` and `npm run build` green; all 8 screens render in the dev server (checked by script; no screenshot, the preview window was hidden).
-- not done: screenshots by eye; generated API client; UI tests; Phase 6 PR; Phase 7 grill round 2; real A3/A4/answer evals (need key, memory).
-- open: unit tests 40 s vs 10 s rule; `eval` layer rule; A3 report; judge key.
+- phase: 7 built except real runs; 8 first slice built; 9 docs done. Phases 3–8 are merged (PR #12–#18).
+- branch: `phase/09-finish` (from `main`)
+- built this session: τ (`DECLINE_THRESHOLD`, `eval/sweeps.py`, reason `low_score`); CI gate (`eval/gate.py`, `make eval-gate`, step in `ci.yml`); LLM middleware stack (ADR-0008); request-id middleware on the API; graceful degradation (`model_unavailable`); one `FINAL_STAGE` constant; README; architecture §16/§16a.
+- verified: 600+ unit tests, ruff, mypy --strict green. Gate passes the stub run against the saved stub baseline.
+- demo: `make ui` → http://127.0.0.1:5173 (recorded data; no server needed). Rebuild data: `make demo-data`.
+- not done (no numbers exist for these; do not quote any): real A3, A4 and answer evals (need `ANTHROPIC_API_KEY`; the reranker runs out of memory on this PC); τ value (sweep needs real scores); A5 pipeline; judge κ (needs 50 human labels); labelling CLI.
+- not done, needs your approval for a new dependency: generated API client (`openapi-typescript`), UI tests (`vitest`), upload screen.
+- open: unit tests take ~60 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile.
 
 ## Next
-1. you: look at the UI (`make ui`), tell me what to change
-2. you: push and PR for Phase 6 and Phase 8 (needs your yes)
-3. Phase 7: finish the grill (spec 07), then build
+1. you: set `ANTHROPIC_API_KEY`, run `make eval ANSWERS=1 LIVE=1` and `make eval ABL=A4 LIVE=1`; then I run the τ sweep on those scores
+2. you: approve `openapi-typescript` and `vitest` (Phase 8 leftovers)
+3. you: label 50 answers for the judge κ
 
 ## Decisions
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
@@ -41,13 +40,15 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 2 | ingestion | done; merged (PR #11); snapshot review open |
 | 3 | chunking + indexing | done; merged (PR #12) |
 | 4 | retrieval | done; merged (PR #14); A3 report open |
-| 5 | generation + grounding | built (5.1–5.7); real answer eval open |
-| 6 | router + SQL tool | built (6.1–6.7); real A4 eval open |
-| 7 | observability + eval hardening | no spec |
-| 8 | frontend | first slice built (demo UI); upload screen, API client, tests open |
-| 9 | polish + extras | no spec |
+| 5 | generation + grounding | done; merged (PR #15); real answer eval open |
+| 6 | router + SQL tool | done; merged (PR #16); real A4 eval open |
+| 7 | observability + eval hardening | built 7.1–7.7 (PR #18 merged; τ and gate on this branch); real sweeps, A5, labels open |
+| 8 | frontend | demo UI merged (PR #17); upload screen, API client, tests open (need dependency approval) |
+| 9 | polish + extras | README, ADR-0008, architecture layout done; feedback → eval promotion not built |
 
 ## Session log (last 10 only; newest first)
+- 2026-12-07: merged PR #16–#18 (CI fixes: Linux OOM test, gitleaks false positives); built τ, sweeps, gate, LLM middleware stack, request-id middleware, README.
+- 2026-12-06: built Phase 8 demo UI and Phase 7 (tracing, failure stages, eval v2, judge).
 - 2026-12-05: built Phase 6 (6.1–6.7), reviewed with 2 sub-agents, fixed the findings.
 - 2026-12-05: built Phase 5 (5.1–5.7), reviewed with 2 sub-agents, fixed the findings.
 - 2026-12-05: built Phase 4 (4.1–4.7); ran A0–A2 on the 30 questions; A3 blocked by memory.
