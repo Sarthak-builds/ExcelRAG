@@ -106,3 +106,7 @@ The 7 aggregate and 2 hybrid questions become scored. Expected gain: exact numbe
 - [ ] all acceptance criteria pass
 - [ ] A4 report in `docs/eval-reports/`
 - [ ] progress-tracker updated
+
+## Known limit
+
+DuckDB `memory_limit` does not cap every allocation (for example `list(range(...))` can exceed it). The time limit (`interrupt`) is the second guard. The memory test checks that the cap is set, not that it holds.
