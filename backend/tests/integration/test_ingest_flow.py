@@ -1,4 +1,5 @@
 import asyncio
+import tempfile
 import uuid
 from collections.abc import AsyncIterator, Sequence
 from pathlib import Path
@@ -72,7 +73,12 @@ async def _upload(
 
 async def _work(sessions: Sessions, embedder: FakeEmbedder | None = None) -> bool:
     return await process_next(
-        sessions, embedder or FakeEmbedder(1024), WhitespaceCounter(), budget=400, overlap=1
+        sessions,
+        embedder or FakeEmbedder(1024),
+        WhitespaceCounter(),
+        budget=400,
+        overlap=1,
+        tables_dir=Path(tempfile.gettempdir()) / "excelrag-test-tables",
     )
 
 

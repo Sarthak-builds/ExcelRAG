@@ -39,7 +39,12 @@ def corpus(tmp_path: Path) -> Path:
 
 async def _load(sessions: Sessions, corpus: Path) -> dict[str, str]:
     loaded = await load_corpus(
-        sessions, FakeEmbedder(1024), WhitespaceCounter(), corpus, tenant_id="eval-test"
+        sessions,
+        FakeEmbedder(1024),
+        WhitespaceCounter(),
+        corpus,
+        tenant_id="eval-test",
+        tables_dir=corpus / "tables",
     )
     return loaded.keys
 

@@ -91,3 +91,17 @@ def test_verify_ignores_citation_markers_when_it_reads_numbers_of_the_answer() -
         answer="Total is 141600 [S1]", claims=[Claim(text="t", sources=["S1"], values=[])]
     )
     assert verify(answer, SOURCES).ok
+
+
+def test_verify_ignores_numbers_of_the_sql_text_and_row_ranges_when_it_checks_a_sql_source() -> (
+    None
+):
+    sql = PromptSource(
+        label="SQL", kind="sql", workbook_name="SQL result", sheet="shop__sales",
+        text="SQL: SELECT SUM(amount) FROM shop__sales WHERE rate = 18 LIMIT 1000\n"
+             "shop__sales: rows 2-9 (8 rows)\nRESULT\ntotal\n350",
+    )  # fmt: skip
+    ok = Answer(answer="Total 350 [SQL]", claims=[Claim(text="t", sources=["SQL"], values=["350"])])
+    fake = Answer(answer="Rate 18 [SQL]", claims=[Claim(text="t", sources=["SQL"], values=["18"])])
+    assert verify(ok, [sql]).ok
+    assert not verify(fake, [sql]).ok  # 18 is only in the query text, not in the result

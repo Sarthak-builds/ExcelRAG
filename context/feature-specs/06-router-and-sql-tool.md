@@ -1,6 +1,6 @@
 # 06 — Router and SQL Tool
 
-- status: grilled in 2 rounds (2026-12-05); not started
+- status: built (6.1–6.7); real A4 eval not run (needs `ANTHROPIC_API_KEY`, the reranker and the eval database)
 - branch: `phase/06-router-and-sql-tool`
 - arch: `architecture.md` §8, §9, §12.3; ADR-0002
 
@@ -28,6 +28,20 @@ Answer aggregate questions ("total taxable value", "how many invoices", "total D
 14. Router: rules first (English, Hindi, Hinglish aggregation words; a detected code means LOOKUP); the model only if the rules are unsure; τ = 0.7 (config); OUT_OF_SCOPE declines only at or above τ, else HYBRID.
 15. Parquet is written without pyarrow: typed rows go into a DuckDB temporary table, then `COPY` to Parquet. The worker writes the snapshot in the same job as the chunks; a failed snapshot fails the job.
 16. The eval uses ground-truth numbers from the generator, replayed replies (committed), and scores the 9 SQL questions too (30 scored in total).
+
+### Changes against the first spec text (built)
+- `workbook_tables` (migration 0003) holds the Parquet snapshots; `publish` flips its `is_current` with the chunks. `index_workbook(..., snapshots=...)` writes them in the same transaction; the worker and the eval loader build the files (`ingestion/snapshot.py`, `data/tables/<workbook id>/`).
+- `SnapshotColumn` also keeps the most common values and min/max of each column: the model needs them to write `WHERE warehouse = 'Indore'`.
+- Views are in-memory DuckDB tables loaded from Parquet per request (file access is then switched off and the configuration locked). Cost: a big table is read on every SQL question; measure before changing.
+- `tools/sql/provenance.py` lists the Excel rows of a simple one-table query (same FROM and WHERE, selecting `_row`); joins and subqueries give no list.
+- `QueryService` (`services/query_service.py`) replaces `AnswerService` behind `POST /v1/query`; `AnswerService.answer_from_sources` takes sources chosen by the caller. The SQL result is a source `[SQL]` (`PromptSource.kind = "sql"`), so the same verifier checks it.
+- `core/fencing.py` is the one place that fences untrusted text (prompts and schema context).
+- New settings: `ROUTER_MODEL`, `ROUTER_THRESHOLD`, `SQL_TIMEOUT_SECONDS`, `SQL_MEMORY_LIMIT`, `SQL_MAX_ROWS`, `TABLES_DIR`.
+- Eval: `make eval ABL=A4`; the report adds routing accuracy, SQL success and wrong routes. Known limit: the leak check looks at row-group sources only; SQL access is covered by `tests/integration/test_sql_tables.py` (a user without the group has no view).
+- No LangGraph (decision 1).
+- Review fixes: the verifier reads only the result rows of a `[SQL]` source (not the query text or the row ranges); the guard refuses `LIMIT n PERCENT`, `LIMIT n BY`, `UNNEST`, `generate_series`, `repeat` and recursive queries; `/v1/query` returns `kind` per source and `sql_ok`.
+- Differences from the text above: numbers are `DECIMAL(28,6)` (not `(18,2)`: quantities and rates have more decimals; amounts show without trailing zeros); a question with a code and an aggregation word routes to HYBRID (not LOOKUP); SQL success is a flag in the score, so there is no `eval/metrics/sql.py`; a cell that is not a number in a number column becomes NULL in the snapshot (a column is typed `number` when 90 % of its values are numbers).
+- Not shown to the user yet: a SQL timeout or a cut result is reported as a decline or in the prompt only.
 
 ## Acceptance criteria
 - Given an aggregate question, then the system returns the exact number from SQL, cites `[SQL]`, and the verifier accepts it.
@@ -92,3 +106,7 @@ The 7 aggregate and 2 hybrid questions become scored. Expected gain: exact numbe
 - [ ] all acceptance criteria pass
 - [ ] A4 report in `docs/eval-reports/`
 - [ ] progress-tracker updated
+
+## Known limit
+
+DuckDB `memory_limit` does not cap every allocation (for example `list(range(...))` can exceed it). The time limit (`interrupt`) is the second guard. The memory test checks that the cap is set, not that it holds.

@@ -1,6 +1,7 @@
 import time
 import uuid
 from collections.abc import Sequence
+from pathlib import Path
 
 import pytest
 from sqlalchemy import func, select, text
@@ -8,11 +9,12 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.chunking.row_group import RowGroup
 from excelrag.core.errors import TenantMismatchError
-from excelrag.db.models import Chunk, Tenant, Workbook
+from excelrag.db.models import Chunk, Tenant, Workbook, WorkbookTable
 from excelrag.indexing.embedder import FakeEmbedder, Vector
 from excelrag.indexing.records import to_records
 from excelrag.indexing.repository import Repository
 from excelrag.indexing.versioning import index_workbook
+from excelrag.ingestion.snapshot import SnapshotColumn, TableSnapshot
 
 pytestmark = pytest.mark.integration
 Sessions = async_sessionmaker[AsyncSession]
@@ -158,3 +160,34 @@ async def test_sheet_access_overrides_workbook_groups_for_that_sheet(
             select(Chunk.sheet, Chunk.access_groups).where(Chunk.workbook_id == workbook_id)
         )
     assert dict(rows.all()) == {"Sales": ["finance"], "Salaries": ["hr"]}
+
+
+async def test_publish_makes_snapshots_current_and_retires_the_old_ones(
+    sessions: Sessions, tenant: str, tmp_path: Path
+) -> None:
+    column = SnapshotColumn(name="item", raw="Item", canonical=None, dtype="text")
+
+    def snap(name: str) -> TableSnapshot:
+        path = str(tmp_path / f"{name}.parquet")
+        return TableSnapshot(
+            view_name=name,
+            sheet="Sales",
+            table_id="t1",
+            parquet_path=path,
+            n_rows=2,
+            columns=[column],
+        )
+
+    first = await _new_version(sessions, tenant, "a" * 64)
+    await index_workbook(sessions, FakeEmbedder(1024), tenant_id=tenant, workbook_id=first,
+                         groups=[_group(2)], snapshots=[snap("sales")])  # fmt: skip
+    second = await _new_version(sessions, tenant, "b" * 64)
+    await index_workbook(sessions, FakeEmbedder(1024), tenant_id=tenant, workbook_id=second,
+                         groups=[_group(2, "new")], snapshots=[snap("sales")])  # fmt: skip
+    async with sessions() as session:
+        rows = await session.execute(
+            select(WorkbookTable.workbook_id, WorkbookTable.is_current).where(
+                WorkbookTable.tenant_id == tenant
+            )
+        )
+    assert dict(rows.all()) == {first: False, second: True}

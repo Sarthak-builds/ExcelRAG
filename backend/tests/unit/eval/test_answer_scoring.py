@@ -50,3 +50,22 @@ def test_report_shows_answer_metrics_when_answers_exist() -> None:
     assert "answer match" in text
     assert "decline F1" in text
     assert "leaks" in text
+
+
+def test_aggregate_question_is_scored_when_the_pipeline_used_the_router() -> None:
+    result = PipelineResult(answer="Total is 2,837", route="AGGREGATE", sql_ok=True)
+    score = score_run(_run(result, category="aggregate"), k=5)
+    assert (score.answer_correct, score.route, score.sql_ok) == (True, "AGGREGATE", True)
+
+
+def test_report_shows_routing_accuracy_and_sql_success_when_routes_exist() -> None:
+    scores = [
+        score_run(_run(PipelineResult(answer="2837", route="LOOKUP", sql_ok=None)), k=5),
+        score_run(
+            _run(PipelineResult(answer="x", route="HYBRID", sql_ok=False), category="aggregate"),
+            k=5,
+        ),
+    ]
+    text = render_markdown("A4", __import__("datetime").date(2026, 12, 5), 5, "note", scores)
+    assert "routing accuracy" in text
+    assert "SQL success" in text

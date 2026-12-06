@@ -7,10 +7,15 @@ from excelrag.api.main import create_app
 from excelrag.core.config import Settings
 from excelrag.core.security import Identity, issue_token
 from excelrag.indexing.embedder import FakeEmbedder
+from excelrag.llm.base import LLMClient
 from excelrag.llm.fake import FakeLLM
+from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
 from excelrag.retrieval.retriever import Retriever
+from excelrag.routing.router import Router
 from excelrag.services.answer_service import AnswerService
+from excelrag.services.query_service import QueryService
+from excelrag.tools.sql.catalog import TableInfo
 
 EMBEDDER = FakeEmbedder(16)
 SETTINGS = Settings(_env_file=None, database_url=SecretStr("postgresql+psycopg://x"))
@@ -28,9 +33,16 @@ def _entry(n: int, text: str, groups: list[str]) -> FakeEntry:
                      access_groups=groups, is_current=True)  # fmt: skip
 
 
+def _query_service(retriever: Retriever, llm: LLMClient) -> QueryService:
+    async def no_tables(user: SearchFilter) -> list[TableInfo]:
+        return []
+
+    return QueryService(Router(None), retriever, AnswerService(retriever, llm), llm, no_tables)
+
+
 def _client(llm: FakeLLM, entries: list[FakeEntry]) -> httpx.AsyncClient:
     retriever = Retriever(EMBEDDER, FakeVectorIndex(entries), FakeKeywordIndex(entries))
-    app = create_app(settings=SETTINGS, answer_service=AnswerService(retriever, llm))
+    app = create_app(settings=SETTINGS, query_service=_query_service(retriever, llm))
     return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
 
 
@@ -87,7 +99,7 @@ async def test_query_returns_502_when_the_model_service_fails() -> None:
 
     entries = [_entry(12, "Row 12: Item: Bolt | Stock: 2837", ["finance"])]
     retriever = Retriever(EMBEDDER, FakeVectorIndex(entries), FakeKeywordIndex(entries))
-    app = create_app(settings=SETTINGS, answer_service=AnswerService(retriever, Down()))
+    app = create_app(settings=SETTINGS, query_service=_query_service(retriever, Down()))
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
         response = await client.post(

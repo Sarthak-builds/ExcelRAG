@@ -8,8 +8,8 @@ from excelrag.core.config import Settings
 from excelrag.core.errors import InvalidTokenError
 from excelrag.core.security import Identity, verify_token
 from excelrag.db.health import DatabaseCheck
-from excelrag.services.answer_service import AnswerService
 from excelrag.services.ingest_service import IngestService
+from excelrag.services.query_service import QueryService
 
 _bearer = HTTPBearer(auto_error=False)
 
@@ -35,8 +35,8 @@ def get_ingest_service(request: Request) -> IngestService:
     return service
 
 
-def get_answer_service(request: Request) -> AnswerService:
-    service: AnswerService | None = request.app.state.answer_service
+def get_query_service(request: Request) -> QueryService:
+    service: QueryService | None = request.app.state.query_service
     if service is None:  # no model is configured (for example no ANTHROPIC_API_KEY)
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "no answer model is configured")
     return service

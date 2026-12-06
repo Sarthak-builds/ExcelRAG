@@ -34,6 +34,17 @@ def _value_is_in(value: str, text: str, numbers: set[Decimal]) -> bool:
     return value.strip().casefold() in text.casefold()
 
 
+RESULT_MARK = "\nRESULT\n"
+
+
+def _evidence(source: PromptSource) -> str:
+    """The text a number may come from. For a SQL source only the result rows count: the query
+    text and the row ranges hold numbers (`LIMIT 1000`, `rate = 18`) that are not answers."""
+    if source.kind == "sql":
+        return source.text.split(RESULT_MARK, 1)[-1]
+    return source.text
+
+
 def _claim_failures(answer: Answer, by_label: dict[str, PromptSource]) -> list[str]:
     failures: list[str] = []
     for claim in answer.claims:
@@ -41,7 +52,7 @@ def _claim_failures(answer: Answer, by_label: dict[str, PromptSource]) -> list[s
         if missing or not claim.sources:
             failures.append(f"claim {claim.text!r} cites unknown or no source: {missing or 'none'}")
             continue
-        text = "\n".join(by_label[label].text for label in claim.sources)
+        text = "\n".join(_evidence(by_label[label]) for label in claim.sources)
         numbers = set(find_numbers(text))
         failures += [
             f"value {value!r} is not in the cited sources {claim.sources}"
@@ -54,7 +65,7 @@ def _claim_failures(answer: Answer, by_label: dict[str, PromptSource]) -> list[s
 def _text_failures(answer: Answer, by_label: dict[str, PromptSource]) -> list[str]:
     """Numbers in the answer text must be in some cited source (not only in `claims.values`)."""
     cited = {label for claim in answer.claims for label in claim.sources if label in by_label}
-    text = "\n".join(by_label[label].text for label in sorted(cited))
+    text = "\n".join(_evidence(by_label[label]) for label in sorted(cited))
     known = set(find_numbers(text))
     shown = _CITATION.sub("", answer.answer)
     return [

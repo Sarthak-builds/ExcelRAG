@@ -34,7 +34,14 @@ def _write(path: Path, rows: list[list[object]]) -> None:
 async def loaded(sessions: Sessions, tmp_path: Path) -> dict[str, str]:
     _write(tmp_path / "Sales.xlsx", [["INV/24-25/0001", 100], ["INV/24-25/0002", 200]])
     _write(tmp_path / "v2" / "Sales.xlsx", [["INV/24-25/0001", 150], ["INV/24-25/0002", 200]])
-    corpus = await load_corpus(sessions, EMBEDDER, WhitespaceCounter(), tmp_path, tenant_id=TENANT)
+    corpus = await load_corpus(
+        sessions,
+        EMBEDDER,
+        WhitespaceCounter(),
+        tmp_path,
+        tenant_id=TENANT,
+        tables_dir=tmp_path / "tables",
+    )
     return corpus.keys
 
 

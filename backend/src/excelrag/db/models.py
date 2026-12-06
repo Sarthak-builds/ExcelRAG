@@ -97,6 +97,27 @@ class Chunk(Base):
     embedding: Mapped[list[float]] = mapped_column(Vector(EMBEDDING_DIMENSIONS))
 
 
+class WorkbookTable(Base):
+    """A Parquet snapshot of one table, read by the SQL tool. Same access columns as `chunks`."""
+
+    __tablename__ = "workbook_tables"
+    __table_args__ = (UniqueConstraint("workbook_id", "view_name"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    tenant_id: Mapped[str] = mapped_column(ForeignKey("tenants.id"))
+    workbook_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("workbooks.id", ondelete="CASCADE"))
+    workbook_name: Mapped[str] = mapped_column(String)
+    version: Mapped[int] = mapped_column(Integer)
+    view_name: Mapped[str] = mapped_column(String)
+    sheet: Mapped[str] = mapped_column(String)
+    table_id: Mapped[str] = mapped_column(String)
+    parquet_path: Mapped[str] = mapped_column(Text)
+    n_rows: Mapped[int] = mapped_column(Integer)
+    columns: Mapped[list[dict[str, str | None]]] = mapped_column(JSONB)
+    access_groups: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    is_current: Mapped[bool] = mapped_column(Boolean, default=False)
+
+
 class IngestJob(Base):
     __tablename__ = "ingest_jobs"
 

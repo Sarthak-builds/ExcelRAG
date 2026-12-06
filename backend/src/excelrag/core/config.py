@@ -4,7 +4,7 @@ from typing import Literal
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from excelrag.core.paths import REPO_ROOT
+from excelrag.core.paths import REPO_ROOT, TABLES_DIR
 
 LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR"]
 
@@ -37,7 +37,13 @@ class Settings(BaseSettings):
     # The answer model. The key comes from the environment only and is never logged.
     llm_model: str = "claude-sonnet-5-5"
     anthropic_api_key: SecretStr | None = None
+    router_model: str | None = None  # a smaller model for routing; None = the answer model
+    router_threshold: float = Field(default=0.7, ge=0, le=1)
+    sql_timeout_seconds: float = Field(default=5.0, gt=0)
+    sql_memory_limit: str = "512MB"
+    sql_max_rows: int = Field(default=1000, ge=1)
     upload_dir: Path = REPO_ROOT / "data" / "uploads"
+    tables_dir: Path = TABLES_DIR
     # Dev-only token signing (ADR-0006). `prod` must set its own.
     jwt_secret: SecretStr = SecretStr(_DEV_JWT_SECRET)
 

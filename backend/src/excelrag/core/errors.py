@@ -68,3 +68,15 @@ class InvalidAnswerError(ExcelRagError):
 
 class ReplayMissError(ExcelRagError):
     """The eval replay file has no recorded reply for this prompt. Run the eval with `--live`."""
+
+
+class SqlRejectedError(ExcelRagError):
+    """The SQL guard refused a statement. Nothing was run."""
+
+
+class SqlExecutionError(ExcelRagError):
+    """The SQL was allowed but failed, or hit a limit (time, rows, memory)."""
+
+
+class SqlGenerationError(ExcelRagError):
+    """The model could not give SQL that passes the guard and runs, after one repair."""

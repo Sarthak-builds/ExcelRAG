@@ -13,6 +13,7 @@ from excelrag.indexing.embedder import Embedder
 from excelrag.indexing.repository import Repository
 from excelrag.indexing.versioning import index_workbook
 from excelrag.ingestion.pipeline import parse_workbook
+from excelrag.ingestion.snapshot import build_snapshots
 from excelrag.workers import queue
 
 log = structlog.get_logger()
@@ -34,6 +35,7 @@ async def process_next(
     *,
     budget: int,
     overlap: int,
+    tables_dir: Path,
     max_attempts: int = queue.MAX_ATTEMPTS,
 ) -> bool:
     """Take one job and run it. False when the queue is empty."""
@@ -49,9 +51,13 @@ async def process_next(
         parsed = await asyncio.to_thread(parse_workbook, path)
         parsed = parsed.model_copy(update={"file_name": file_name})
         groups = chunk_workbook(parsed, counter=counter, budget=budget, overlap=overlap)
+        snapshots = await asyncio.to_thread(
+            build_snapshots, parsed, tables_dir / str(workbook_id)
+        )  # a failed snapshot fails the job: chunks and tables never disagree
         await index_workbook(
-            sessions, embedder, tenant_id=tenant_id, workbook_id=workbook_id, groups=groups
-        )
+            sessions, embedder, tenant_id=tenant_id, workbook_id=workbook_id, groups=groups,
+            snapshots=snapshots,
+        )  # fmt: skip
     except Exception as error:  # noqa: BLE001 - a bad file must not stop the worker; the error is stored
         log.warning("ingest_failed", job_id=job_id, error=str(error))
         async with sessions.begin() as session:

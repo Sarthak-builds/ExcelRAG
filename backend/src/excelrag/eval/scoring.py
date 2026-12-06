@@ -25,6 +25,9 @@ class QuestionScore(BaseModel):
     answer_correct: bool | None = None  # only for questions that expect an answer
     leak: bool | None = None  # a restricted sheet was in the prompt for this user
     expected_decline: bool = False
+    route: str | None = None
+    expected_route: str | None = None
+    sql_ok: bool | None = None
     answerable: bool = True  # False: needs SQL (Phase 6), left out of the answer metrics
 
 
@@ -40,9 +43,12 @@ def _answer_fields(run: QuestionRun) -> dict[str, object]:
         "declined": result.declined,
         "leak": any(is_restricted(r, q.user_groups) for r in result.prompt_sources),
         "expected_decline": q.expected_behavior == "decline",
-        "answerable": q.category not in _NEEDS_SQL,
+        "route": result.route,
+        "expected_route": q.route,
+        "sql_ok": result.sql_ok,
+        "answerable": q.category not in _NEEDS_SQL or result.route is not None,
     }
-    if q.category not in _NEEDS_SQL and q.expected_behavior == "answer":
+    if fields["answerable"] and q.expected_behavior == "answer":
         fields["answer_correct"] = not result.declined and answer_matches(
             q.expected_answer, q.answer_type, result.answer or ""
         )

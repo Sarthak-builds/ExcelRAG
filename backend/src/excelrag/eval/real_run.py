@@ -13,13 +13,17 @@ from excelrag.eval.answer_pipeline import build_answer_pipeline
 from excelrag.eval.dataset import load_questions
 from excelrag.eval.evaluate import evaluate
 from excelrag.eval.loader import EVAL_TENANT, LoadedCorpus, load_corpus
+from excelrag.eval.query_pipeline import build_query_pipeline
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
 from excelrag.llm.anthropic_client import AnthropicClient
 from excelrag.llm.pricing import load_pricing
 from excelrag.llm.replay import ReplayLLM
 from excelrag.retrieval.rerank import CrossEncoderReranker
 from excelrag.retrieval.retriever import RetrieverConfig
+from excelrag.routing.router import Router
 from excelrag.services.answer_service import AnswerService
+from excelrag.services.query_service import QueryService
+from excelrag.services.query_wiring import sql_limits, tables_lookup
 
 KEYS_FILE = SYNTH_OUT_DIR / "eval_corpus.json"  # which workbook id is which file (gitignored)
 ANSWER_LABEL = "A3-answer"
@@ -52,6 +56,7 @@ async def _context(reuse: bool) -> _Context:
             SYNTH_OUT_DIR,
             budget=settings.chunk_token_budget,
             overlap=settings.chunk_overlap_rows,
+            tables_dir=settings.tables_dir,
         )
         KEYS_FILE.write_text(corpus.model_dump_json(), encoding="utf-8")
     return _Context(
@@ -130,3 +135,46 @@ async def run_answers(reuse: bool, live: bool) -> None:
         note=f"A3 retrieval + answers from {settings.llm_model} ({mode}).",
     )
     log.info("eval_report_written", ablation=ANSWER_LABEL, path=str(report))
+
+
+async def run_query(reuse: bool, live: bool) -> None:
+    """Ablation A4: router, search, SQL tool and answers. Replies are replayed like in A3-answer."""
+    ctx = await _context(reuse)
+    settings = ctx.settings
+    inner = None
+    if live:
+        if settings.anthropic_api_key is None:
+            raise SystemExit("--live needs ANTHROPIC_API_KEY in the environment")
+        inner = AnthropicClient(settings.anthropic_api_key, settings.llm_model)
+    llm = ReplayLLM(EVAL_REPLIES_DIR / "A4.jsonl", settings.llm_model, inner=inner)
+    retriever = build_retriever(
+        "A3",
+        sessions=ctx.sessions,
+        embedder=ctx.embedder,
+        reranker=ctx.reranker,
+        config=ctx.config,
+        codes_boost=settings.bm25_codes_boost,
+    )
+
+    service = QueryService(
+        Router(llm, settings.router_threshold),
+        retriever,
+        AnswerService(retriever, llm, model=settings.llm_model, pricing=load_pricing()),
+        llm,
+        tables_lookup(ctx.sessions),
+        sql_limits(settings),
+    )
+    pipeline = build_query_pipeline(
+        service, key_function("A3", ctx.corpus.keys), tenant_id=EVAL_TENANT
+    )
+    mode = "live" if live else "replayed"
+    report = await evaluate(
+        pipeline,
+        load_questions(QUESTIONS_FILE),
+        out_dir=EVAL_REPORTS_DIR,
+        label="A4",
+        day=date.today(),
+        k=ctx.config.final_k,
+        note=f"A4: router + search + SQL tool + answers from {settings.llm_model} ({mode}).",
+    )
+    log.info("eval_report_written", ablation="A4", path=str(report))
