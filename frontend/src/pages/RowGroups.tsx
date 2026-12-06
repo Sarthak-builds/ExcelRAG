@@ -17,7 +17,7 @@ export function RowGroupsPage() {
       </p>
       {info.data ? (
         <div className="mt-6">
-          <Pick label="Workbook" value={file} onChange={(v) => { setFile(v); setOpen(0); }} options={info.data.workbooks.map((w) => ({ value: w.key, label: `${w.key} · ${info.data?.chunk_counts[w.key] ?? "?"} groups` }))} />
+          <Pick label="Workbook" value={file} onChange={(v) => { setFile(v); setOpen(0); }} options={info.data.workbooks.map((w) => ({ value: w.path, label: `${w.path} · ${info.data?.chunk_counts[w.path] ?? "?"} groups` }))} />
         </div>
       ) : null}
       {chunks.error ? <Failed error={chunks.error} /> : null}

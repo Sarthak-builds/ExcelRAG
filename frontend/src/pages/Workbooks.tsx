@@ -74,7 +74,7 @@ function Grid({ table }: { table: TableData }) {
 export function WorkbooksPage() {
   const info = useStatic();
   const [key, setKey] = useState("GST_Sales_FY24-25.xlsx");
-  const wb = info.data?.workbooks.find((w) => w.key === key);
+  const wb = info.data?.workbooks.find((w) => w.path === key);
   return (
     <div>
       <h1 className="text-4xl">Messy workbook in, typed tables out</h1>
@@ -86,7 +86,7 @@ export function WorkbooksPage() {
       {info.isLoading ? <Loading what="workbooks" /> : null}
       {info.data ? (
         <div className="mt-6">
-          <Pick label="Workbook" value={key} onChange={setKey} options={info.data.workbooks.map((w) => ({ value: w.key, label: w.key === "GST_Sales_FY24-25.xlsx" ? `${w.key} (older version)` : w.key }))} />
+          <Pick label="Workbook" value={key} onChange={setKey} options={info.data.workbooks.map((w) => ({ value: w.path, label: w.path === "GST_Sales_FY24-25.xlsx" ? `${w.path} (older version)` : w.path }))} />
         </div>
       ) : null}
       {wb?.sheets.map((s) =>
