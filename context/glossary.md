@@ -201,7 +201,7 @@ The lowest top-source score at which the system still answers. Below it, it decl
 _Avoid_: Cutoff, confidence
 
 **LLM middleware**:
-A class that wraps an `LLMClient` and does one job (retry, fallback, budget, PII, review, summarise, guardrails). See ADR-0008.
+A class that wraps an `LLMClient` and does one job (retry, fallback, budget, PII, review, guardrails). See ADR-0008.
 _Avoid_: Plugin, hook
 
 **Graceful degradation**:
@@ -209,3 +209,10 @@ When the model fails, the answer is a decline that still shows the matched rows,
 
 **Review gate**:
 The place where a person approves a high-risk model call. The default gate denies.
+
+**Query graph**:
+The LangGraph state graph that runs one question: route, then search and SQL (at the same time for HYBRID), then the answer graph. See ADR-0009.
+_Avoid_: Pipeline (the eval word for one ablation), chain
+
+**Answer graph**:
+The LangGraph subgraph that builds the prompt, calls the model, verifies the answer, retries once and declines. The retry rule is one edge of it.

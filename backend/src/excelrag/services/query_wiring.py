@@ -6,6 +6,7 @@ from excelrag.indexing.embedder import SentenceTransformerEmbedder
 from excelrag.llm.anthropic_client import AnthropicClient
 from excelrag.llm.middleware.stack import StackConfig, build_llm_stack
 from excelrag.llm.pricing import load_pricing
+from excelrag.orchestration.query_graph import TablesFor
 from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.keyword import PostgresKeywordIndex
 from excelrag.retrieval.rerank import CrossEncoderReranker
@@ -13,7 +14,7 @@ from excelrag.retrieval.retriever import Retriever, RetrieverConfig
 from excelrag.retrieval.vector import PostgresVectorIndex
 from excelrag.routing.router import Router
 from excelrag.services.answer_service import AnswerService
-from excelrag.services.query_service import QueryService, TablesFor
+from excelrag.services.query_service import QueryService
 from excelrag.tools.sql.catalog import TableInfo, permitted_tables
 from excelrag.tools.sql.executor import SqlLimits
 
@@ -65,7 +66,6 @@ def build_query_service(
             max_calls=settings.llm_max_calls,
             max_tokens=settings.llm_max_tokens,
             pii_mode=settings.pii_mode,
-            summarise_over_tokens=settings.summarise_over_tokens,
         ),
     )
     # The router may use a smaller model (its own config key); the default is the answer model.

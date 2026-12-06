@@ -10,7 +10,7 @@ Ask questions about Indian business spreadsheets (GST sales, inventory, ledgers)
 | "Total GST in March" is arithmetic | the model writes SQL; a guard checks it; DuckDB runs it | `tools/sql/` (ADR-0002) |
 | A wrong number is worse than no answer | verifier: every cited number must be in the cited source; else one retry, else decline | `generation/verify.py` |
 | Users must not see each other's data | tenant + group filter inside every SQL query | `retrieval/filters.py` |
-| Models fail, cost money, see personal data | middleware stack: retry, fallback, budget, PII, review, summarise, guardrails | `llm/middleware/` (ADR-0008) |
+| Models fail, cost money, see personal data | middleware stack: retry, fallback, budget, PII, review, guardrails | `llm/middleware/` (ADR-0008) |
 | "Is it better?" | labelled eval, ablations A0–A4, failure stage per question, CI gate | `eval/`, `docs/eval-reports/` |
 
 Metrics live only in `docs/eval-reports/`. This README quotes none.
@@ -25,6 +25,7 @@ make eval                       # stub report; ABL=A0,A1,A2 for real retrieval
 ```
 
 ## Map
+- Query flow: two LangGraph graphs, drawn in [`docs/query-graph.md`](docs/query-graph.md) (`make graph`).
 - `backend/src/excelrag/` — one package per pipeline stage; layout in `context/architecture.md` §16.
 - `frontend/` — 8 screens that show each stage (Pipeline, Workbooks, Row-groups, Search, SQL tool, Evals, Ask, Raw files).
 - `context/` — spec per phase, ADRs, glossary, progress tracker. Start with `context/progress-tracker.md`.

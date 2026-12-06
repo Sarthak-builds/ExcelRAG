@@ -3,18 +3,17 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 7 built except real runs; 8 first slice built; 9 docs done. Phases 3–8 are merged (PR #12–#18).
-- branch: `phase/09-finish` (from `main`)
-- built this session: τ (`DECLINE_THRESHOLD`, `eval/sweeps.py`, reason `low_score`); gate tool (`eval/gate.py`, `make eval-gate`; no CI step yet: stub reports are gitignored, so CI has no baseline); LLM middleware stack (ADR-0008); request-id middleware on the API; graceful degradation (`model_unavailable`); one `FINAL_STAGE` constant; README; architecture §16/§16a.
-- verified: 600+ unit tests, ruff, mypy --strict green. Gate is unit-tested.
-- demo: `make ui` → http://127.0.0.1:5173 (recorded data; no server needed). Rebuild data: `make demo-data`.
-- not done: CI gate step (needs a committed baseline report from a real run, then one line in `ci.yml`)
-- not done (no numbers exist for these; do not quote any): real A3, A4 and answer evals (need `ANTHROPIC_API_KEY`; the reranker runs out of memory on this PC); τ value (sweep needs real scores); A5 pipeline; judge κ (needs 50 human labels); labelling CLI.
-- not done, needs your approval for a new dependency: generated API client (`openapi-typescript`), UI tests (`vitest`), upload screen.
-- open: unit tests take ~60 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile.
+- phase: 9 slice "LangGraph orchestration" (spec `09-langgraph-orchestration.md`, ADR-0009). Phases 0–8 and the Phase 7/9 docs work are merged (PR #12–#19).
+- branch: `phase/09-langgraph-orchestration` (from `main`)
+- built: `orchestration/` (state, answer_graph with the retry as an edge, query_graph with parallel retrieve ∥ sql and `answer_graph` as a subgraph, diagram); `generation/attempt.py` (the rules of one attempt); `QueryService` and `AnswerService` now call the graphs; `make graph` → `docs/query-graph.md`; `SummarisingLLM` removed; τ now also applies on the query path (when rows exist).
+- dependency added (approved 2026-12-07): `langgraph` (brings `langchain-core`, `langsmith`). We write no LangChain code. Never set `LANGSMITH_TRACING`.
+- verified: 605 unit tests, ruff, mypy --strict, pip-audit green. The old `QueryService` and tracing tests pass without change (only how they build the service changed).
+- not done: conversation memory (Postgres checkpointer; own task + approval); real A3/A4/answer evals (need key; reranker out of memory); τ value; A5; judge κ and labels; CI gate step (needs a committed baseline); generated API client, UI tests, upload screen (need `openapi-typescript`, `vitest` approval).
+- stale-doc candidates (not deleted; need your yes): `docs/project-bootstrap-prompt.md`, `docs/research/niche-selection.md`.
+- open: unit tests ~50 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile.
 
 ## Next
-1. you: set `ANTHROPIC_API_KEY`, run `make eval ANSWERS=1 LIVE=1` and `make eval ABL=A4 LIVE=1`; then I run the τ sweep on those scores
+1. you: review and merge this PR; then set `ANTHROPIC_API_KEY`, run `make eval ANSWERS=1 LIVE=1` and `make eval ABL=A4 LIVE=1`; then I run the τ sweep on those scores
 2. you: approve `openapi-typescript` and `vitest` (Phase 8 leftovers)
 3. you: label 50 answers for the judge κ
 

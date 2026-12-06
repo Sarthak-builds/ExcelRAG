@@ -43,7 +43,7 @@ Source: *1-Hour RAG Crash Course* (Mukul Raina). Each concept → where ExcelRAG
 | Reranker | `BAAI/bge-reranker-v2-m3` behind `Reranker` |
 | LLM | own `LLMClient`; default Claude; model IDs from env; judge from a different family |
 | Aggregations | DuckDB + sqlglot guard — ADR-0002 |
-| Orchestration | LangGraph for the query graph only — ADR-0003 |
+| Orchestration | LangGraph for the query and answer graphs only — ADR-0009 |
 | Jobs | Postgres job table, `FOR UPDATE SKIP LOCKED` worker |
 | Eval | Ragas + custom metrics |
 | Tracing | OpenTelemetry → OTLP → Langfuse |
@@ -237,10 +237,13 @@ Heuristics first (aggregation words `total, sum, average, count, top, कुल,
 
 ---
 
-## 9. Orchestration (LangGraph)
+## 9. Orchestration (LangGraph, ADR-0009)
 
-Nodes: `rewrite → route → {retrieve → rerank | sql_generate → sql_guard → sql_execute (repair edge) | both | decline} → assemble → generate → verify (fail once → generate; fail twice → decline)`.
-Each node calls one plain function from `retrieval/`, `routing/`, `tools/sql/`, `generation/`. LangChain components are allowed behind our Protocols (ADR-0005); access filters stay in our SQL. State = typed Pydantic model. Conversation memory = LangGraph checkpointer (Postgres).
+Two state graphs in `orchestration/` (diagram: `docs/query-graph.md`, made by `make graph`):
+- `answer_graph`: `assemble → generate → verify`; a failed verify goes back to `generate` once (the failures are added to the prompt); a second failure goes to `decline`. A model error goes to `decline` with reason `model_unavailable`.
+- `query_graph`: `route → {retrieve ∥ sql} → join → answer_graph → result`. `OUT_OF_SCOPE` goes straight to `decline`. LOOKUP skips `sql`; AGGREGATE skips `retrieve`; HYBRID runs both at the same time.
+
+State = one typed Pydantic model (`QueryState`). A node returns only the fields it changes. Each node calls one plain function from `retrieval/`, `routing/`, `tools/sql/`, `generation/`; access filters stay in our SQL. The functions the nodes call open the spans; the graph adds none. Nothing outside `orchestration/` imports LangGraph. Conversation memory (a Postgres checkpointer) is a later task.
 
 ---
 
@@ -425,7 +428,7 @@ ExcelRAG/
 │  ├─ retrieval/      filters (access filter, one place), vector, keyword, fusion, rerank, retriever, index (Protocols + fakes)
 │  ├─ generation/     prompt, answer, verify (the grounding check), decline (reasons + messages), result
 │  ├─ llm/            base (Protocol), anthropic_client, fake, replay, pricing(.toml), size
-│  │  └─ middleware/  retry, fallback, limit, pii, review, summarise, guardrails, stack (the order)
+│  │  └─ middleware/  retry, fallback, limit, pii, review, guardrails, stack (the order)
 │  ├─ indexing/       embedder, records, repository, versioning
 │  ├─ chunking/       render, row_group, tokens, workbook
 │  ├─ ingestion/      reader, segmenter, merged_cells, header_detect, profiler, snapshot, pipeline, normalize/
@@ -446,7 +449,7 @@ ExcelRAG/
 
 ## 16a. LLM middleware (ADR-0008)
 
-`llm/middleware/stack.py` builds: guardrails → PII → human review → summarise → budget → fallback → retry → model. `AnswerService` turns a failed call into a decline with the matched rows (graceful degradation). Settings: `LLM_FALLBACK_MODEL`, `LLM_RETRY_ATTEMPTS`, `LLM_MAX_CALLS`, `LLM_MAX_TOKENS`, `PII_MODE`, `SUMMARISE_OVER_TOKENS`, `DECLINE_THRESHOLD` (τ).
+`llm/middleware/stack.py` builds: guardrails → PII → human review → budget → fallback → retry → model. `AnswerService` turns a failed call into a decline with the matched rows (graceful degradation). Settings: `LLM_FALLBACK_MODEL`, `LLM_RETRY_ATTEMPTS`, `LLM_MAX_CALLS`, `LLM_MAX_TOKENS`, `PII_MODE`, `DECLINE_THRESHOLD` (τ).
 
 ---
 

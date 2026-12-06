@@ -26,7 +26,7 @@ Do not load `docs/learning/` (my personal notes).
 - Python 3.12, uv, FastAPI, Pydantic v2, SQLAlchemy 2 async, Alembic
 - Postgres 16 (ParadeDB): pgvector ≥ 0.8 HNSW + pg_search BM25
 - bge-m3 embeddings, bge-reranker-v2-m3; LLM via own `LLMClient` (Claude default, model IDs from env)
-- DuckDB + sqlglot (aggregates); LangGraph (query orchestration only)
+- DuckDB + sqlglot (aggregates); LangGraph (query + answer graphs, ADR-0009; no LangChain code)
 - Ragas; OpenTelemetry → Langfuse
 - React 18 + Vite + TS, TanStack Query/Table, Tailwind + shadcn/ui
 Details: `architecture.md` §1.
@@ -101,7 +101,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Comments explain *why*, not *what*.
 
 ## 9. Not to be implemented / never do
-- LangChain is allowed (decision 2026-12-03). Adding the package still needs my approval (see below). Keep it behind our Protocols and inside one dedicated module: its types never leak into other modules. LangGraph stays in `orchestration/`.
+- LangChain is allowed (decision 2026-12-03) but unused: `langchain-core` and `langsmith` are installed only as dependencies of `langgraph`. Never set `LANGSMITH_TRACING` (prompts are private). LangGraph and its types stay in `orchestration/` (ADR-0009).
 - Never execute LLM-generated Python or pandas code. Aggregates = SELECT-only SQL through `tools/sql/guard.py` (ADR-0002).
 - Never delete, skip, `xfail` or weaken a test to make it pass. Fix the code, or stop and ask.
 - Never add a dependency without my approval. State why it is needed.
