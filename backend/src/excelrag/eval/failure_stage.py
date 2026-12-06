@@ -5,7 +5,7 @@ from excelrag.eval.scoring import QuestionScore
 FailureStage = Literal["retrieval", "ranking", "routing", "sql", "generation", "decline"]
 
 # Stages that return candidates before the final cut. If none of them has the evidence, the
-# search lost it (retrieval). If one has it and the final list does not, the order lost it (ranking).
+# search lost it (retrieval). If one has it and the final list does not, the order did (ranking).
 _CANDIDATE_STAGES = ("vector", "bm25", "fused", "reranked")
 
 

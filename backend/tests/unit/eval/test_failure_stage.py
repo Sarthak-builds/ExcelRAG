@@ -5,9 +5,15 @@ from excelrag.eval.scoring import QuestionScore
 
 
 def _score(**fields: object) -> QuestionScore:
-    base: dict[str, object] = {"id": "q1", "category": "exact_code_lookup", "scored": True,
-                               "recall": 1.0, "coverage": True, "mrr": 1.0,
-                               "stage_recall": {"vector": 1.0, "bm25": 1.0, "fused": 1.0, "final": 1.0}}  # fmt: skip
+    base: dict[str, object] = {
+        "id": "q1",
+        "category": "exact_code_lookup",
+        "scored": True,
+        "recall": 1.0,
+        "coverage": True,
+        "mrr": 1.0,
+        "stage_recall": {"vector": 1.0, "bm25": 1.0, "fused": 1.0, "final": 1.0},
+    }
     return QuestionScore(**{**base, **fields})
 
 
@@ -18,14 +24,46 @@ def test_no_failure_when_evidence_is_in_the_final_list_and_no_answer_was_asked()
 @pytest.mark.parametrize(
     ("fields", "stage"),
     [
-        ({"recall": 0.0, "coverage": False, "stage_recall": {"vector": 0.0, "bm25": 0.0, "fused": 0.0, "final": 0.0}}, "retrieval"),
-        ({"recall": 0.0, "coverage": False, "stage_recall": {"vector": 1.0, "bm25": 0.0, "fused": 1.0, "final": 0.0}}, "ranking"),
-        ({"route": "LOOKUP", "expected_route": "AGGREGATE", "declined": False, "answer_correct": False}, "routing"),
-        ({"category": "aggregate", "route": "AGGREGATE", "expected_route": "AGGREGATE", "sql_ok": False, "declined": True, "answer_correct": False}, "sql"),
+        (
+            {
+                "recall": 0.0,
+                "coverage": False,
+                "stage_recall": {"vector": 0.0, "bm25": 0.0, "fused": 0.0, "final": 0.0},
+            },
+            "retrieval",
+        ),
+        (
+            {
+                "recall": 0.0,
+                "coverage": False,
+                "stage_recall": {"vector": 1.0, "bm25": 0.0, "fused": 1.0, "final": 0.0},
+            },
+            "ranking",
+        ),
+        (
+            {
+                "route": "LOOKUP",
+                "expected_route": "AGGREGATE",
+                "declined": False,
+                "answer_correct": False,
+            },
+            "routing",
+        ),
+        (
+            {
+                "category": "aggregate",
+                "route": "AGGREGATE",
+                "expected_route": "AGGREGATE",
+                "sql_ok": False,
+                "declined": True,
+                "answer_correct": False,
+            },
+            "sql",
+        ),
         ({"declined": False, "answer_correct": False}, "generation"),
         ({"declined": True, "answer_correct": False}, "decline"),
     ],
-)  # fmt: skip
+)
 def test_failure_stage_is_found_by_rules(fields: dict[str, object], stage: str) -> None:
     assert tag_failure(_score(**fields)) == stage
 

@@ -1,7 +1,9 @@
 import asyncio
+from collections.abc import Awaitable
 
 from pydantic import BaseModel, Field
 
+from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import Embedder
 from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.fusion import fuse
@@ -35,38 +37,62 @@ class Retriever:
         keyword_index: KeywordIndex | None = None,
         reranker: Reranker | None = None,
         config: RetrieverConfig | None = None,
+        tracing: Tracing | None = None,
     ) -> None:
         self._embedder = embedder
         self._vector = vector_index
         self._keyword = keyword_index
         self._reranker = reranker
         self._config = config or RetrieverConfig()
+        self._tracing = tracing or Tracing()
+
+    async def _timed_search(self, name: str, search: Awaitable[list[Hit]]) -> list[Hit]:
+        with self._tracing.span(f"retrieve.{name}") as span:
+            hits = await search
+            span.set_attribute("excelrag.candidates", len(hits))
+            return hits
 
     async def search(self, question: str, user: SearchFilter) -> RetrievalResult:
+        with self._tracing.span("retrieve") as span:
+            result = await self._search(question, user)
+            span.set_attribute("excelrag.rerank_fallback", result.rerank_fallback)
+            return result
+
+    async def _search(self, question: str, user: SearchFilter) -> RetrievalResult:
         query = normalise_query(question)
         size = self._config.stage_size
         (vector,) = await asyncio.to_thread(self._embedder.embed, [query.text])
         stages: dict[str, list[Hit]] = {}
         if self._keyword is None:
-            stages["vector"] = await self._vector.search(vector, user, size)
+            stages["vector"] = await self._timed_search(
+                "vector", self._vector.search(vector, user, size)
+            )
             candidates = stages["vector"]
         else:
             # A failing stage raises: a silent half-result would hide the cause in the eval.
             stages["vector"], stages["bm25"] = await asyncio.gather(
-                self._vector.search(vector, user, size),
-                self._keyword.search(query.text, query.codes, user, size),
+                self._timed_search("vector", self._vector.search(vector, user, size)),
+                self._timed_search(
+                    "bm25", self._keyword.search(query.text, query.codes, user, size)
+                ),
             )
-            stages["fused"] = fuse([stages["vector"], stages["bm25"]], self._config.rrf_k, top=size)
+            with self._tracing.span("retrieve.rrf") as rrf:
+                stages["fused"] = fuse(
+                    [stages["vector"], stages["bm25"]], self._config.rrf_k, top=size
+                )
+                rrf.set_attribute("excelrag.candidates", len(stages["fused"]))
             candidates = stages["fused"]
         fallback = False
         if self._reranker is not None:
-            result = await rerank(
-                self._reranker,
-                query.text,
-                candidates,
-                top_k=size,
-                timeout_seconds=self._config.rerank_timeout_seconds,
-            )
+            with self._tracing.span("rerank") as span:
+                result = await rerank(
+                    self._reranker,
+                    query.text,
+                    candidates,
+                    top_k=size,
+                    timeout_seconds=self._config.rerank_timeout_seconds,
+                )
+                span.set_attribute("excelrag.fallback", result.fallback)
             stages["reranked"], fallback = result.hits, result.fallback
             candidates = result.hits if not fallback else candidates
         stages["final"] = candidates[: self._config.final_k]

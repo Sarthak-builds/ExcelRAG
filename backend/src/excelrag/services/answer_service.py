@@ -1,6 +1,7 @@
 import json
 
 from excelrag.core.errors import InvalidAnswerError
+from excelrag.core.tracing import Tracing
 from excelrag.generation import decline as reasons
 from excelrag.generation.answer import Answer, parse_answer
 from excelrag.generation.prompt import PromptSource, build_prompt, to_sources
@@ -42,11 +43,13 @@ class AnswerService:
         *,
         model: str = "",
         pricing: Pricing | None = None,
+        tracing: Tracing | None = None,
     ) -> None:
         self._retriever = retriever
         self._llm = llm
         self._model = model
         self._pricing = pricing
+        self._tracing = tracing or Tracing()
 
     async def answer(self, question: str, user: SearchFilter) -> AnswerResult:
         return await self.answer_from(question, await self._retriever.search(question, user))
@@ -65,9 +68,16 @@ class AnswerService:
         usage = extra_usage or Usage()  # tokens already spent (for example on the SQL)
         failures: list[str] = []
         for attempt in range(_MAX_ATTEMPTS):
-            result = await self._llm.complete(messages, schema=Answer)
+            with self._tracing.span(
+                "llm.generate", **{"gen_ai.request.model": self._model}
+            ) as span:
+                result = await self._llm.complete(messages, schema=Answer)
+                span.set_attribute("gen_ai.usage.input_tokens", result.usage.input_tokens)
+                span.set_attribute("gen_ai.usage.output_tokens", result.usage.output_tokens)
             usage = _add(usage, result.usage)
-            answer, failures = self._check(result, sources)
+            with self._tracing.span("verify") as verify_span:
+                answer, failures = self._check(result, sources)
+                verify_span.set_attribute("excelrag.verified", answer is not None)
             if answer is not None:
                 return self._result(answer, sources, usage, regenerated=attempt > 0)
             previous = result.text or json.dumps(result.json_data, ensure_ascii=False)

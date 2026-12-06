@@ -42,6 +42,11 @@ class Settings(BaseSettings):
     sql_timeout_seconds: float = Field(default=5.0, gt=0)
     sql_memory_limit: str = "512MB"
     sql_max_rows: int = Field(default=1000, ge=1)
+    # Tracing: spans leave the process only when an OTLP endpoint is set (for example Langfuse).
+    # Question and prompt text stays out of spans unless `trace_content` is on (then redacted).
+    otel_exporter_otlp_endpoint: str | None = None
+    trace_console: bool = False
+    trace_content: bool = False
     upload_dir: Path = REPO_ROOT / "data" / "uploads"
     tables_dir: Path = TABLES_DIR
     # Dev-only token signing (ADR-0006). `prod` must set its own.

@@ -325,9 +325,18 @@ def _stale_bulk(data: SynthData) -> list[Question]:
 
 
 _BUILDERS: list[Callable[[SynthData], list[Question]]] = [
-    _invoice_bulk, _sku_bulk, _voucher_bulk, _semantic_bulk, _low_stock_bulk,
-    _aggregate_bulk, _hybrid_bulk, lambda _: _decline_bulk(), _access_bulk, _injection_bulk, _stale_bulk,
-]  # fmt: skip
+    _invoice_bulk,
+    _sku_bulk,
+    _voucher_bulk,
+    _semantic_bulk,
+    _low_stock_bulk,
+    _aggregate_bulk,
+    _hybrid_bulk,
+    lambda _: _decline_bulk(),
+    _access_bulk,
+    _injection_bulk,
+    _stale_bulk,
+]
 
 
 def bulk_questions(data: SynthData) -> list[Question]:

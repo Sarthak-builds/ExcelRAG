@@ -4,6 +4,7 @@ import structlog
 from pydantic import BaseModel
 
 from excelrag.core.errors import SqlGenerationError
+from excelrag.core.tracing import Tracing
 from excelrag.generation import decline as reasons
 from excelrag.generation.prompt import PromptSource, to_sources
 from excelrag.generation.result import AnswerResult
@@ -50,6 +51,7 @@ class QueryService:
         sql_llm: LLMClient,
         tables_for: TablesFor,
         limits: SqlLimits | None = None,
+        tracing: Tracing | None = None,
     ) -> None:
         self._router = router
         self._retriever = retriever
@@ -57,9 +59,24 @@ class QueryService:
         self._sql_llm = sql_llm
         self._tables_for = tables_for
         self._limits = limits
+        self._tracing = tracing or Tracing()
 
     async def answer(self, question: str, user: SearchFilter) -> QueryOutcome:
-        route = await self._router.route(question)
+        with self._tracing.span("query") as span:
+            text = self._tracing.text(question)
+            if text is not None:
+                span.set_attribute("excelrag.question", text)
+            outcome = await self._answer(question, user)
+            result = outcome.result
+            span.set_attribute("excelrag.route", outcome.route.route)
+            span.set_attribute("excelrag.declined", result.declined)
+            if result.cost_usd is not None:
+                span.set_attribute("excelrag.cost_usd", float(result.cost_usd))
+            return outcome
+
+    async def _answer(self, question: str, user: SearchFilter) -> QueryOutcome:
+        with self._tracing.span("route"):
+            route = await self._router.route(question)
         if route.route == "OUT_OF_SCOPE":
             return QueryOutcome(result=reasons.decline(reasons.OUT_OF_SCOPE), route=route)
         found = None if route.route == "AGGREGATE" else await self._retriever.search(question, user)
@@ -87,7 +104,10 @@ class QueryService:
         if not tables:
             return None, reasons.NO_TABLES
         try:
-            return await run_sql_tool(self._sql_llm, question, tables, self._limits), ""
+            outcome = await run_sql_tool(
+                self._sql_llm, question, tables, self._limits, self._tracing
+            )
+            return outcome, ""
         except SqlGenerationError as error:
             log.warning("sql_failed", error=str(error))
             return None, reasons.SQL_FAILED
