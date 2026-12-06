@@ -5,9 +5,10 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Now
 - phase: 7 built except real runs; 8 first slice built; 9 docs done. Phases 3–8 are merged (PR #12–#18).
 - branch: `phase/09-finish` (from `main`)
-- built this session: τ (`DECLINE_THRESHOLD`, `eval/sweeps.py`, reason `low_score`); CI gate (`eval/gate.py`, `make eval-gate`, step in `ci.yml`); LLM middleware stack (ADR-0008); request-id middleware on the API; graceful degradation (`model_unavailable`); one `FINAL_STAGE` constant; README; architecture §16/§16a.
-- verified: 600+ unit tests, ruff, mypy --strict green. Gate passes the stub run against the saved stub baseline.
+- built this session: τ (`DECLINE_THRESHOLD`, `eval/sweeps.py`, reason `low_score`); gate tool (`eval/gate.py`, `make eval-gate`; no CI step yet: stub reports are gitignored, so CI has no baseline); LLM middleware stack (ADR-0008); request-id middleware on the API; graceful degradation (`model_unavailable`); one `FINAL_STAGE` constant; README; architecture §16/§16a.
+- verified: 600+ unit tests, ruff, mypy --strict green. Gate is unit-tested.
 - demo: `make ui` → http://127.0.0.1:5173 (recorded data; no server needed). Rebuild data: `make demo-data`.
+- not done: CI gate step (needs a committed baseline report from a real run, then one line in `ci.yml`)
 - not done (no numbers exist for these; do not quote any): real A3, A4 and answer evals (need `ANTHROPIC_API_KEY`; the reranker runs out of memory on this PC); τ value (sweep needs real scores); A5 pipeline; judge κ (needs 50 human labels); labelling CLI.
 - not done, needs your approval for a new dependency: generated API client (`openapi-typescript`), UI tests (`vitest`), upload screen.
 - open: unit tests take ~60 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile.

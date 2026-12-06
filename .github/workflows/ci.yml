@@ -28,8 +28,6 @@ jobs:
       - run: make lint
       - run: make test
       - run: make audit
-      # The stub run must not fall behind its saved baseline (the real runs stay local: they need models).
-      - run: make eval && make eval-gate A=2026-12-03-stub.json B=$(date -u +%F)-stub.json
 
   integration:
     runs-on: ubuntu-latest
