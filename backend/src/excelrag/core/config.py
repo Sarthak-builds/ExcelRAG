@@ -48,7 +48,6 @@ class Settings(BaseSettings):
     llm_max_calls: int = Field(default=10_000, ge=1)
     llm_max_tokens: int = Field(default=5_000_000, ge=1)
     pii_mode: Literal["off", "flag", "mask"] = "flag"
-    summarise_over_tokens: int = Field(default=30_000, ge=1000)
     sql_timeout_seconds: float = Field(default=5.0, gt=0)
     sql_memory_limit: str = "512MB"
     sql_max_rows: int = Field(default=1000, ge=1)

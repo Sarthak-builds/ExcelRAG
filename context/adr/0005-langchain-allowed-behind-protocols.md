@@ -18,4 +18,4 @@ Two limits keep the earlier reasons that still matter: the eval needs clear inpu
 
 ## Consequences
 - Any LangChain component can be replaced by our own function without changing callers, because callers see only the Protocol.
-- ADR-0003 still holds for LangGraph (orchestration only).
+- LangGraph for orchestration: see ADR-0009. We write no LangChain code yet; `langchain-core` is installed only as a dependency of `langgraph`.

@@ -29,7 +29,11 @@ def _answer(text: str, source: str, value: str) -> str:
 
 
 def _service(
-    llm: FakeLLM, tmp_path: Path, tables: bool = True, seen: list[SearchFilter] | None = None
+    llm: FakeLLM,
+    tmp_path: Path,
+    tables: bool = True,
+    seen: list[SearchFilter] | None = None,
+    router: Router | None = None,
 ) -> QueryService:
     hit = Hit(chunk_id="c1", workbook_id="w", workbook_name="Shop.xlsx", sheet="Sales",
               row_start=2, row_end=2, text=ROW_TEXT, score=0.0)  # fmt: skip
@@ -43,7 +47,9 @@ def _service(
             seen.append(user)
         return found
 
-    return QueryService(Router(None), retriever, AnswerService(retriever, llm), llm, permitted)
+    return QueryService(
+        router or Router(None), retriever, AnswerService(retriever, llm), llm, permitted
+    )
 
 
 async def test_aggregate_question_gets_the_exact_sql_number_and_cites_sql(tmp_path: Path) -> None:
@@ -136,7 +142,6 @@ async def test_tables_are_looked_up_with_the_users_filter(tmp_path: Path) -> Non
 async def test_out_of_scope_question_declines_without_any_search(tmp_path: Path) -> None:
     model = json.dumps({"route": "OUT_OF_SCOPE", "confidence": 0.95, "reason": "weather"})
     hit_llm = FakeLLM([model])
-    service = _service(hit_llm, tmp_path)
-    service._router = Router(hit_llm)
+    service = _service(hit_llm, tmp_path, router=Router(hit_llm))
     outcome = await service.answer("What is the weather in Indore?", USER)
     assert (outcome.result.declined, outcome.result.decline_reason) == (True, "out_of_scope")

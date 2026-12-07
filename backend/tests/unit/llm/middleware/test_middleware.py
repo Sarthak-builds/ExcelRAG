@@ -5,7 +5,6 @@ from pydantic import BaseModel
 
 from excelrag.core.errors import GuardrailError, LLMError, ModelLimitError, ReviewDeniedError
 from excelrag.llm.base import LLMResult, Message, Usage
-from excelrag.llm.fake import FakeLLM
 from excelrag.llm.middleware.fallback import FallbackLLM
 from excelrag.llm.middleware.guardrails import GuardedLLM
 from excelrag.llm.middleware.limit import LimitedLLM
@@ -13,7 +12,6 @@ from excelrag.llm.middleware.pii import PiiLLM
 from excelrag.llm.middleware.retry import RetryingLLM
 from excelrag.llm.middleware.review import AutoApproveGate, DenyAllGate, ReviewedLLM
 from excelrag.llm.middleware.stack import build_llm_stack
-from excelrag.llm.middleware.summarise import SummarisingLLM
 
 HELLO = [Message(role="user", content="hello")]
 GSTIN = "29ABCDE1234F1Z5"
@@ -87,15 +85,6 @@ async def test_review_blocks_bulk_personal_data_without_approval() -> None:
     with pytest.raises(ReviewDeniedError):
         await ReviewedLLM(Flaky(0), DenyAllGate(), max_pii=2).complete(bulk)
     assert (await ReviewedLLM(Flaky(0), AutoApproveGate(), max_pii=2).complete(bulk)).text == "ok"
-
-
-async def test_summarise_replaces_the_middle_turns_when_the_prompt_is_long() -> None:
-    inner = Flaky(0)
-    turns = [Message(role="user", content="x" * 400) for _ in range(5)]
-    await SummarisingLLM(inner, FakeLLM(["short"]), max_tokens=100).complete(turns)
-    sent = inner.seen[0]
-    assert len(sent) == 3
-    assert "short" in sent[1].content
 
 
 async def test_guardrails_refuse_an_empty_prompt_and_an_empty_reply() -> None:

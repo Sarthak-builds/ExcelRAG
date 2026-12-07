@@ -62,6 +62,10 @@ class LLMError(ExcelRagError):
     """The language-model service failed (network, limit, bad request)."""
 
 
+class GraphStateError(ExcelRagError):
+    """A graph node ran without the state it needs. This is a bug in the graph, not user input."""
+
+
 class ModelLimitError(LLMError):
     """A call budget (calls or tokens) is used up. Retrying does not help."""
 

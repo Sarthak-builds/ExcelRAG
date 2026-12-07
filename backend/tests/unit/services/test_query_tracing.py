@@ -32,7 +32,9 @@ ANSWER = json.dumps(
 )
 
 
-def _service(tmp_path: Path, content: bool = False) -> tuple[QueryService, InMemorySpanExporter]:
+def _service(
+    tmp_path: Path, content: bool = False, replies: list[str] | None = None
+) -> tuple[QueryService, InMemorySpanExporter]:
     exporter = InMemorySpanExporter()
     provider = TracerProvider()
     provider.add_span_processor(SimpleSpanProcessor(exporter))
@@ -60,7 +62,7 @@ def _service(tmp_path: Path, content: bool = False) -> tuple[QueryService, InMem
     retriever = Retriever(
         EMBEDDER, FakeVectorIndex(entries), FakeKeywordIndex(entries), tracing=tracing
     )
-    llm = FakeLLM([PLAN, ANSWER])
+    llm = FakeLLM(replies if replies is not None else [PLAN, ANSWER])
     tables = _tables(tmp_path, [["a", 100], ["b", 250]])
 
     async def tables_for(user: SearchFilter) -> list[TableInfo]:
@@ -122,19 +124,15 @@ async def test_question_text_is_in_the_query_span_redacted_when_content_is_on(
 
 
 async def test_search_spans_are_made_for_a_lookup_question(tmp_path: Path) -> None:
-    service, exporter = _service(tmp_path)
-    service._answers._llm = FakeLLM(
-        [
-            json.dumps(
-                {
-                    "answer": "100 [S1]",
-                    "declined": False,
-                    "decline_reason": None,
-                    "claims": [{"text": "t", "sources": ["S1"], "values": ["100"]}],
-                }
-            )
-        ]
+    lookup_answer = json.dumps(
+        {
+            "answer": "100 [S1]",
+            "declined": False,
+            "decline_reason": None,
+            "claims": [{"text": "t", "sources": ["S1"], "values": ["100"]}],
+        }
     )
+    service, exporter = _service(tmp_path, replies=[lookup_answer])
     await service.answer("Amount of INV/24-25/0001?", USER)
     names = {s.name for s in exporter.get_finished_spans()}
     assert {"retrieve", "retrieve.vector", "retrieve.bm25", "retrieve.rrf"} <= names

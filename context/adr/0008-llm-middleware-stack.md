@@ -6,14 +6,13 @@ status: accepted
 
 Every model call can fail, run long, cost too much or carry personal data. We handle each concern in one small class that wraps an `LLMClient` and is itself an `LLMClient`. `llm/middleware/stack.py` fixes the order, in one place.
 
-Outside to inside: guardrails → PII → human review → summarise → budget → fallback → retry → model.
+Outside to inside: guardrails → PII → human review → budget → fallback → retry → model.
 
 | class | job |
 |---|---|
 | `GuardedLLM` | refuse empty or too long prompts and empty replies (cheap checks; the verifier still checks facts) |
 | `PiiLLM` | `flag` (log count, default), `mask` (replace GSTIN, PAN, email, phone) or `off`; rules from `core/redact.py` |
 | `ReviewedLLM` | a prompt with many personal identifiers needs a person (`ReviewGate`); default gate denies |
-| `SummarisingLLM` | replace middle turns with a summary when the prompt is over the token limit |
 | `LimitedLLM` | a budget of calls and tokens per process; a spent budget is never retried |
 | `FallbackLLM` | use the backup model when the main model fails |
 | `RetryingLLM` | exponential backoff (delay × 2ⁿ) |
