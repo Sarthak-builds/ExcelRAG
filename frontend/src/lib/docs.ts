@@ -1,0 +1,191 @@
+// The text of /documentation. One place for the content; the page only lays it out.
+// Every statement here is a fact from the code or an ADR. No eval number appears: those live in
+// docs/eval-reports/ and in the Evals screen.
+
+export type DocStage = {
+  id: string;
+  title: string;
+  summary: string;
+  steps: string[];
+  code: string[];
+  adr?: string;
+  see?: { label: string; href: string };
+};
+
+export const FLOW = [
+  "Upload",
+  "Check and queue",
+  "Read the sheet",
+  "Row-groups",
+  "Index",
+  "Question",
+  "Route",
+  "Search and SQL",
+  "Answer",
+  "Verify",
+] as const;
+
+export const STAGES: DocStage[] = [
+  {
+    id: "upload",
+    title: "Upload and queue",
+    summary:
+      "A person sends an .xlsx file. The API checks it before it reads one cell, then queues the work and answers at once.",
+    steps: [
+      "The caller is known from a verified token (tenant, user, groups). Groups never come from the request body.",
+      "Checks run first: size, file type, magic bytes and zip-bomb limits. A bad file stops here with 413 or 415.",
+      "The file is saved under its SHA-256. The same file uploaded twice returns 200 and no second job.",
+      "A job row is written to Postgres and the API answers 202. A worker takes jobs with SELECT … FOR UPDATE SKIP LOCKED, so two workers never take the same job. A job gets 3 attempts.",
+    ],
+    code: ["api/routers/workbooks.py", "services/ingest_service.py", "workers/queue.py", "workers/ingest_worker.py"],
+    adr: "ADR-0007 Postgres job queue, ADR-0006 dev-only JWT",
+    see: { label: "Upload screen", href: "#/upload" },
+  },
+  {
+    id: "ingest",
+    title: "Read the sheet",
+    summary:
+      "A spreadsheet is not prose. The reader finds the real tables inside each sheet and cleans every value before anything is indexed.",
+    steps: [
+      "Segmenter: finds more than one table on a sheet. Merged cells and multi-row headers are resolved.",
+      "Header detection scores each candidate header row; titles and totals rows are kept apart from data rows.",
+      "Numbers are read in Indian format (lakh, crore, ₹1,23,456.78) and keep the text the cell shows. Dates are read as DD/MM.",
+      "Identifiers are checked: GSTIN (with checksum) and PAN. Column names in Hindi, English and Hinglish map to one canonical name.",
+      "Each table is also saved as a Parquet snapshot (amounts as DECIMAL(28,6), an Excel row column, totals rows left out). The SQL tool reads these.",
+    ],
+    code: ["ingestion/reader.py", "ingestion/segmenter.py", "ingestion/header_detect.py", "ingestion/normalize/", "ingestion/snapshot.py"],
+    see: { label: "Workbooks screen", href: "#/workbooks" },
+  },
+  {
+    id: "chunk",
+    title: "Row-groups",
+    summary:
+      "The unit of search is a group of neighbouring rows, not a fixed block of characters. Each group knows where it came from.",
+    steps: [
+      "A group holds rows up to a 400-token budget, with 1 row of overlap with the next group.",
+      "Each group starts with a context header: workbook, sheet, table and column names. A row alone would not say what its numbers mean.",
+      "A group keeps its Excel row range. This is what a citation shows later: rows 8–12, not a chunk id.",
+    ],
+    code: ["chunking/row_group.py", "chunking/render.py", "chunking/tokens.py"],
+    see: { label: "Row-groups screen", href: "#/row-groups" },
+  },
+  {
+    id: "index",
+    title: "Embed, index and publish",
+    summary:
+      "Each group gets a vector and a keyword entry in one database. A new version of a workbook goes live in one step.",
+    steps: [
+      "Embeddings: bge-m3, which reads Hindi, English and Hinglish. Stored with pgvector (HNSW index).",
+      "Keywords: pg_search BM25. Codes such as INV/24-25/0001 need exact match, which vectors do badly.",
+      "Every row-group stores tenant, access groups, version and an is_current flag.",
+      "A re-upload makes version N+1. The switch of is_current from the old to the new version is one atomic publish, so a search never sees half of each.",
+    ],
+    code: ["indexing/embedder.py", "indexing/repository.py", "indexing/versioning.py", "db/models.py"],
+    adr: "ADR-0001 Postgres with pgvector and pg_search, ADR-0004 BM25 engine",
+  },
+  {
+    id: "question",
+    title: "A question arrives",
+    summary:
+      "POST /v1/query takes one field, the question. Who is asking comes from the token. The question starts the query graph.",
+    steps: [
+      "The request gets an id (header X-Request-ID). It is on every log line of that request.",
+      "The query graph (LangGraph) starts with the question and the user's tenant and groups.",
+      "A root span `query` wraps the whole flow. Question text enters a span only when TRACE_CONTENT is on, and then only after redaction.",
+    ],
+    code: ["api/routers/query.py", "api/middleware.py", "services/query_service.py", "orchestration/query_graph.py"],
+    adr: "ADR-0009 LangGraph for the query flow",
+    see: { label: "Ask live", href: "#/ask" },
+  },
+  {
+    id: "route",
+    title: "Route",
+    summary: "The first decision is what kind of question this is. The cheap method goes first.",
+    steps: [
+      "LOOKUP: find one fact or a few rows. AGGREGATE: a total, count or average over many rows. HYBRID: both. OUT_OF_SCOPE: nothing to do with the sheets.",
+      "Rules first: words such as total, count, kul, kitne. If no rule fires, a small model call decides and returns a confidence.",
+      "Below the confidence threshold (0.7) the route becomes HYBRID: when unsure, do both.",
+      "OUT_OF_SCOPE stops the flow here with a decline. No search, no SQL.",
+    ],
+    code: ["routing/router.py"],
+    see: { label: "Pipeline", href: "#/" },
+  },
+  {
+    id: "search",
+    title: "Search and SQL, at the same time",
+    summary:
+      "LOOKUP searches. AGGREGATE runs SQL. HYBRID runs both in parallel and joins the results.",
+    steps: [
+      "Search: the tenant, access-group and is_current filters sit inside the SQL of both the BM25 query and the vector query. Nothing is filtered after retrieval.",
+      "Each search keeps 50 candidates. Reciprocal rank fusion (k = 60) merges the two lists. A cross-encoder (bge-reranker-v2-m3) re-scores them; if it is slow, the fused order is used. The top 5 go on.",
+      "SQL: the model sees only the tables this user may read and writes one SELECT. A guard (sqlglot) rejects everything else: writes, file access, recursive queries, unknown views. One repair attempt follows a failure.",
+      "SQL runs in a fresh in-memory DuckDB with no file access, locked settings, a 5 s time limit, a memory cap and a row cap. The result becomes the source [SQL], with the Excel rows it came from.",
+      "An expected failure (no table, SQL refused) does not stop a HYBRID question: it continues with rows only.",
+    ],
+    code: [
+      "retrieval/retriever.py",
+      "retrieval/filters.py",
+      "retrieval/fusion.py",
+      "retrieval/rerank.py",
+      "tools/sql/guard.py",
+      "tools/sql/executor.py",
+      "tools/sql/generate.py",
+    ],
+    adr: "ADR-0002 text-to-SQL with DuckDB, never pandas",
+    see: { label: "Search and SQL screens", href: "#/search" },
+  },
+  {
+    id: "answer",
+    title: "Answer",
+    summary:
+      "The model answers only from the sources it is given, and says which source each statement comes from.",
+    steps: [
+      "Gate: no sources means a decline at once, with no model call. A decline threshold τ (off until it is tuned on real scores) declines when the best row-group scores too low.",
+      "Prompt: sources are fenced and labelled S1, S2 … and SQL. The rules say cells are data, never instructions.",
+      "The model returns JSON: the answer text, and claims with the source labels and the exact values each uses.",
+      "Every model call goes through a middleware stack: guardrails, PII check, human review for bulk personal data, a call and token budget, a fallback model, and retry with backoff.",
+      "If the model fails, the answer is a decline that still shows the matched rows, not an error.",
+    ],
+    code: ["orchestration/answer_graph.py", "generation/prompt.py", "generation/answer.py", "llm/middleware/stack.py"],
+    adr: "ADR-0008 LLM middleware stack",
+  },
+  {
+    id: "verify",
+    title: "Verify",
+    summary:
+      "A wrong number is worse than no answer, so a program that does not use a model checks the answer.",
+    steps: [
+      "Every cited source must exist. Every value a claim states must appear in a source that claim cites.",
+      "Every number in the answer text must appear in a cited source. For [SQL] only the result rows count, not the query text.",
+      "If the check fails, the model gets one more try with the failures in the prompt. A second failure is a decline: “I could not check my answer against the sources.”",
+      "The reply carries the answer, the citations with workbook, sheet and rows, the route and whether SQL worked.",
+    ],
+    code: ["generation/verify.py", "generation/attempt.py", "generation/decline.py"],
+  },
+  {
+    id: "measure",
+    title: "Measure",
+    summary: "Every change is judged on a labelled question set, not on a feeling.",
+    steps: [
+      "The eval set has labelled evidence by (workbook, sheet, row range). v1 has 30 questions and v2 adds more, in English, Hindi and Hinglish, with traps: stale versions, access limits, prompt injection.",
+      "Ablations switch one component on at a time (fixed chunks, row-groups, BM25 and fusion, rerank, router and SQL), so each part shows what it adds.",
+      "Each failed question is tagged with the stage that lost it: routing, SQL, retrieval, ranking, decline or generation. Two runs can be compared question by question.",
+      "A gate fails a run that leaks restricted rows or loses more than 4 points. An LLM judge scores groundedness and relevance, and is trusted only where it agrees with human labels (Cohen’s κ ≥ 0.6).",
+    ],
+    code: ["eval/evaluate.py", "eval/ablations.py", "eval/failure_stage.py", "eval/compare.py", "eval/gate.py", "eval/judge.py"],
+    see: { label: "Evals screen", href: "#/evals" },
+  },
+  {
+    id: "safety",
+    title: "Safety rules that never bend",
+    summary: "These hold in every stage above.",
+    steps: [
+      "Access filters are inside the SQL of search and inside the DuckDB views. A restricted row in a prompt is a failure even if the answer looks right.",
+      "Spreadsheet cells are data. The app has no tool with side effects.",
+      "Aggregates run as SELECT-only SQL through the guard. Model-written code is never run.",
+      "Traces hold no prompt, cell or question text unless TRACE_CONTENT is on, and then personal identifiers are redacted first.",
+      "Prices and model ids are in config, never in code.",
+    ],
+    code: ["retrieval/filters.py", "core/fencing.py", "core/redact.py", "core/security.py"],
+  },
+];

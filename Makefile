@@ -1,7 +1,7 @@
 # Targets are added by the task that needs them (see context/feature-specs/).
 UV := uv run --directory backend
 
-.PHONY: graph eval-gate eval-compare setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration demo-data ui
+.PHONY: api-client ui-test graph eval-gate eval-compare setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration demo-data ui
 
 setup:
 	uv sync --directory backend
@@ -80,3 +80,11 @@ eval-gate:
 # Draws the query and answer graphs into docs/query-graph.md (Mermaid).
 graph:
 	$(UV) python -m excelrag.orchestration.diagram
+
+# The API contract -> frontend/openapi.json -> frontend/src/api/schema.d.ts (types are never written by hand).
+api-client:
+	$(UV) python -m excelrag.api.openapi
+	npm --prefix frontend run api:types
+
+ui-test:
+	npm --prefix frontend test

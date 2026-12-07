@@ -27,7 +27,7 @@ make eval                       # stub report; ABL=A0,A1,A2 for real retrieval
 ## Map
 - Query flow: two LangGraph graphs, drawn in [`docs/query-graph.md`](docs/query-graph.md) (`make graph`).
 - `backend/src/excelrag/` — one package per pipeline stage; layout in `context/architecture.md` §16.
-- `frontend/` — 8 screens that show each stage (Pipeline, Workbooks, Row-groups, Search, SQL tool, Evals, Ask, Raw files).
+- `frontend/` — 9 screens that show each stage (Pipeline, Workbooks, Row-groups, Search, SQL tool, Evals, Upload, Ask, Raw files), and `/documentation`: the whole workflow from file to answer (not in the menu).
 - `context/` — spec per phase, ADRs, glossary, progress tracker. Start with `context/progress-tracker.md`.
 
 ## Rules that keep it clean

@@ -1,0 +1,9 @@
+{
+  "rewrites": [{ "source": "/documentation", "destination": "/index.html" }],
+  "headers": [
+    {
+      "source": "/documentation",
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }]
+    }
+  ]
+}
