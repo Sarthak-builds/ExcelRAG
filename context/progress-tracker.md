@@ -3,14 +3,13 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 9 slice "LangGraph orchestration" (spec `09-langgraph-orchestration.md`, ADR-0009). Phases 0–8 and the Phase 7/9 docs work are merged (PR #12–#19).
-- branch: `phase/09-langgraph-orchestration` (from `main`)
-- built: `orchestration/` (state, answer_graph with the retry as an edge, query_graph with parallel retrieve ∥ sql and `answer_graph` as a subgraph, diagram); `generation/attempt.py` (the rules of one attempt); `QueryService` and `AnswerService` now call the graphs; `make graph` → `docs/query-graph.md`; `SummarisingLLM` removed; τ now also applies on the query path (when rows exist).
-- dependency added (approved 2026-12-07): `langgraph` (brings `langchain-core`, `langsmith`). We write no LangChain code. Never set `LANGSMITH_TRACING`.
-- verified: 605 unit tests, ruff, mypy --strict, pip-audit green. The old `QueryService` and tracing tests pass without change (only how they build the service changed).
-- not done: conversation memory (Postgres checkpointer; own task + approval); real A3/A4/answer evals (need key; reranker out of memory); τ value; A5; judge κ and labels; CI gate step (needs a committed baseline); generated API client, UI tests, upload screen (need `openapi-typescript`, `vitest` approval).
-- stale-doc candidates (not deleted; need your yes): `docs/project-bootstrap-prompt.md`, `docs/research/niche-selection.md`.
-- open: unit tests ~50 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile.
+- phase: 8 leftovers on `phase/08-frontend` (from `main`, after PR #20). Phases 0–9 slices merged through PR #20.
+- built: generated API client (`make api-client`: `openapi.json` → `src/api/schema.d.ts`; a unit test fails if the file is stale); typed client `src/api/client.ts` (Ask uses it); Upload screen (file, access groups, status polling); sample questions in Ask (from the labelled eval set, with route and language); `/documentation` page (11 stages from upload to verify; not in the menu; `noindex`; `vercel.json` rewrite); vitest (10 tests).
+- dependencies added (approved 2026-12-07): `openapi-typescript`, `vitest`. `typescript` pinned to ^5.9 (openapi-typescript needs the TS 5 API; TS 7 does not have it).
+- deleted: `docs/project-bootstrap-prompt.md`, `docs/research/niche-selection.md`.
+- verified: 613 backend unit tests, ruff, mypy --strict; frontend typecheck, build, 10 vitest tests; `/documentation`, Upload and Ask checked in a browser tab by script (no screenshot).
+- not done: frontend CI job (needs pinned `setup-node`); real A3/A4/answer evals (need key; reranker out of memory); τ value; A5; judge κ and labels; CI gate step (needs a committed baseline); conversation memory; Upload end-to-end against a running API (needs Postgres + worker).
+- open: unit tests ~50 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile; `src/lib/types.ts` holds hand-written types for the recorded demo files (not API types).
 
 ## Next
 1. you: review and merge this PR; then set `ANTHROPIC_API_KEY`, run `make eval ANSWERS=1 LIVE=1` and `make eval ABL=A4 LIVE=1`; then I run the τ sweep on those scores
@@ -43,7 +42,7 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 | 5 | generation + grounding | done; merged (PR #15); real answer eval open |
 | 6 | router + SQL tool | done; merged (PR #16); real A4 eval open |
 | 7 | observability + eval hardening | built 7.1–7.7 (PR #18 merged; τ and gate on this branch); real sweeps, A5, labels open |
-| 8 | frontend | demo UI merged (PR #17); upload screen, API client, tests open (need dependency approval) |
+| 8 | frontend | demo UI merged (PR #17); API client, upload screen, samples, /documentation, tests built (open PR) |
 | 9 | polish + extras | README, ADR-0008, architecture layout done; feedback → eval promotion not built |
 
 ## Session log (last 10 only; newest first)

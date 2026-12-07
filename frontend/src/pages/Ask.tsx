@@ -1,32 +1,12 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
+import { api } from "../api/client";
+import { SampleQuestions } from "../components/SampleQuestions";
 import { Badge, Section } from "../components/ui";
-
-type Source = { label: string; kind: string; workbook: string; sheet: string; row_start: number; row_end: number; version: number };
-type Reply = { answer: string; declined: boolean; decline_reason: string | null; sources: Source[]; route: string; sql_ok: boolean | null };
-
-async function ask(question: string): Promise<Reply> {
-  // Development login: the API signs a token for a demo user (only when ENV=dev).
-  const login = await fetch("/v1/dev/token", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ tenant_id: "eval", user_id: "eval-user-eval", email: "eval@eval.local", groups: ["finance"] }),
-  });
-  if (!login.ok) throw new Error("The API is not running, or it is not in dev mode. Start it with: make dev");
-  const { access_token } = (await login.json()) as { access_token: string };
-  const response = await fetch("/v1/query", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${access_token}` },
-    body: JSON.stringify({ question }),
-  });
-  if (response.status === 503) throw new Error("The API has no answer model: set ANTHROPIC_API_KEY and restart it.");
-  if (!response.ok) throw new Error(`The API answered ${response.status}.`);
-  return (await response.json()) as Reply;
-}
 
 export function AskPage() {
   const [question, setQuestion] = useState("What is the total taxable value of all GST sales invoices?");
-  const mutation = useMutation({ mutationFn: ask });
+  const mutation = useMutation({ mutationFn: (q: string) => api.ask(q) });
   const reply = mutation.data;
   return (
     <div>
@@ -44,6 +24,7 @@ export function AskPage() {
             {mutation.isPending ? "Asking…" : "Ask"}
           </button>
         </form>
+        <SampleQuestions onPick={setQuestion} />
         {mutation.error ? (
           <div role="alert" className="mt-4 border border-stop rounded-sm p-3 text-stop">
             <p className="font-medium">No answer.</p>
