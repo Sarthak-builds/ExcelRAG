@@ -76,10 +76,12 @@ Values are filled from eval runs only (`docs/eval-reports/`).
 | P1 | Incremental re-index by content hash | 3 |
 | P1 | Automatic failure-stage tagging | 7 |
 | P1 | Feedback → eval-set promotion | 9 |
+| P1 | Conversation memory (thread checkpoints, long-term preferences) | 10 |
+| P1 | Reasoning plan before SQL/search (A5) | 10 |
+| P1 | MCP server, read-only tools | 10 |
 | P2 | Data-quality report on upload | 9 |
 | P2 | Semantic cache with number/date guard | 9 |
 | P2 | Hinglish transliteration for BM25 | 9 |
-| P2 | MCP server | 9 |
 | P2 | Agentic multi-step route | 9 |
 | P2 | Embedding-model shadow index | 9 |
 | P2 | Connectors (Google Sheets, OneDrive, Tally) | v2 |
@@ -96,3 +98,4 @@ Cell values from `.xlsx`, `.xls`, `.csv`; English/Hindi/Hinglish; single region 
 - Charts and pivot tables as sources.
 - Scanned or image tables (no OCR).
 - Fine-tuning a model.
+- Formula dependency graphs (lineage) and period/entity filters at retrieval (decided 2026-12-08; see `docs/research/excel-rag-sources.md`).
