@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, isFinished } from "../api/client";
-import { Badge, Section } from "../components/ui";
+import { Badge, SubmitButton, Field, Notice, Section } from "../components/ui";
 
 const STEPS = ["queued", "processing", "ready"] as const;
 
@@ -49,28 +49,12 @@ export function UploadPage() {
               className="mt-1 block text-base text-ink"
             />
           </label>
-          <label className="text-sm text-ink-2">
-            Access groups (comma separated)
-            <input
-              value={groups}
-              onChange={(e) => setGroups(e.target.value)}
-              className="mt-1 block rounded-sm border border-rule bg-paper px-3 py-2 text-base text-ink"
-            />
-          </label>
-          <button
-            type="submit"
-            disabled={!file || upload.isPending}
-            className="rounded-sm bg-ink text-paper px-4 py-2 font-medium disabled:opacity-50"
-          >
+          <Field label="Access groups (comma separated)" value={groups} onChange={(e) => setGroups(e.target.value)} />
+          <SubmitButton type="submit" busy={upload.isPending} disabled={!file}>
             {upload.isPending ? "Uploading…" : "Upload"}
-          </button>
+          </SubmitButton>
         </form>
-        {upload.error ? (
-          <div role="alert" className="mt-4 border border-stop rounded-sm p-3 text-stop">
-            <p className="font-medium">Upload failed.</p>
-            <p className="text-sm">{upload.error.message}</p>
-          </div>
-        ) : null}
+        {upload.error ? <Notice title="Upload failed.">{upload.error.message}</Notice> : null}
       </Section>
       {current ? (
         <Section title="Progress" note="Queued, then processing, then ready.">

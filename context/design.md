@@ -17,7 +17,7 @@ Source of truth for the UI tokens. The values live in `frontend/src/styles/index
 | rule | #C9D9CB | ledger lines, borders |
 | ink | #18214D | text, primary button |
 | ink-2 | #48527A | secondary text |
-| ink-3 | #747DA0 | tertiary text, step numbers |
+| ink-3 | #5F688C | tertiary text, step numbers |
 | mark | #F0BE2F | the evidence highlight |
 | ok | #2A7753 | passed, allowed |
 | stop | #B0372B | blocked, declined, error |
@@ -40,6 +40,7 @@ Radius 2 px everywhere (paper has corners, not pills). No shadows: separation co
 Left spine (240 px) with the pipeline order, content up to 1152 px. Under 768 px the spine becomes a top strip.
 
 ## Components
+Base parts are shadcn/ui (Radix + class-variance-authority), copied into `frontend/src/components/kit/` and themed with the tokens above: Button, Input, Select, Badge, Alert. Screens use them through `components/ui.tsx`. No default shadcn colours, radius or shadow.
 ### Citation chip
 `[S1]` or `[SQL]` in the answer; the list below names workbook, sheet and rows.
 ### Sheet preview (highlighted rows)

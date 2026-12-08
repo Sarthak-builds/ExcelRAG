@@ -11,7 +11,7 @@
   --rule: #c9d9cb;
   --ink: #18214d;
   --ink-2: #48527a;
-  --ink-3: #747da0;
+  --ink-3: #5f688c;
   --mark: #f0be2f; /* turmeric: the evidence the answer stands on */
   --mark-wash: rgb(240 190 47 / 0.28);
   --ok: #2a7753;
@@ -83,6 +83,8 @@ body {
 h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; margin: 0; }
 
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
+button, a, select, input { transition: background-color 120ms, border-color 120ms, color 120ms; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
 /* The highlighter: used only for rows that hold the answer. */
 .mark { background: linear-gradient(transparent 12%, var(--mark-wash) 12% 92%, transparent 92%); }
