@@ -119,12 +119,12 @@ export function HomePage() {
 
   return (
     <div>
-      <h1 className="text-4xl md:text-5xl max-w-3xl leading-tight">A spreadsheet question, answered from the rows that prove it.</h1>
+      <h1 className="text-4xl md:text-5xl max-w-3xl leading-[1.1] text-balance">A spreadsheet question, answered from the rows that prove it.</h1>
       <p className="mt-3 max-w-2xl text-ink-2">
         Pick a question. Below is what the pipeline did with it, recorded from a real run on synthetic GST, inventory and ledger
         workbooks: the route, the three searches, and the SQL tool.
       </p>
-      <div className="flex flex-wrap gap-10 mt-6 mb-8">
+      <div className="flex flex-wrap gap-x-10 gap-y-4 mt-6 mb-8 border-y border-rule bg-paper py-4">
         <Stat value={questions.data?.length ?? "…"} label="eval questions" />
         <Stat value={info.data?.workbooks.length ?? "…"} label="workbooks parsed" />
         <Stat value={chunks ?? "…"} label="row-groups indexed" />

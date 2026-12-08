@@ -12,11 +12,13 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 - open: unit tests ~50 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile; `src/lib/types.ts` holds hand-written types for the recorded demo files (not API types).
 
 ## Next
+0. spec 10 (memory, reasoning plan, MCP server) is a DRAFT in `feature-specs/10-agentic-layer.md`: you decide the 4 open questions, then I write ADR-0010 and plan the build
 1. you: review and merge this PR; then set `ANTHROPIC_API_KEY`, run `make eval ANSWERS=1 LIVE=1` and `make eval ABL=A4 LIVE=1`; then I run the τ sweep on those scores
 2. you: approve `openapi-typescript` and `vitest` (Phase 8 leftovers)
 3. you: label 50 answers for the judge κ
 
 ## Decisions
+- outside sources checked (2026-12-08): design matches; formula lineage and period filters left out on purpose; note in `docs/research/excel-rag-sources.md`.
 - learning mode: every task is `AI` (2026-12-03). CLAUDE.md §6.3 changed; specs 00–03 headings updated.
 - spec 01 grilled (2026-12-03): eval set v1 = 30 questions; no Faker; `openpyxl` + dev-only `pandas` approved; see the spec's Decisions section.
 - testing scope: integration tests re-enabled for Phase 3 (testcontainers, `make test-int`, CI job) (2026-12-04).
