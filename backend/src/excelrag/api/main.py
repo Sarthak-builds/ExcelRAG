@@ -6,7 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.api.middleware import RequestContextMiddleware
-from excelrag.api.routers import dev_auth, health, query, workbooks
+from excelrag.api.routers import dev_auth, health, memories, query, workbooks
 from excelrag.core.config import Settings
 from excelrag.core.errors import (
     FileRejectedError,
@@ -15,6 +15,7 @@ from excelrag.core.errors import (
     InvalidTokenError,
     LLMError,
     ModelLimitError,
+    PreferenceRejectedError,
     ReviewDeniedError,
     ThreadNotFoundError,
     UnsupportedFileError,
@@ -24,6 +25,7 @@ from excelrag.core.logging import configure_logging
 from excelrag.core.telemetry import build_tracing, instrument_app
 from excelrag.db.health import DatabaseCheck, PostgresDatabaseCheck
 from excelrag.db.session import create_engine, create_session_factory
+from excelrag.orchestration.preferences import PreferenceStore, postgres_preferences
 from excelrag.orchestration.thread import postgres_thread_memory
 from excelrag.services.conversation_service import ConversationService
 from excelrag.services.ingest_service import IngestService
@@ -63,6 +65,7 @@ def _register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ModelLimitError, too_many)  # before its parent, LLMError
     app.add_exception_handler(GuardrailError, refused)
     app.add_exception_handler(ReviewDeniedError, refused)
+    app.add_exception_handler(PreferenceRejectedError, refused)
     app.add_exception_handler(LLMError, bad_gateway)
     app.add_exception_handler(InvalidTokenError, unauthorized)
     app.add_exception_handler(ForbiddenGroupsError, forbidden)
@@ -79,6 +82,7 @@ def create_app(
     ingest_service: IngestService | None = None,
     query_service: QueryService | None = None,
     conversation_service: ConversationService | None = None,
+    preferences: PreferenceStore | None = None,
     lifespan: Lifespan | None = None,
 ) -> FastAPI:
     """App factory: tests build their own app with fakes instead of a shared global."""
@@ -90,9 +94,11 @@ def create_app(
     app.state.ingest_service = ingest_service
     app.state.query_service = query_service
     app.state.conversation_service = conversation_service
+    app.state.preferences = preferences
     app.include_router(health.router)
     app.include_router(workbooks.router)
     app.include_router(query.router)
+    app.include_router(memories.router)
     if settings is not None and settings.env == "dev":
         app.include_router(dev_auth.router)
     _register_error_handlers(app)
@@ -116,8 +122,11 @@ def build_app() -> FastAPI:
             yield
             return
         url = settings.database_url.get_secret_value()
-        async with postgres_thread_memory(url) as memory:
-            app.state.conversation_service = ConversationService(query_service, memory, memory_llm)
+        async with postgres_thread_memory(url) as memory, postgres_preferences(url) as likes:
+            app.state.preferences = likes
+            app.state.conversation_service = ConversationService(
+                query_service, memory, likes, memory_llm
+            )
             yield
 
     app = create_app(

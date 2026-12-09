@@ -8,6 +8,7 @@ from excelrag.llm.base import LLMClient
 from excelrag.memory.rewrite import standalone_question
 from excelrag.memory.turn import Turn
 from excelrag.memory.window import add_turn
+from excelrag.orchestration.preferences import PreferenceStore
 from excelrag.orchestration.thread import ThreadMemory
 from excelrag.retrieval.filters import SearchFilter
 from excelrag.services.query_service import QueryOutcome
@@ -27,8 +28,19 @@ class ConversationService:
     the query graph, then write the turn back. Memory is best effort: it never blocks an answer
     (`standalone_question` and `add_turn` fall back when the model fails)."""
 
-    def __init__(self, answers: Answerer, memory: ThreadMemory, llm: LLMClient) -> None:
-        self._answers, self._memory, self._llm = answers, memory, llm
+    def __init__(
+        self,
+        answers: Answerer,
+        memory: ThreadMemory,
+        preferences: PreferenceStore,
+        llm: LLMClient,
+    ) -> None:
+        self._answers, self._memory, self._preferences, self._llm = (
+            answers,
+            memory,
+            preferences,
+            llm,
+        )
 
     async def ask(
         self, question: str, identity: Identity, thread_id: str | None = None
@@ -37,7 +49,8 @@ class ConversationService:
         thread_id = thread_id or await self._memory.create(owner)
         thread = await self._memory.load(thread_id, owner)  # 404 for a foreign thread
         user = SearchFilter(tenant_id=identity.tenant_id, groups=identity.groups)
-        standalone = await standalone_question(self._llm, question, thread)
+        saved = await self._preferences.list(identity.tenant_id, identity.user_id)
+        standalone = await standalone_question(self._llm, question, thread, [p.text for p in saved])
         outcome = await self._answers.answer(standalone, user)
         turn = Turn(
             question=question,

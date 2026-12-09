@@ -8,6 +8,7 @@ from excelrag.core.config import Settings
 from excelrag.core.errors import InvalidTokenError
 from excelrag.core.security import Identity, verify_token
 from excelrag.db.health import DatabaseCheck
+from excelrag.orchestration.preferences import PreferenceStore
 from excelrag.services.conversation_service import ConversationService
 from excelrag.services.ingest_service import IngestService
 from excelrag.services.query_service import QueryService
@@ -47,6 +48,11 @@ def get_conversation_service(request: Request) -> ConversationService | None:
     """None when no thread store is set up: /v1/query then answers without memory."""
     service: ConversationService | None = request.app.state.conversation_service
     return service
+
+
+def get_preferences(request: Request) -> PreferenceStore | None:
+    store: PreferenceStore | None = request.app.state.preferences
+    return store
 
 
 def get_identity(

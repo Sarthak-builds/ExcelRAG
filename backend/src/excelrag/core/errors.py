@@ -101,3 +101,7 @@ class SqlGenerationError(ExcelRagError):
 class ThreadNotFoundError(ExcelRagError):
     """No such thread for this user. The same error covers "unknown" and "someone else's",
     so a caller cannot find out which thread ids exist."""
+
+
+class PreferenceRejectedError(ExcelRagError):
+    """A preference was refused: empty, too long, too many, or it holds personal identifiers."""

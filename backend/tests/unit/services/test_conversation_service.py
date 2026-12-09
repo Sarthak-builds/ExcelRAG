@@ -2,12 +2,14 @@ import json
 
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.store.memory import InMemoryStore
 
 from excelrag.core.errors import ThreadNotFoundError
 from excelrag.core.security import Identity
 from excelrag.generation.prompt import PromptSource
 from excelrag.generation.result import AnswerResult
 from excelrag.llm.fake import FakeLLM
+from excelrag.orchestration.preferences import PreferenceStore
 from excelrag.orchestration.thread import ThreadMemory
 from excelrag.retrieval.filters import SearchFilter
 from excelrag.routing.router import RouteDecision
@@ -41,7 +43,10 @@ class _Answers:
 
 def _service(replies: list[str]) -> tuple[ConversationService, _Answers, ThreadMemory]:
     answers, memory = _Answers(), ThreadMemory(InMemorySaver())
-    return ConversationService(answers, memory, FakeLLM(replies)), answers, memory
+    service = ConversationService(
+        answers, memory, PreferenceStore(InMemoryStore()), FakeLLM(replies)
+    )
+    return service, answers, memory
 
 
 async def test_new_thread_is_made_when_no_thread_id_is_given() -> None:
@@ -88,3 +93,20 @@ async def test_forget_removes_thread_when_owner_asks() -> None:
     await service.forget(first.thread_id, ALICE)
     with pytest.raises(ThreadNotFoundError):
         await service.ask("q", ALICE, first.thread_id)
+
+
+async def test_saved_preference_reaches_the_rewrite_when_thread_is_new() -> None:
+    seen: list[str] = []
+
+    class _Spy(FakeLLM):
+        async def complete(self, messages, schema=None):  # type: ignore[no-untyped-def]
+            seen.append(messages[-1].content)
+            return await super().complete(messages, schema)
+
+    answers, memory = _Answers(), ThreadMemory(InMemorySaver())
+    likes = PreferenceStore(InMemoryStore())
+    await likes.add("t1", "alice", "My financial year starts in April")
+    llm = _Spy([json.dumps({"question": "total sales for FY from April"})])
+    await ConversationService(answers, memory, likes, llm).ask("total sales this year?", ALICE)
+    assert "financial year starts in April" in seen[0]
+    assert answers.questions == ["total sales for FY from April"]
