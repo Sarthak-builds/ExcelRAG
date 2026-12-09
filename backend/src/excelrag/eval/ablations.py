@@ -3,6 +3,7 @@ from typing import Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.core.errors import RerankFallbackError
 from excelrag.eval.baseline_store import BaselineVectorIndex
 from excelrag.eval.evidence import EvidenceRef
 from excelrag.eval.pipeline import Pipeline, PipelineResult, User
@@ -11,7 +12,7 @@ from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import Hit, KeywordIndex, VectorIndex
 from excelrag.retrieval.keyword import PostgresKeywordIndex
 from excelrag.retrieval.rerank import Reranker
-from excelrag.retrieval.retriever import Retriever, RetrieverConfig
+from excelrag.retrieval.retriever import RetrievalResult, Retriever, RetrieverConfig
 from excelrag.retrieval.vector import PostgresVectorIndex
 
 Ablation = Literal["A0", "A1", "A2", "A3"]
@@ -52,6 +53,13 @@ def key_function(ablation: Ablation, keys: Mapping[str, str]) -> Callable[[str],
     return (lambda w: w) if ablation == "A0" else (lambda w: keys[w])
 
 
+def ensure_reranked(ablation: Ablation, found: RetrievalResult) -> None:
+    """A3 means "with the reranker". A search that fell back to the fused order is not A3, and a
+    report that says it is would be wrong, so the run stops (raise RERANK_TIMEOUT_SECONDS)."""
+    if ablation == "A3" and found.rerank_fallback:
+        raise RerankFallbackError("the reranker timed out or failed; raise RERANK_TIMEOUT_SECONDS")
+
+
 def build_pipeline(
     ablation: Ablation,
     *,
@@ -77,6 +85,7 @@ def build_pipeline(
         found = await retriever.search(
             question, SearchFilter(tenant_id=tenant_id, groups=user.groups)
         )
+        ensure_reranked(ablation, found)
         return PipelineResult(stages={n: evidence_refs(h, key_of) for n, h in found.stages.items()})
 
     return pipeline

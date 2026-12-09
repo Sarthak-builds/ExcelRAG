@@ -86,6 +86,13 @@ class QueryNodes:
         except SqlGenerationError as error:
             log.warning("sql_failed", error=str(error))
             return {"sql_tried": True, "sql_reason": reasons.SQL_FAILED}
+        if outcome.result.is_empty:
+            # "The total is NULL" would pass the verifier. Declining is the honest answer.
+            return {
+                "sql_tried": True,
+                "sql_reason": reasons.NO_MATCHING_ROWS,
+                "usage": add_usage(state.usage, outcome.usage),
+            }
         return {"sql_tried": True, "sql": outcome}
 
     def assemble(self, state: QueryState) -> Update:
@@ -102,9 +109,7 @@ class QueryNodes:
             "usage": add_usage(state.usage, state.sql.usage) if state.sql else state.usage,
         }
         if state.route is not None and state.route.route == "AGGREGATE" and not sources:
-            no_tables = state.sql_reason == reasons.NO_TABLES
-            reason = reasons.NO_TABLES if no_tables else reasons.SQL_FAILED
-            update["result"] = reasons.decline(reason)
+            update["result"] = reasons.decline(state.sql_reason or reasons.SQL_FAILED)
         return update
 
 

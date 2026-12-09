@@ -157,7 +157,7 @@ def _low_stock_bulk(data: SynthData) -> list[Question]:
                     "multi_row",
                     f"Which SKUs in the {warehouse} warehouse are below their reorder level?",
                     evidence=[sku_ref(i) for i in low],
-                    answer=", ".join(data.skus[i].code for i in low),
+                    answer="; ".join(data.skus[i].code for i in low),
                     answer_type="list",
                 )
             )

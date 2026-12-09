@@ -34,6 +34,8 @@ class Settings(BaseSettings):
     bm25_codes_boost: float = Field(default=3.0, gt=0)  # tuned in Phase 7
     retrieval_stage_size: int = Field(default=50, ge=1)
     retrieval_final_k: int = Field(default=5, ge=1)
+    # A CPU needs more than 5 s for 50 candidates; a timeout makes search use the fused order.
+    rerank_timeout_seconds: float = Field(default=5.0, gt=0)
     # The answer model. The key comes from the environment only and is never logged.
     llm_model: str = "claude-sonnet-5-5"
     llm_provider: Literal["anthropic", "google"] = "anthropic"  # one provider at a time

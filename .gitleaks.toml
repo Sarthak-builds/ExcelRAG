@@ -1,0 +1,10 @@
+title = "ExcelRAG gitleaks config"
+
+[extend]
+useDefault = true
+
+# Each line of the recorded replies starts with a SHA-256 of the prompt as its lookup key.
+# The key looks like an API key to the generic rule. It is a hash, not a secret.
+[allowlist]
+description = "SHA-256 cache keys in recorded model replies"
+paths = ['''data/eval/replies/.*\.jsonl''']

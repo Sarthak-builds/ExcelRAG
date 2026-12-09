@@ -15,7 +15,9 @@ from excelrag.eval.evaluate import evaluate
 from excelrag.eval.loader import EVAL_TENANT, LoadedCorpus, load_corpus
 from excelrag.eval.query_pipeline import build_query_pipeline
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
+from excelrag.llm.base import LLMClient
 from excelrag.llm.factory import build_client
+from excelrag.llm.middleware.retry import RetryingLLM
 from excelrag.llm.pricing import load_pricing
 from excelrag.llm.replay import ReplayLLM
 from excelrag.retrieval.rerank import CrossEncoderReranker
@@ -23,7 +25,7 @@ from excelrag.retrieval.retriever import RetrieverConfig
 from excelrag.routing.router import Router
 from excelrag.services.answer_service import AnswerService
 from excelrag.services.query_service import QueryService
-from excelrag.services.query_wiring import sql_limits, tables_lookup
+from excelrag.services.query_wiring import retriever_config, sql_limits, tables_lookup
 
 KEYS_FILE = SYNTH_OUT_DIR / "eval_corpus.json"  # which workbook id is which file (gitignored)
 ANSWER_LABEL = "A3-answer"
@@ -38,6 +40,20 @@ class _Context:
     reranker: CrossEncoderReranker
     config: RetrieverConfig
     corpus: LoadedCorpus
+
+
+# A provider can answer "high demand" (503) or "slow down" (429) for a while. A live eval run makes
+# many calls, so it waits and tries again (2, 4, 8, 16, 32 s) instead of losing the whole run.
+LIVE_RETRY_ATTEMPTS = 6
+LIVE_RETRY_DELAY_SECONDS = 2.0
+
+
+def live_client(settings: Settings) -> LLMClient:
+    """The real model for a `--live` run, with retry and backoff. No key: the run stops."""
+    client = build_client(settings, settings.llm_model)
+    if client is None:
+        raise SystemExit("--live needs the API key of LLM_PROVIDER in the environment")
+    return RetryingLLM(client, LIVE_RETRY_ATTEMPTS, LIVE_RETRY_DELAY_SECONDS)
 
 
 async def _context(reuse: bool) -> _Context:
@@ -64,9 +80,7 @@ async def _context(reuse: bool) -> _Context:
         sessions=sessions,
         embedder=embedder,
         reranker=CrossEncoderReranker(settings.rerank_model, settings.model_cache_dir),
-        config=RetrieverConfig(
-            stage_size=settings.retrieval_stage_size, final_k=settings.retrieval_final_k
-        ),
+        config=retriever_config(settings),
         corpus=corpus,
     )
 
@@ -108,9 +122,7 @@ async def run_answers(reuse: bool, live: bool) -> None:
     settings = ctx.settings
     inner = None
     if live:
-        inner = build_client(settings, settings.llm_model)
-        if inner is None:
-            raise SystemExit("--live needs the API key of LLM_PROVIDER in the environment")
+        inner = live_client(settings)
     llm = ReplayLLM(EVAL_REPLIES_DIR / f"{ANSWER_LABEL}.jsonl", settings.llm_model, inner=inner)
     retriever = build_retriever(
         "A3",
@@ -146,9 +158,7 @@ async def run_query(reuse: bool, live: bool, plan: bool = False) -> None:
     settings = ctx.settings
     inner = None
     if live:
-        inner = build_client(settings, settings.llm_model)
-        if inner is None:
-            raise SystemExit("--live needs the API key of LLM_PROVIDER in the environment")
+        inner = live_client(settings)
     llm = ReplayLLM(EVAL_REPLIES_DIR / f"{label}.jsonl", settings.llm_model, inner=inner)
     retriever = build_retriever(
         "A3",

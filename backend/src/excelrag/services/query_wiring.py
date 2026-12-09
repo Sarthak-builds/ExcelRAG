@@ -37,6 +37,15 @@ def tables_lookup(sessions: async_sessionmaker[AsyncSession]) -> TablesFor:
     return tables_for
 
 
+def retriever_config(settings: Settings) -> RetrieverConfig:
+    """The one place the search settings become a `RetrieverConfig` (API, MCP server and eval)."""
+    return RetrieverConfig(
+        stage_size=settings.retrieval_stage_size,
+        final_k=settings.retrieval_final_k,
+        rerank_timeout_seconds=settings.rerank_timeout_seconds,
+    )
+
+
 def build_retriever(
     settings: Settings, sessions: async_sessionmaker[AsyncSession], tracing: Tracing | None = None
 ) -> Retriever:
@@ -49,9 +58,7 @@ def build_retriever(
         PostgresVectorIndex(sessions),
         PostgresKeywordIndex(sessions, settings.bm25_codes_boost),
         CrossEncoderReranker(settings.rerank_model, settings.model_cache_dir),
-        RetrieverConfig(
-            stage_size=settings.retrieval_stage_size, final_k=settings.retrieval_final_k
-        ),
+        retriever_config(settings),
         tracing,
     )
 

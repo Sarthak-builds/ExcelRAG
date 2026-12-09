@@ -33,7 +33,7 @@ Details: `architecture.md` §1.
 
 ## 5. Commands
 Most targets exist after spec 00. Update this list when the Makefile changes.
-- Setup: `uv sync --directory backend` · `cp .env.example .env`. Model: `LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY`, or `LLM_PROVIDER=google` + `GOOGLE_API_KEY` + `LLM_MODEL=<gemini id>` (prices unknown for Gemini until added to `llm/pricing.toml`).
+- Setup: `uv sync --directory backend` · `cp .env.example .env`. Model: `LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY`, or `LLM_PROVIDER=google` + `GOOGLE_API_KEY` + `LLM_MODEL=<gemini id>` (prices unknown for Gemini until added to `llm/pricing.toml`). On a CPU set `RERANK_TIMEOUT_SECONDS=180` (default 5 s is too short; an A3 run stops with `RerankFallbackError` if the reranker falls back) and a small `RERANK_MODEL` such as `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` if RAM is short.
 - Run stack: `make dev` (Postgres + API + worker; Docker running, root `.env` needed) → API docs at http://localhost:8000/docs · stop: `make down`
 - Run API only: `uv run --directory backend uvicorn --factory excelrag.api.main:build_app --reload`
 - Run worker on the host: `make worker`

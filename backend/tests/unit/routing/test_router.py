@@ -71,3 +71,24 @@ async def test_route_is_hybrid_when_the_model_reply_is_not_valid() -> None:
     assert (
         await Router(FakeLLM(["no idea"])).route("Which warehouse keeps cement?")
     ).route == "HYBRID"
+
+
+async def test_route_is_left_to_the_model_when_question_names_one_row_with_which() -> None:
+    question = "Which SKU is Steel Bolt M8 in the Mumbai warehouse with 431 units?"
+    decision = await Router(FakeLLM([_model("LOOKUP", 0.95)])).route(question)
+    assert (decision.route, decision.source) == ("LOOKUP", "model")
+
+
+@pytest.mark.parametrize(
+    "question",
+    [
+        "List the invoices whose buyer GSTIN fails the checksum.",
+        "Which SKUs have stock below their reorder level?",
+        "List the Cement Bag 50kg SKUs in the Indore warehouse.",
+        "Show all invoices above 50000.",
+    ],
+)
+async def test_route_is_hybrid_when_question_asks_for_a_set_of_rows(question: str) -> None:
+    model_says_lookup = FakeLLM([_model("LOOKUP", 0.95)])
+    decision = await Router(model_says_lookup).route(question)
+    assert (decision.route, decision.source) == ("HYBRID", "rules")

@@ -65,3 +65,12 @@ def test_write_all_writes_workbooks_and_question_file(tmp_path: Path) -> None:
     lines = questions_path.read_text(encoding="utf-8").splitlines()
     assert len(lines) == 30
     assert "वाउचर" in lines[5]  # Hindi stays readable in the file
+
+
+def test_list_answers_are_separated_by_semicolons_when_the_question_expects_a_list() -> None:
+    # `answer_matches` splits a list on ";". A comma list is read as one item and never matches.
+    questions = build_questions(build_data(SynthConfig()))
+
+    lists = [q for q in questions if q.answer_type == "list"]
+    assert lists
+    assert all("," not in (q.expected_answer or "") for q in lists)

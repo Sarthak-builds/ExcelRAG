@@ -105,3 +105,8 @@ class ThreadNotFoundError(ExcelRagError):
 
 class PreferenceRejectedError(ExcelRagError):
     """A preference was refused: empty, too long, too many, or it holds personal identifiers."""
+
+
+class RerankFallbackError(ExcelRagError):
+    """An A3 eval query did not use the reranker (it was too slow or it failed). The result would
+    be the fused order under the name "reranked", so the run stops instead of writing a report."""
