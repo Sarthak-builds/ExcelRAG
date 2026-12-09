@@ -16,6 +16,13 @@ _LATIN = re.compile(
     r"|overall|kul|kitne|kitni sankhya)\b",
     re.IGNORECASE,
 )
+# A question for a set of rows ("list ...", "below ...") needs a filter over a whole table. Search
+# returns text matches and cannot compare columns, so these questions also run the SQL tool.
+_SET_OF_ROWS = re.compile(
+    r"\b(list|show all|all the|which \w+ (have|are)|below|above|fails?"
+    r"|more than|less than)\b",
+    re.IGNORECASE,
+)
 _DEVANAGARI = ("कुल", "औसत", "कितने", "गिनती", "सबसे")  # words without a word edge: substring match
 
 _PROMPT = (
@@ -47,6 +54,8 @@ class Router:
             return RouteDecision(route="AGGREGATE", confidence=0.85, reason="aggregation word")
         if has_codes:
             return RouteDecision(route="LOOKUP", confidence=0.9, reason="an exact code")
+        if _SET_OF_ROWS.search(question):
+            return RouteDecision(route="HYBRID", confidence=0.8, reason="a set of rows")
         return await self._ask_model(question)
 
     async def _ask_model(self, question: str) -> RouteDecision:
