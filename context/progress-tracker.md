@@ -5,8 +5,9 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Now
 - phase: 10 (agentic layer) on `phase/10-agentic-layer`, from `main` after PR #22. Phases 0–9 merged; spec 10 built, not merged.
 - built (spec 10): thread memory (LangGraph checkpoint thread, owner check, last 6 turns + summary), follow-up rewrite, preferences (LangGraph Store, no PII), optional plan step (`PLAN_ENABLED`, off), read-only MCP server over stdio or HTTP (4 tools; the caller is checked on every call), `make purge-threads` (30-day expiry), A5 harness (`make eval ABL=A5`), API (`thread_id`, `/v1/threads`, `/v1/memories`), Ask screen with a conversation and a Preferences panel, `/documentation` stages for memory, plan and MCP.
-- dependencies added (approved 2026-12-09): `langgraph-checkpoint-postgres`, `mcp`; earlier (2026-12-08): `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`.
-- verified: 673 backend unit tests, ruff, mypy --strict; frontend typecheck, build, 14 vitest tests.
+- model provider: `LLM_PROVIDER=google` works (Gemini client `llm/google_client.py`, factory `llm/factory.py`); one structured call checked live with `gemini-3.5-flash-lite` (older Gemini ids were refused by the API). Gemini has no price in `pricing.toml`, so its cost shows as unknown.
+- dependencies added (approved 2026-12-09): `google-genai`, `langgraph-checkpoint-postgres`, `mcp`; earlier (2026-12-08): `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`.
+- verified: 686 backend unit tests, ruff, mypy --strict; frontend typecheck, build, 14 vitest tests.
 - not done: two integration tests (thread survival after restart, purge; written, Docker was off); follow-up eval set (no labelled follow-up questions yet); frontend CI job (needs pinned `setup-node`); real A3/A4/A5/answer evals (need key; reranker out of memory); τ value; judge κ and labels; CI gate step (needs a committed baseline); Upload end-to-end against a running API.
 - open: unit tests ~55 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile; `src/lib/types.ts` holds hand-written types for the recorded demo files (not API types).
 

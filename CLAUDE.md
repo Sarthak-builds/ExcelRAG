@@ -25,7 +25,7 @@ Do not load `docs/learning/` (my personal notes).
 ## 4. Stack
 - Python 3.12, uv, FastAPI, Pydantic v2, SQLAlchemy 2 async, Alembic
 - Postgres 16 (ParadeDB): pgvector ≥ 0.8 HNSW + pg_search BM25
-- bge-m3 embeddings, bge-reranker-v2-m3; LLM via own `LLMClient` (Claude default, model IDs from env)
+- bge-m3 embeddings, bge-reranker-v2-m3; LLM via own `LLMClient` (Claude default; Gemini via `LLM_PROVIDER=google`; model IDs from env)
 - DuckDB + sqlglot (aggregates); LangGraph (query + answer graphs, thread memory, ADR-0009/0010; no LangChain code); MCP server (`mcp` SDK, read-only)
 - Ragas; OpenTelemetry → Langfuse
 - React 18 + Vite + TS, TanStack Query/Table, Tailwind + shadcn/ui
@@ -33,7 +33,7 @@ Details: `architecture.md` §1.
 
 ## 5. Commands
 Most targets exist after spec 00. Update this list when the Makefile changes.
-- Setup: `uv sync --directory backend` · `cp .env.example .env`
+- Setup: `uv sync --directory backend` · `cp .env.example .env`. Model: `LLM_PROVIDER=anthropic` + `ANTHROPIC_API_KEY`, or `LLM_PROVIDER=google` + `GOOGLE_API_KEY` + `LLM_MODEL=<gemini id>` (prices unknown for Gemini until added to `llm/pricing.toml`).
 - Run stack: `make dev` (Postgres + API + worker; Docker running, root `.env` needed) → API docs at http://localhost:8000/docs · stop: `make down`
 - Run API only: `uv run --directory backend uvicorn --factory excelrag.api.main:build_app --reload`
 - Run worker on the host: `make worker`
@@ -45,7 +45,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Format: `make fmt`
 - Dependency audit: `make audit` (pip-audit; CI runs it)
 - Inspect a workbook: `uv run --directory backend excelrag inspect <file>` (schema cards as text)
-- Data + eval: `make synth` (workbooks + `data/eval/questions.v1.jsonl`) · `make eval` (stub pipeline; report in `docs/eval-reports/`). Real retrieval: `make eval ABL=A0,A1,A2,A3` or `ABL=all` (needs Postgres, `make synth`, models). Router + SQL: `make eval ABL=A4`; plan step on: `make eval ABL=A5`. MCP server: `EXCELRAG_MCP_TOKEN=<jwt> uv run --directory backend python -m excelrag.mcp_server` (stdio) or `… -m excelrag.mcp_server --http --port 8765` (a JWT on each request). Delete idle conversations: `make purge-threads`. Answers: `make eval ANSWERS=1` (replays `data/eval/replies/`; `LIVE=1` calls the model, needs `ANTHROPIC_API_KEY`). CI gate: `make eval-gate A=<baseline.json> B=<run.json>` · `make eval-compare A=<run> B=<run>`
+- Data + eval: `make synth` (workbooks + `data/eval/questions.v1.jsonl`) · `make eval` (stub pipeline; report in `docs/eval-reports/`). Real retrieval: `make eval ABL=A0,A1,A2,A3` or `ABL=all` (needs Postgres, `make synth`, models). Router + SQL: `make eval ABL=A4`; plan step on: `make eval ABL=A5`. MCP server: `EXCELRAG_MCP_TOKEN=<jwt> uv run --directory backend python -m excelrag.mcp_server` (stdio) or `… -m excelrag.mcp_server --http --port 8765` (a JWT on each request). Delete idle conversations: `make purge-threads`. Answers: `make eval ANSWERS=1` (replays `data/eval/replies/`; `LIVE=1` calls the model, needs the key of `LLM_PROVIDER`). CI gate: `make eval-gate A=<baseline.json> B=<run.json>` · `make eval-compare A=<run> B=<run>`
 - Migrations: `make migrate` · new: `make migration m="message"`
 - Windows: install GNU make first (`winget install ezwinports.make`).
 

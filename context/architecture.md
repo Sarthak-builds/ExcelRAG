@@ -434,7 +434,7 @@ ExcelRAG/
 │  ├─ tools/sql/      catalog, context, generate, guard, executor, render, provenance
 │  ├─ retrieval/      filters (access filter, one place), vector, keyword, fusion, rerank, retriever, index (Protocols + fakes)
 │  ├─ generation/     prompt, answer, verify (the grounding check), decline (reasons + messages), result
-│  ├─ llm/            base (Protocol), anthropic_client, fake, replay, pricing(.toml), size
+│  ├─ llm/            base (Protocol), anthropic_client, google_client, factory (the one place that picks the provider), fake, replay, pricing(.toml), size
 │  │  └─ middleware/  retry, fallback, limit, pii, review, guardrails, stack (the order)
 │  ├─ indexing/       embedder, records, repository, versioning
 │  ├─ chunking/       render, row_group, tokens, workbook

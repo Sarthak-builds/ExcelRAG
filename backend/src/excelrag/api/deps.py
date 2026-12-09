@@ -39,7 +39,7 @@ def get_ingest_service(request: Request) -> IngestService:
 
 def get_query_service(request: Request) -> QueryService:
     service: QueryService | None = request.app.state.query_service
-    if service is None:  # no model is configured (for example no ANTHROPIC_API_KEY)
+    if service is None:  # no model is configured (no API key for LLM_PROVIDER)
         raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "no answer model is configured")
     return service
 

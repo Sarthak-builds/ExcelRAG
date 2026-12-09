@@ -34,7 +34,7 @@ def main(argv: list[str] | None = None) -> None:
     settings = Settings()
     sql_llm = build_sql_llm(settings)
     if sql_llm is None:
-        sys.exit("Set ANTHROPIC_API_KEY: run_sql needs a model.")
+        sys.exit("Set the API key of LLM_PROVIDER: run_sql needs a model.")
     user_for: UserProvider
     if args.http:
         user_for = request_user
