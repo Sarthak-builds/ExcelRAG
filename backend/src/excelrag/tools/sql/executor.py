@@ -21,6 +21,12 @@ class SqlResult(BaseModel):
     truncated: bool = False  # more rows existed than `max_rows`
     views: list[str] = []  # the views the query read (set by the caller)
 
+    @property
+    def is_empty(self) -> bool:
+        """No rows, or only NULL cells: SUM or AVG over no rows. It is "no data", not an answer.
+        A COUNT of 0 is not empty: zero is a real value."""
+        return all(cell is None for row in self.rows for cell in row)
+
 
 def _open(tables: Sequence[TableInfo], limits: SqlLimits) -> duckdb.DuckDBPyConnection:
     connection = duckdb.connect(":memory:", config={"memory_limit": limits.memory_limit})

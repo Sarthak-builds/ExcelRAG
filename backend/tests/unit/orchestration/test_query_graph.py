@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 from excelrag.core.tracing import Tracing
 from excelrag.generation import decline as reasons
@@ -11,6 +12,7 @@ from excelrag.retrieval.index import FakeKeywordIndex, FakeVectorIndex
 from excelrag.retrieval.retriever import RetrievalResult, Retriever
 from excelrag.routing.router import Router
 from excelrag.tools.sql.catalog import TableInfo
+from tests.unit.tools.test_executor import _tables
 
 USER = SearchFilter(tenant_id="acme", groups=["finance"])
 
@@ -83,3 +85,54 @@ async def test_out_of_scope_question_declines_without_search_or_sql() -> None:
     assert (run.retriever.searches, run.tables_calls, run.answered) == (0, 0, 0)
     assert final.result is not None
     assert final.result.decline_reason == "out_of_scope"
+
+
+async def test_aggregate_question_declines_when_the_sql_finds_no_matching_rows(
+    tmp_path: Path,
+) -> None:
+    # SUM over no rows is NULL. "The total is NULL" is not an answer: the data has none.
+    plan = json.dumps(
+        {"sql": "SELECT SUM(amount) FROM shop__sales WHERE amount > 9999", "tables_used": []}
+    )
+    tables = _tables(tmp_path, [["a", 100], ["b", 250]])
+
+    async def tables_for(user: SearchFilter) -> list[TableInfo]:
+        return tables
+
+    def answer(state: QueryState) -> Update:
+        raise AssertionError("no row matched: the answer step must not run")
+
+    nodes = QueryNodes(
+        Router(None), CountingRetriever(), FakeLLM([plan]), tables_for, None, Tracing()
+    )
+    graph = build_query_graph(nodes, answer)
+    final = QueryState.model_validate(
+        await graph.ainvoke(QueryState(question="What is the total amount?", user=USER))
+    )
+    assert final.result is not None
+    assert final.result.decline_reason == "no_matching_rows"
+
+
+async def test_aggregate_question_is_answered_when_the_count_is_zero(tmp_path: Path) -> None:
+    # COUNT over no rows is 0, a real answer: only an all-NULL result means "no data".
+    plan = json.dumps(
+        {"sql": "SELECT COUNT(*) FROM shop__sales WHERE amount > 9999", "tables_used": []}
+    )
+    tables = _tables(tmp_path, [["a", 100]])
+
+    async def tables_for(user: SearchFilter) -> list[TableInfo]:
+        return tables
+
+    def answer(state: QueryState) -> Update:
+        return {"result": reasons.decline("stub")}
+
+    nodes = QueryNodes(
+        Router(None), CountingRetriever(), FakeLLM([plan]), tables_for, None, Tracing()
+    )
+    final = QueryState.model_validate(
+        await build_query_graph(nodes, answer).ainvoke(
+            QueryState(question="How many invoices are above 9999?", user=USER)
+        )
+    )
+    assert final.sql is not None
+    assert final.sql.result.rows == [[0]]

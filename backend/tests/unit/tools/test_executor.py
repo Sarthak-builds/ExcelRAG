@@ -88,3 +88,12 @@ def test_execute_sets_the_memory_cap_from_the_limits(tmp_path: Path) -> None:
         "SELECT current_setting('memory_limit')", tables, SqlLimits(memory_limit="64MB")
     )
     assert "MiB" in str(result.rows[0][0])
+
+
+def test_result_is_empty_when_it_has_no_rows_or_only_null_cells() -> None:
+    from excelrag.tools.sql.executor import SqlResult
+
+    assert SqlResult(sql="s", columns=["a"], rows=[]).is_empty
+    assert SqlResult(sql="s", columns=["a"], rows=[[None]]).is_empty
+    assert not SqlResult(sql="s", columns=["a"], rows=[[0]]).is_empty
+    assert not SqlResult(sql="s", columns=["a", "b"], rows=[[None, 3]]).is_empty
