@@ -26,7 +26,7 @@ Do not load `docs/learning/` (my personal notes).
 - Python 3.12, uv, FastAPI, Pydantic v2, SQLAlchemy 2 async, Alembic
 - Postgres 16 (ParadeDB): pgvector ≥ 0.8 HNSW + pg_search BM25
 - bge-m3 embeddings, bge-reranker-v2-m3; LLM via own `LLMClient` (Claude default, model IDs from env)
-- DuckDB + sqlglot (aggregates); LangGraph (query + answer graphs, ADR-0009; no LangChain code)
+- DuckDB + sqlglot (aggregates); LangGraph (query + answer graphs, thread memory, ADR-0009/0010; no LangChain code); MCP server (`mcp` SDK, read-only)
 - Ragas; OpenTelemetry → Langfuse
 - React 18 + Vite + TS, TanStack Query/Table, Tailwind + shadcn/ui
 Details: `architecture.md` §1.
@@ -45,7 +45,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Format: `make fmt`
 - Dependency audit: `make audit` (pip-audit; CI runs it)
 - Inspect a workbook: `uv run --directory backend excelrag inspect <file>` (schema cards as text)
-- Data + eval: `make synth` (workbooks + `data/eval/questions.v1.jsonl`) · `make eval` (stub pipeline; report in `docs/eval-reports/`). Real retrieval: `make eval ABL=A0,A1,A2,A3` or `ABL=all` (needs Postgres, `make synth`, models). Router + SQL: `make eval ABL=A4`. Answers: `make eval ANSWERS=1` (replays `data/eval/replies/`; `LIVE=1` calls the model, needs `ANTHROPIC_API_KEY`). CI gate: `make eval-gate A=<baseline.json> B=<run.json>` · `make eval-compare A=<run> B=<run>`
+- Data + eval: `make synth` (workbooks + `data/eval/questions.v1.jsonl`) · `make eval` (stub pipeline; report in `docs/eval-reports/`). Real retrieval: `make eval ABL=A0,A1,A2,A3` or `ABL=all` (needs Postgres, `make synth`, models). Router + SQL: `make eval ABL=A4`; plan step on: `make eval ABL=A5`. MCP server: `EXCELRAG_MCP_TOKEN=<jwt> uv run --directory backend python -m excelrag.mcp_server`. Answers: `make eval ANSWERS=1` (replays `data/eval/replies/`; `LIVE=1` calls the model, needs `ANTHROPIC_API_KEY`). CI gate: `make eval-gate A=<baseline.json> B=<run.json>` · `make eval-compare A=<run> B=<run>`
 - Migrations: `make migrate` · new: `make migration m="message"`
 - Windows: install GNU make first (`winget install ezwinports.make`).
 

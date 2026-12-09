@@ -3,16 +3,15 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 8 leftovers on `phase/08-frontend` (from `main`, after PR #20). Phases 0–9 slices merged through PR #20.
-- built: generated API client (`make api-client`: `openapi.json` → `src/api/schema.d.ts`; a unit test fails if the file is stale); typed client `src/api/client.ts` (Ask uses it); Upload screen (file, access groups, status polling); sample questions in Ask (from the labelled eval set, with route and language); `/documentation` page (11 stages from upload to verify; not in the menu; `noindex`; `vercel.json` rewrite); vitest (10 tests).
-- dependencies added (approved 2026-12-07): `openapi-typescript`, `vitest`. `typescript` pinned to ^5.9 (openapi-typescript needs the TS 5 API; TS 7 does not have it).
-- deleted: `docs/project-bootstrap-prompt.md`, `docs/research/niche-selection.md`.
-- verified: 613 backend unit tests, ruff, mypy --strict; frontend typecheck, build, 10 vitest tests; `/documentation`, Upload and Ask checked in a browser tab by script (no screenshot).
-- not done: frontend CI job (needs pinned `setup-node`); real A3/A4/answer evals (need key; reranker out of memory); τ value; A5; judge κ and labels; CI gate step (needs a committed baseline); conversation memory; Upload end-to-end against a running API (needs Postgres + worker).
-- open: unit tests ~50 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile; `src/lib/types.ts` holds hand-written types for the recorded demo files (not API types).
+- phase: 10 (agentic layer) on `phase/10-agentic-layer`, from `main` after PR #22. Phases 0–9 merged; spec 10 built, not merged.
+- built (spec 10): thread memory (LangGraph checkpoint thread, owner check, last 6 turns + summary), follow-up rewrite, preferences (LangGraph Store, no PII), optional plan step (`PLAN_ENABLED`, off), read-only MCP server over stdio (4 tools), A5 harness (`make eval ABL=A5`), API (`thread_id`, `/v1/threads`, `/v1/memories`), Ask screen with a conversation and a Preferences panel, `/documentation` stages for memory, plan and MCP.
+- dependencies added (approved 2026-12-09): `langgraph-checkpoint-postgres`, `mcp`; earlier (2026-12-08): `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`.
+- verified: 664 backend unit tests, ruff, mypy --strict; frontend typecheck, build, 14 vitest tests.
+- not done: integration test of thread survival after restart (written; Docker was off); 30-day thread expiry job; MCP over HTTP; follow-up eval set; frontend CI job (needs pinned `setup-node`); real A3/A4/A5/answer evals (need key; reranker out of memory); τ value; judge κ and labels; CI gate step (needs a committed baseline); Upload end-to-end against a running API.
+- open: unit tests ~55 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile; `src/lib/types.ts` holds hand-written types for the recorded demo files (not API types).
 
 ## Next
-0. spec 10 (memory, reasoning plan, MCP server) is a DRAFT in `feature-specs/10-agentic-layer.md`: you decide the 4 open questions, then I write ADR-0010 and plan the build
+0. spec 10 is built on `phase/10-agentic-layer` (ADR-0010 accepted). You: start Docker and run `tests/integration/test_thread_memory.py`; then review and merge
 1. you: review and merge this PR; then set `ANTHROPIC_API_KEY`, run `make eval ANSWERS=1 LIVE=1` and `make eval ABL=A4 LIVE=1`; then I run the τ sweep on those scores
 2. you: approve `openapi-typescript` and `vitest` (Phase 8 leftovers)
 3. you: label 50 answers for the judge κ

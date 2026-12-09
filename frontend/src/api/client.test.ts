@@ -9,13 +9,14 @@ function fakeFetch(routes: Record<string, { status: number; body?: unknown }>) {
   const fn = (async (url: RequestInfo | URL, init?: RequestInit) => {
     calls.push({ url: String(url), init });
     const route = routes[String(url)] ?? { status: 404 };
-    return new Response(JSON.stringify(route.body ?? {}), { status: route.status });
+    // A 204 answer has no body by definition: the Response constructor refuses one.
+    return new Response(route.status === 204 ? null : JSON.stringify(route.body ?? {}), { status: route.status });
   }) as typeof fetch;
   return { fn, calls };
 }
 
 const TOKEN = { "/v1/dev/token": { status: 200, body: { access_token: "t0k" } } };
-const REPLY = { answer: "A", declined: false, decline_reason: null, sources: [], regenerated: false, route: "LOOKUP", sql_ok: null };
+const REPLY = { answer: "A", declined: false, decline_reason: null, sources: [], regenerated: false, route: "LOOKUP", sql_ok: null, thread_id: null };
 
 describe("api client", () => {
   it("sends the question with the token and returns the reply", async () => {
@@ -53,6 +54,43 @@ describe("api client", () => {
     const error = await createClient(fn).upload(new File(["x"], "a.txt"), []).catch((e: unknown) => e);
     expect(error).toBeInstanceOf(ApiError);
     expect((error as ApiError).message).toBe(messageFor(415));
+  });
+});
+
+describe("memory", () => {
+  it("sends the thread id with a follow-up question", async () => {
+    const { fn, calls } = fakeFetch({ ...TOKEN, "/v1/query": { status: 200, body: { ...REPLY, thread_id: "th1" } } });
+    const reply = await createClient(fn).ask("and for April?", "th1");
+    expect(reply.thread_id).toBe("th1");
+    expect(JSON.parse(String(calls.find((c) => c.url === "/v1/query")?.init?.body))).toEqual({
+      question: "and for April?",
+      thread_id: "th1",
+    });
+  });
+
+  it("deletes a thread", async () => {
+    const { fn, calls } = fakeFetch({ ...TOKEN, "/v1/threads/th1": { status: 204 } });
+    await createClient(fn).forgetThread("th1");
+    expect(calls.find((c) => c.url === "/v1/threads/th1")?.init?.method).toBe("DELETE");
+  });
+
+  it("adds, lists and deletes a preference", async () => {
+    const { fn, calls } = fakeFetch({
+      ...TOKEN,
+      "/v1/memories": { status: 200, body: [{ key: "k1", text: "FY starts in April" }] },
+      "/v1/memories/k1": { status: 204 },
+    });
+    const client = createClient(fn);
+    expect((await client.preferences()).map((p) => p.text)).toEqual(["FY starts in April"]);
+    await client.addPreference("FY starts in April");
+    await client.deletePreference("k1");
+    const methods = calls.filter((c) => c.url.startsWith("/v1/memories")).map((c) => c.init?.method ?? "GET");
+    expect(methods).toEqual(["GET", "POST", "DELETE"]);
+  });
+
+  it("explains a refused preference", async () => {
+    const { fn } = fakeFetch({ ...TOKEN, "/v1/memories": { status: 422 } });
+    await expect(createClient(fn).addPreference("27AAPFU0939F1ZV")).rejects.toThrow(/safety check/);
   });
 });
 
