@@ -36,7 +36,9 @@ class Settings(BaseSettings):
     retrieval_final_k: int = Field(default=5, ge=1)
     # The answer model. The key comes from the environment only and is never logged.
     llm_model: str = "claude-sonnet-5-5"
+    llm_provider: Literal["anthropic", "google"] = "anthropic"  # one provider at a time
     anthropic_api_key: SecretStr | None = None
+    google_api_key: SecretStr | None = None
     router_model: str | None = None  # a smaller model for routing; None = the answer model
     router_threshold: float = Field(default=0.7, ge=0, le=1)
     # τ: decline when the best source scores below it. None = off until the sweep (eval/sweeps.py)
@@ -64,10 +66,17 @@ class Settings(BaseSettings):
     # Dev-only token signing (ADR-0006). `prod` must set its own.
     jwt_secret: SecretStr = SecretStr(_DEV_JWT_SECRET)
 
-    @field_validator("anthropic_api_key", mode="before")
+    @field_validator("anthropic_api_key", "google_api_key", mode="before")
     @classmethod
     def _empty_key_is_no_key(cls, value: object) -> object:
         return None if value == "" else value  # compose passes an empty string when unset
+
+    @model_validator(mode="after")
+    def _model_matches_provider(self) -> "Settings":
+        # A Claude model id sent to Gemini is a setup mistake: fail at start, not at the first call.
+        if self.llm_provider == "google" and self.llm_model.startswith("claude"):
+            raise ValueError("LLM_PROVIDER=google needs LLM_MODEL set to a Gemini model id")
+        return self
 
     @model_validator(mode="after")
     def _prod_needs_own_jwt_secret(self) -> "Settings":

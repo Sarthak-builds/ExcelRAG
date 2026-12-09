@@ -20,6 +20,7 @@ Metrics live only in `docs/eval-reports/`. This README quotes none.
 make setup && make synth        # data
 make ui                         # the demo UI on http://127.0.0.1:5173 (recorded data, no server)
 make dev                        # Postgres + API + worker (Docker)
+# model: ANTHROPIC_API_KEY, or LLM_PROVIDER=google + GOOGLE_API_KEY + LLM_MODEL=<gemini id> in .env
 make test && make lint          # 600+ unit tests, ruff, mypy --strict
 make eval                       # stub report; ABL=A0,A1,A2 for real retrieval
 uv run --directory backend python -m excelrag.mcp_server   # MCP server (stdio, needs EXCELRAG_MCP_TOKEN; or --http)

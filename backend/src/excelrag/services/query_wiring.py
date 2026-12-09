@@ -3,8 +3,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from excelrag.core.config import Settings
 from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
-from excelrag.llm.anthropic_client import AnthropicClient
 from excelrag.llm.base import LLMClient
+from excelrag.llm.factory import build_client
 from excelrag.llm.middleware.stack import StackConfig, build_llm_stack
 from excelrag.llm.pricing import load_pricing
 from excelrag.orchestration.query_graph import TablesFor
@@ -58,13 +58,15 @@ def build_retriever(
 
 def build_sql_llm(settings: Settings) -> LLMClient | None:
     """The answer model behind the full middleware stack. None when no API key is set."""
-    if settings.anthropic_api_key is None:
+    main = build_client(settings, settings.llm_model)
+    if main is None:
         return None
+    fallback = (
+        build_client(settings, settings.llm_fallback_model) if settings.llm_fallback_model else None
+    )
     return build_llm_stack(
-        AnthropicClient(settings.anthropic_api_key, settings.llm_model),
-        AnthropicClient(settings.anthropic_api_key, settings.llm_fallback_model)
-        if settings.llm_fallback_model
-        else None,
+        main,
+        fallback,
         config=StackConfig(
             retry_attempts=settings.llm_retry_attempts,
             max_calls=settings.llm_max_calls,
@@ -80,13 +82,11 @@ def build_query_service(
     """The full pipeline: router, search, SQL tool, answer. None when no API key is set: the API
     then answers 503 on /v1/query and everything else still works."""
     llm = build_sql_llm(settings)
-    if llm is None or settings.anthropic_api_key is None:
+    # The router may use a smaller model (its own config key); the default is the answer model.
+    router_llm = build_client(settings, settings.router_model or settings.llm_model, max_tokens=256)
+    if llm is None or router_llm is None:
         return None
     retriever = build_retriever(settings, sessions, tracing)
-    # The router may use a smaller model (its own config key); the default is the answer model.
-    router_llm = AnthropicClient(
-        settings.anthropic_api_key, settings.router_model or settings.llm_model, max_tokens=256
-    )
     answers = AnswerService(
         retriever,
         llm,
@@ -110,8 +110,4 @@ def build_query_service(
 
 def build_memory_llm(settings: Settings) -> LLMClient | None:
     """The small model that rewrites follow-ups and summarises old turns. None without a key."""
-    if settings.anthropic_api_key is None:
-        return None
-    return AnthropicClient(
-        settings.anthropic_api_key, settings.router_model or settings.llm_model, max_tokens=512
-    )
+    return build_client(settings, settings.router_model or settings.llm_model, max_tokens=512)

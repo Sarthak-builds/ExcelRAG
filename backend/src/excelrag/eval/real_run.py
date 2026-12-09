@@ -15,7 +15,7 @@ from excelrag.eval.evaluate import evaluate
 from excelrag.eval.loader import EVAL_TENANT, LoadedCorpus, load_corpus
 from excelrag.eval.query_pipeline import build_query_pipeline
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
-from excelrag.llm.anthropic_client import AnthropicClient
+from excelrag.llm.factory import build_client
 from excelrag.llm.pricing import load_pricing
 from excelrag.llm.replay import ReplayLLM
 from excelrag.retrieval.rerank import CrossEncoderReranker
@@ -103,14 +103,14 @@ async def run_ablations(names: list[Ablation], reuse: bool) -> None:
 
 async def run_answers(reuse: bool, live: bool) -> None:
     """A3 retrieval plus generation. Replies are replayed from a committed file; `live` calls
-    the real model for prompts not yet recorded (needs ANTHROPIC_API_KEY)."""
+    the real model for prompts not yet recorded (needs the API key of LLM_PROVIDER)."""
     ctx = await _context(reuse)
     settings = ctx.settings
     inner = None
     if live:
-        if settings.anthropic_api_key is None:
-            raise SystemExit("--live needs ANTHROPIC_API_KEY in the environment")
-        inner = AnthropicClient(settings.anthropic_api_key, settings.llm_model)
+        inner = build_client(settings, settings.llm_model)
+        if inner is None:
+            raise SystemExit("--live needs the API key of LLM_PROVIDER in the environment")
     llm = ReplayLLM(EVAL_REPLIES_DIR / f"{ANSWER_LABEL}.jsonl", settings.llm_model, inner=inner)
     retriever = build_retriever(
         "A3",
@@ -146,9 +146,9 @@ async def run_query(reuse: bool, live: bool, plan: bool = False) -> None:
     settings = ctx.settings
     inner = None
     if live:
-        if settings.anthropic_api_key is None:
-            raise SystemExit("--live needs ANTHROPIC_API_KEY in the environment")
-        inner = AnthropicClient(settings.anthropic_api_key, settings.llm_model)
+        inner = build_client(settings, settings.llm_model)
+        if inner is None:
+            raise SystemExit("--live needs the API key of LLM_PROVIDER in the environment")
     llm = ReplayLLM(EVAL_REPLIES_DIR / f"{label}.jsonl", settings.llm_model, inner=inner)
     retriever = build_retriever(
         "A3",
