@@ -8,11 +8,13 @@ from langgraph.graph.state import CompiledStateGraph
 from excelrag.core.errors import GraphStateError, SqlGenerationError
 from excelrag.core.tracing import Tracing
 from excelrag.generation import decline as reasons
+from excelrag.generation.attempt import add_usage
 from excelrag.generation.prompt import to_sources
 from excelrag.llm.base import LLMClient
 from excelrag.orchestration.state import QueryState, Update
 from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.retriever import FINAL_STAGE, Retriever
+from excelrag.routing.plan import make_plan
 from excelrag.routing.router import Router
 from excelrag.tools.sql.catalog import TableInfo
 from excelrag.tools.sql.executor import SqlLimits
@@ -36,13 +38,26 @@ class QueryNodes:
         tables_for: TablesFor,
         limits: SqlLimits | None,
         tracing: Tracing,
+        plan_enabled: bool = False,
     ) -> None:
         self._router, self._retriever, self._sql_llm = router, retriever, sql_llm
         self._tables_for, self._limits, self._tracing = tables_for, limits, tracing
+        self.plan_enabled = plan_enabled
 
     async def route(self, state: QueryState) -> Update:
         with self._tracing.span("route"):
             return {"route": await self._router.route(state.question)}
+
+    async def plan(self, state: QueryState) -> Update:
+        """One planning call for a question that needs SQL. A failed plan is no plan: the flow goes
+        on without it. The plan is a hint for the SQL tool and a span; it is never a source."""
+        if state.user is None:
+            raise GraphStateError("a plan needs a user")
+        with self._tracing.span("plan"):
+            plan, usage = await make_plan(
+                self._sql_llm, state.question, await self._tables_for(state.user)
+            )
+        return {"plan": plan, "usage": add_usage(state.usage, usage)}
 
     def decline_scope(self, state: QueryState) -> Update:
         return {"result": reasons.decline(reasons.OUT_OF_SCOPE)}
@@ -61,7 +76,12 @@ class QueryNodes:
             return {"sql_tried": True, "sql_reason": reasons.NO_TABLES}
         try:
             outcome = await run_sql_tool(
-                self._sql_llm, state.question, tables, self._limits, self._tracing
+                self._sql_llm,
+                state.question,
+                tables,
+                self._limits,
+                self._tracing,
+                state.plan.as_text() if state.plan else "",
             )
         except SqlGenerationError as error:
             log.warning("sql_failed", error=str(error))
@@ -79,7 +99,7 @@ class QueryNodes:
             "sources": sources,
             # τ judges row-groups only when no SQL result stands beside them (architecture §10.3)
             "top_score": final[0].score if final and state.sql is None else None,
-            "usage": state.sql.usage if state.sql is not None else state.usage,
+            "usage": add_usage(state.usage, state.sql.usage) if state.sql else state.usage,
         }
         if state.route is not None and state.route.route == "AGGREGATE" and not sources:
             no_tables = state.sql_reason == reasons.NO_TABLES
@@ -100,6 +120,14 @@ def _branches(state: QueryState) -> Sequence[Branch]:
     return ["retrieve", "sql"]
 
 
+def _after_route_with_plan(
+    state: QueryState,
+) -> Sequence[Literal["plan", "decline_scope", "retrieve", "sql"]]:
+    """With planning on, a question that needs SQL is planned first; other routes are as before."""
+    route = state.route.route if state.route else "HYBRID"
+    return ["plan"] if route in ("AGGREGATE", "HYBRID") else _branches(state)
+
+
 def _after_assemble(state: QueryState) -> Literal["answer", "__end__"]:
     return "__end__" if state.result is not None else "answer"
 
@@ -112,10 +140,14 @@ def build_query_graph(
     graph.add_node("decline_scope", nodes.decline_scope)
     graph.add_node("retrieve", nodes.retrieve)
     graph.add_node("sql", nodes.sql)
+    graph.add_node("plan", nodes.plan)
     graph.add_node("assemble", nodes.assemble)
     graph.add_node("answer", answer_graph)  # a subgraph: the retry loop lives there
     graph.add_edge(START, "route")
-    graph.add_conditional_edges("route", _branches)
+    graph.add_conditional_edges(
+        "route", _after_route_with_plan if nodes.plan_enabled else _branches
+    )
+    graph.add_conditional_edges("plan", _branches)  # the plan feeds the same branches
     # Both branches start in the same step, so `assemble` runs once, after the slower one.
     graph.add_edge("retrieve", "assemble")
     graph.add_edge("sql", "assemble")

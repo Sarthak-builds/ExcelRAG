@@ -35,9 +35,12 @@ class QueryService:
         tables_for: TablesFor,
         limits: SqlLimits | None = None,
         tracing: Tracing | None = None,
+        plan_enabled: bool = False,
     ) -> None:
         self._tracing = tracing or Tracing()
-        nodes = QueryNodes(router, retriever, sql_llm, tables_for, limits, self._tracing)
+        nodes = QueryNodes(
+            router, retriever, sql_llm, tables_for, limits, self._tracing, plan_enabled
+        )
         self._graph: Any = build_query_graph(nodes, answers.graph)
 
     async def answer(self, question: str, user: SearchFilter) -> QueryOutcome:

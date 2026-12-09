@@ -16,7 +16,7 @@ Reasons: the flow has real graph shape (branches, a join, a loop). A graph makes
 - Nothing outside `orchestration/` imports `langgraph` or `langchain_core`. The public result stays `QueryOutcome`.
 - We import no LangChain class. `langchain-core` and `langsmith` come in as dependencies of `langgraph`. `langsmith` sends data only when `LANGSMITH_TRACING` is set; it must stay unset (prompts are private). Spans stay in our own `Tracing` wrapper.
 - Security filters stay in our SQL (CLAUDE.md §10). No node filters after retrieval.
-- No conversation memory yet. When it comes (a Postgres checkpointer) it is its own task and own approval.
+- Conversation memory is ADR-0010 (a Postgres checkpointer, kept outside `QueryState`).
 
 ## Considered
 - Plain function (the code before this ADR): simple, but the loop and the branches are hidden in Python control flow, and the project would show no orchestration skill. Rejected by the owner.

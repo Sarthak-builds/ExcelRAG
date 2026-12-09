@@ -22,10 +22,11 @@ make ui                         # the demo UI on http://127.0.0.1:5173 (recorded
 make dev                        # Postgres + API + worker (Docker)
 make test && make lint          # 600+ unit tests, ruff, mypy --strict
 make eval                       # stub report; ABL=A0,A1,A2 for real retrieval
+uv run --directory backend python -m excelrag.mcp_server   # MCP server (stdio, needs EXCELRAG_MCP_TOKEN; or --http)
 ```
 
 ## Map
-- Query flow: two LangGraph graphs, drawn in [`docs/query-graph.md`](docs/query-graph.md) (`make graph`).
+- Query flow: two LangGraph graphs, drawn in [`docs/query-graph.md`](docs/query-graph.md) (`make graph`). Around them: thread memory and preferences, an optional plan step, and a read-only MCP server (ADR-0010).
 - `backend/src/excelrag/` — one package per pipeline stage; layout in `context/architecture.md` §16.
 - `frontend/` — 9 screens that show each stage (Pipeline, Workbooks, Row-groups, Search, SQL tool, Evals, Upload, Ask, Raw files), and `/documentation`: the whole workflow from file to answer (not in the menu).
 - `context/` — spec per phase, ADRs, glossary, progress tracker. Start with `context/progress-tracker.md`.

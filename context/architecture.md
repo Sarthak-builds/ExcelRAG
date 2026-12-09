@@ -243,7 +243,8 @@ Two state graphs in `orchestration/` (diagram: `docs/query-graph.md`, made by `m
 - `answer_graph`: `assemble → generate → verify`; a failed verify goes back to `generate` once (the failures are added to the prompt); a second failure goes to `decline`. A model error goes to `decline` with reason `model_unavailable`.
 - `query_graph`: `route → {retrieve ∥ sql} → join → answer_graph → result`. `OUT_OF_SCOPE` goes straight to `decline`. LOOKUP skips `sql`; AGGREGATE skips `retrieve`; HYBRID runs both at the same time.
 
-State = one typed Pydantic model (`QueryState`). A node returns only the fields it changes. Each node calls one plain function from `retrieval/`, `routing/`, `tools/sql/`, `generation/`; access filters stay in our SQL. The functions the nodes call open the spans; the graph adds none. Nothing outside `orchestration/` imports LangGraph. Conversation memory (a Postgres checkpointer) is a later task.
+State = one typed Pydantic model (`QueryState`). A node returns only the fields it changes. Each node calls one plain function from `retrieval/`, `routing/`, `tools/sql/`, `generation/`; access filters stay in our SQL. The functions the nodes call open the spans; the graph adds none. Nothing outside `orchestration/` imports LangGraph. 
+**Memory and plan (ADR-0010, spec 10).** `ConversationService` wraps `query_graph`: it loads the thread (a small LangGraph checkpoint graph, `orchestration/thread.py`: owner, summary, last 6 turns), reads the user's preferences (`orchestration/preferences.py`, a LangGraph Store per tenant and user), makes the question stand alone (`memory/rewrite.py`), calls `query_graph`, then writes the turn back (`memory/window.py` folds old turns into the summary). The checkpoint holds the question, the answer and citation places only, never the query state or row text. A thread of another user answers 404. With `PLAN_ENABLED` the graph adds a `plan` node before SQL for AGGREGATE and HYBRID: `routing/plan.py` returns tables, filters and steps; the SQL writer reads them as a hint; the plan is a span, never a source. An MCP server (`mcp_server/`, stdio or streamable HTTP) offers four read-only tools that use the same access filter; the caller is read again on every tool call (`mcp_server/auth.py`). `excelrag purge-threads` deletes threads idle longer than `THREAD_TTL_DAYS`.
 
 ---
 
@@ -293,7 +294,10 @@ Delimited sources; prompt rule; no side-effect tools; read-only SQL; eval traps 
 | GET | `/v1/workbooks`, `/v1/workbooks/{id}` | status, versions, sheets, schema cards |
 | GET | `/v1/workbooks/{id}/sheets/{sheet}/rows?start=&end=` | citation preview, ACL enforced |
 | DELETE | `/v1/workbooks/{id}` | soft delete → out of index |
-| POST | `/v1/query` | `{question, conversation_id?, workbook_ids?, debug?}` → Answer |
+| POST | `/v1/query` | `{question, thread_id?}` → Answer + `thread_id` (workbook_ids, debug: not built) |
+| DELETE | `/v1/threads/{thread_id}` | forget one conversation (404 if not yours) |
+| GET/POST | `/v1/memories` | list / add a preference (422 if it holds GSTIN, PAN, email or phone) |
+| DELETE | `/v1/memories/{key}` | delete one preference |
 | POST | `/v1/query/stream` | SSE: `route`, `sources`, `token`, `verified`, `done` |
 | POST | `/v1/feedback` | `{query_id, rating, comment}` |
 | POST/GET | `/v1/eval/runs`, `/v1/eval/runs/{id}`, `/v1/eval/compare?a=&b=` | admin |
@@ -422,8 +426,11 @@ ExcelRAG/
 ├─ context/            overview, architecture, design, glossary, progress-tracker, adr/, feature-specs/
 ├─ backend/src/excelrag/
 │  ├─ api/            main (app + error map), middleware (request id, access log), deps (DI), routers/
-│  ├─ services/       ingest_service, answer_service, query_service, query_wiring (the one place that builds the pipeline)
-│  ├─ routing/        router (rules first, model fallback)
+│  ├─ services/       ingest_service, answer_service, query_service, conversation_service, query_wiring (the one place that builds the pipeline)
+│  ├─ routing/        router (rules first, model fallback), plan (tables, filters, steps before SQL)
+│  ├─ memory/         turn (Turn, Thread), rewrite (follow-up → full question), window (last 6 turns + summary)
+│  ├─ orchestration/  state, answer_graph, query_graph, thread (checkpointer), preferences (Store), diagram
+│  ├─ mcp_server/     tools (read-only), server (registers the 4 tools), __main__ (stdio)
 │  ├─ tools/sql/      catalog, context, generate, guard, executor, render, provenance
 │  ├─ retrieval/      filters (access filter, one place), vector, keyword, fusion, rerank, retriever, index (Protocols + fakes)
 │  ├─ generation/     prompt, answer, verify (the grounding check), decline (reasons + messages), result

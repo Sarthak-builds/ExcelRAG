@@ -137,8 +137,11 @@ async def run_answers(reuse: bool, live: bool) -> None:
     log.info("eval_report_written", ablation=ANSWER_LABEL, path=str(report))
 
 
-async def run_query(reuse: bool, live: bool) -> None:
-    """Ablation A4: router, search, SQL tool and answers. Replies are replayed like in A3-answer."""
+async def run_query(reuse: bool, live: bool, plan: bool = False) -> None:
+    """Ablation A4: router, search, SQL tool and answers. Replies are replayed like in A3-answer.
+    With `plan` it is A5: the same, plus a plan step before SQL (ADR-0010). The only difference
+    is that one switch, so A5 minus A4 is the effect of the plan."""
+    label = "A5" if plan else "A4"
     ctx = await _context(reuse)
     settings = ctx.settings
     inner = None
@@ -146,7 +149,7 @@ async def run_query(reuse: bool, live: bool) -> None:
         if settings.anthropic_api_key is None:
             raise SystemExit("--live needs ANTHROPIC_API_KEY in the environment")
         inner = AnthropicClient(settings.anthropic_api_key, settings.llm_model)
-    llm = ReplayLLM(EVAL_REPLIES_DIR / "A4.jsonl", settings.llm_model, inner=inner)
+    llm = ReplayLLM(EVAL_REPLIES_DIR / f"{label}.jsonl", settings.llm_model, inner=inner)
     retriever = build_retriever(
         "A3",
         sessions=ctx.sessions,
@@ -163,6 +166,7 @@ async def run_query(reuse: bool, live: bool) -> None:
         llm,
         tables_lookup(ctx.sessions),
         sql_limits(settings),
+        plan_enabled=plan,
     )
     pipeline = build_query_pipeline(
         service, key_function("A3", ctx.corpus.keys), tenant_id=EVAL_TENANT
@@ -172,9 +176,10 @@ async def run_query(reuse: bool, live: bool) -> None:
         pipeline,
         load_questions(QUESTIONS_FILE),
         out_dir=EVAL_REPORTS_DIR,
-        label="A4",
+        label=label,
         day=date.today(),
         k=ctx.config.final_k,
-        note=f"A4: router + search + SQL tool + answers from {settings.llm_model} ({mode}).",
+        note=f"{label}: router + search + SQL tool"
+        f"{' + plan' if plan else ''} + answers from {settings.llm_model} ({mode}).",
     )
-    log.info("eval_report_written", ablation="A4", path=str(report))
+    log.info("eval_report_written", ablation=label, path=str(report))

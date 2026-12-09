@@ -216,3 +216,21 @@ _Avoid_: Pipeline (the eval word for one ablation), chain
 
 **Answer graph**:
 The LangGraph subgraph that builds the prompt, calls the model, verifies the answer, retries once and declines. The retry rule is one edge of it.
+
+**Thread**:
+One conversation. The API gives a `thread_id`; sending it back makes the next question a follow-up. A thread belongs to one tenant and user. Its memory is a LangGraph checkpoint (ADR-0010).
+_Avoid_: Session, chat
+
+**Turn**:
+One question with its answer and the citation places. Memory stores turns, never row text.
+
+**Preference**:
+A short setting a person types to be remembered across conversations ("my financial year starts in April"). It holds no personal identifiers and no data facts.
+_Avoid_: Profile, long-term fact
+
+**Plan**:
+A short structured note (tables, filters, steps) made before SQL for AGGREGATE and HYBRID questions. A hint for the SQL writer and a line in the trace. It is not shown as the answer and is never a source.
+_Avoid_: Chain of thought, reasoning
+
+**MCP server**:
+The read-only tool server (`search_rows`, `run_sql`, `list_workbooks`, `get_schema`) for other AI clients. It runs as one user named by a token.

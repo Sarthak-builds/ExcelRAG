@@ -7,6 +7,7 @@ from excelrag.generation.result import AnswerResult
 from excelrag.llm.base import LLMResult, Message, Usage
 from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.retriever import RetrievalResult
+from excelrag.routing.plan import QueryPlan
 from excelrag.routing.router import RouteDecision
 from excelrag.tools.sql.generate import SqlOutcome
 
@@ -20,6 +21,8 @@ class QueryState(BaseModel):
     user: SearchFilter | None = None
     # route
     route: RouteDecision | None = None
+    # plan (only for AGGREGATE and HYBRID, and only when planning is on)
+    plan: QueryPlan | None = None
     # retrieve
     found: RetrievalResult | None = None
     # sql

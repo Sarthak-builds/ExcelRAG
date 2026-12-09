@@ -107,3 +107,77 @@ async def test_query_degrades_to_a_decline_when_the_model_service_fails() -> Non
         )
     assert response.status_code == 200  # graceful degradation, not a 502
     assert response.json()["decline_reason"] == "model_unavailable"
+
+
+def _threaded_client(llm: FakeLLM, entries: list[FakeEntry]) -> httpx.AsyncClient:
+    from langgraph.checkpoint.memory import InMemorySaver
+    from langgraph.store.memory import InMemoryStore
+
+    from excelrag.orchestration.preferences import PreferenceStore
+    from excelrag.orchestration.thread import ThreadMemory
+    from excelrag.services.conversation_service import ConversationService
+
+    retriever = Retriever(EMBEDDER, FakeVectorIndex(entries), FakeKeywordIndex(entries))
+    service = _query_service(retriever, llm)
+    likes = PreferenceStore(InMemoryStore())
+    talk = ConversationService(service, ThreadMemory(InMemorySaver()), likes, llm)
+    app = create_app(
+        settings=SETTINGS, query_service=service, conversation_service=talk, preferences=likes
+    )
+    return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test")
+
+
+async def test_query_returns_thread_id_when_memory_is_on() -> None:
+    entries = [_entry(12, "Row 12: Item: Bolt | Stock: 2837", ["finance"])]
+    async with _threaded_client(FakeLLM([REPLY]), entries) as client:
+        response = await client.post(
+            "/v1/query", json={"question": "stock of bolt"}, headers=_auth()
+        )
+    assert response.status_code == 200
+    assert response.json()["thread_id"]
+
+
+async def test_query_returns_404_when_thread_belongs_to_another_user() -> None:
+    entries = [_entry(12, "Row 12: Item: Bolt | Stock: 2837", ["finance"])]
+    other = Identity(user_id="u2", tenant_id="acme", groups=["finance"])
+    async with _threaded_client(FakeLLM([REPLY]), entries) as client:
+        first = await client.post("/v1/query", json={"question": "stock of bolt"}, headers=_auth())
+        thread_id = first.json()["thread_id"]
+        stolen = await client.post(
+            "/v1/query", json={"question": "again", "thread_id": thread_id}, headers=_auth(other)
+        )
+        deleted = await client.delete(f"/v1/threads/{thread_id}", headers=_auth(other))
+    assert stolen.status_code == 404
+    assert deleted.status_code == 404
+
+
+async def test_query_returns_503_when_thread_id_is_sent_and_memory_is_off() -> None:
+    async with _client(FakeLLM([]), []) as client:
+        response = await client.post(
+            "/v1/query", json={"question": "q", "thread_id": "abc"}, headers=_auth()
+        )
+    assert response.status_code == 503
+
+
+async def test_preferences_are_added_listed_and_deleted_per_user() -> None:
+    other = Identity(user_id="u2", tenant_id="acme", groups=["finance"])
+    async with _threaded_client(FakeLLM([]), []) as client:
+        made = await client.post(
+            "/v1/memories", json={"text": "FY starts in April"}, headers=_auth()
+        )
+        mine = await client.get("/v1/memories", headers=_auth())
+        theirs = await client.get("/v1/memories", headers=_auth(other))
+        await client.delete(f"/v1/memories/{made.json()['key']}", headers=_auth())
+        gone = await client.get("/v1/memories", headers=_auth())
+    assert made.status_code == 201
+    assert [p["text"] for p in mine.json()] == ["FY starts in April"]
+    assert theirs.json() == []
+    assert gone.json() == []
+
+
+async def test_preference_returns_422_when_it_holds_a_gstin() -> None:
+    async with _threaded_client(FakeLLM([]), []) as client:
+        response = await client.post(
+            "/v1/memories", json={"text": "mine is 27AAPFU0939F1ZV"}, headers=_auth()
+        )
+    assert response.status_code == 422

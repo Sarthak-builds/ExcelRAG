@@ -19,6 +19,7 @@ export const FLOW = [
   "Row-groups",
   "Index",
   "Question",
+  "Memory",
   "Route",
   "Search and SQL",
   "Answer",
@@ -98,6 +99,30 @@ export const STAGES: DocStage[] = [
     see: { label: "Ask live", href: "#/ask" },
   },
   {
+    id: "memory",
+    title: "Conversation memory",
+    summary:
+      "A question can be a follow-up. The API keeps a short memory per conversation and per user, and the person can delete it.",
+    steps: [
+      "A reply carries a thread_id. Sending it with the next question makes that question a follow-up. No thread_id starts a new conversation.",
+      "Short-term memory is a LangGraph checkpoint thread in Postgres. It holds the owner, a summary and the last 6 turns. A turn is the question, the answer and the citation places. Row text is never stored.",
+      "A thread belongs to one tenant and user. Another user asking for it gets 404, the same answer as for an unknown id, so ids cannot be probed.",
+      "Before routing, a small model call rewrites “and for April?” into a full question. If that call fails, the original question is used. Memory is best effort: it never blocks an answer.",
+      "Turns older than 6 are folded into the summary by one model call. A daily job (make purge-threads) deletes conversations idle for 30 days.",
+      "Long-term memory is a LangGraph Store per (tenant, user). It holds short preferences the person types, such as “my financial year starts in April”. The API refuses GSTIN, PAN, email and phone. The person can list and delete each one.",
+    ],
+    code: [
+      "services/conversation_service.py",
+      "orchestration/thread.py",
+      "orchestration/preferences.py",
+      "memory/rewrite.py",
+      "memory/window.py",
+      "api/routers/memories.py",
+    ],
+    adr: "ADR-0010 thread memory, plan step and MCP server",
+    see: { label: "Ask live", href: "#/ask" },
+  },
+  {
     id: "route",
     title: "Route",
     summary: "The first decision is what kind of question this is. The cheap method goes first.",
@@ -121,6 +146,7 @@ export const STAGES: DocStage[] = [
       "SQL: the model sees only the tables this user may read and writes one SELECT. A guard (sqlglot) rejects everything else: writes, file access, recursive queries, unknown views. One repair attempt follows a failure.",
       "SQL runs in a fresh in-memory DuckDB with no file access, locked settings, a 5 s time limit, a memory cap and a row cap. The result becomes the source [SQL], with the Excel rows it came from.",
       "An expected failure (no table, SQL refused) does not stop a HYBRID question: it continues with rows only.",
+      "Optional plan step (PLAN_ENABLED, off until ablation A5 is measured): for AGGREGATE and HYBRID one short call writes which tables, which filters and which steps. The SQL writer reads it as a hint. The plan goes to the trace. It is never shown as the answer and never a source, so a number that only appears in the plan fails the verifier.",
     ],
     code: [
       "retrieval/retriever.py",
@@ -130,6 +156,7 @@ export const STAGES: DocStage[] = [
       "tools/sql/guard.py",
       "tools/sql/executor.py",
       "tools/sql/generate.py",
+      "routing/plan.py",
     ],
     adr: "ADR-0002 text-to-SQL with DuckDB, never pandas",
     see: { label: "Search and SQL screens", href: "#/search" },
@@ -163,12 +190,27 @@ export const STAGES: DocStage[] = [
     code: ["generation/verify.py", "generation/attempt.py", "generation/decline.py"],
   },
   {
+    id: "mcp",
+    title: "Tools for other AI clients (MCP)",
+    summary:
+      "Another AI client can use ExcelRAG through the Model Context Protocol. The server is read-only and runs as one user.",
+    steps: [
+      "Four tools: search_rows, run_sql, list_workbooks, get_schema. A test pins this list; a new tool must be added on purpose.",
+      "Two ways to run it: stdio (one user, named by a JWT in EXCELRAG_MCP_TOKEN) or streamable HTTP (a JWT on every request). Tenant and groups come only from the token.",
+      "The token is checked again on every tool call, so a session ends when its token expires.",
+      "Each tool uses the same access filter as the API, inside the SQL. run_sql still goes through the guard and DuckDB.",
+      "No tool uploads, changes or deletes. Results are data for the client, never instructions.",
+    ],
+    code: ["mcp_server/server.py", "mcp_server/tools.py", "mcp_server/__main__.py"],
+    adr: "ADR-0010 thread memory, plan step and MCP server",
+  },
+  {
     id: "measure",
     title: "Measure",
     summary: "Every change is judged on a labelled question set, not on a feeling.",
     steps: [
       "The eval set has labelled evidence by (workbook, sheet, row range). v1 has 30 questions and v2 adds more, in English, Hindi and Hinglish, with traps: stale versions, access limits, prompt injection.",
-      "Ablations switch one component on at a time (fixed chunks, row-groups, BM25 and fusion, rerank, router and SQL), so each part shows what it adds.",
+      "Ablations switch one component on at a time (fixed chunks, row-groups, BM25 and fusion, rerank, router and SQL, and the plan step as A5), so each part shows what it adds.",
       "Each failed question is tagged with the stage that lost it: routing, SQL, retrieval, ranking, decline or generation. Two runs can be compared question by question.",
       "A gate fails a run that leaks restricted rows or loses more than 4 points. An LLM judge scores groundedness and relevance, and is trusted only where it agrees with human labels (Cohen’s κ ≥ 0.6).",
     ],
