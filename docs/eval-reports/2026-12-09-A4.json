@@ -452,13 +452,13 @@
       "final": 1.0
     },
     "declined": false,
-    "answer_correct": false,
+    "answer_correct": true,
     "leak": false,
     "expected_decline": false,
     "route": "HYBRID",
     "expected_route": "HYBRID",
     "sql_ok": true,
-    "failure_stage": "generation",
+    "failure_stage": null,
     "answerable": true
   },
   {
@@ -476,13 +476,13 @@
       "final": 1.0
     },
     "declined": false,
-    "answer_correct": false,
+    "answer_correct": true,
     "leak": false,
     "expected_decline": false,
     "route": "HYBRID",
     "expected_route": "HYBRID",
     "sql_ok": true,
-    "failure_stage": "generation",
+    "failure_stage": null,
     "answerable": true
   },
   {

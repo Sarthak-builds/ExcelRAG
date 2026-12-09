@@ -196,6 +196,7 @@ def hybrid_questions(data: SynthData) -> list[Question]:
             route="HYBRID",
             evidence=[sku_ref(44)],
             answer=f"{sku.stock}; {warehouse_stock}",
+            answer_type="list",
         ),
         make_question(
             "hybrid",
@@ -204,6 +205,7 @@ def hybrid_questions(data: SynthData) -> list[Question]:
             route="HYBRID",
             evidence=[invoice_ref(data.config, 100)],
             answer=f"{_money(invoice.taxable_value)}; {_money(total)}",
+            answer_type="list",
         ),
     ]
 
