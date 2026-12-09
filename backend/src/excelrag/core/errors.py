@@ -96,3 +96,8 @@ class SqlExecutionError(ExcelRagError):
 
 class SqlGenerationError(ExcelRagError):
     """The model could not give SQL that passes the guard and runs, after one repair."""
+
+
+class ThreadNotFoundError(ExcelRagError):
+    """No such thread for this user. The same error covers "unknown" and "someone else's",
+    so a caller cannot find out which thread ids exist."""

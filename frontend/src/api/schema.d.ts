@@ -98,6 +98,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/threads/{thread_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Forget Thread */
+        delete: operations["forget_thread_v1_threads__thread_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/dev/token": {
         parameters: {
             query?: never;
@@ -154,6 +171,8 @@ export interface components {
         QueryRequest: {
             /** Question */
             question: string;
+            /** Thread Id */
+            thread_id?: string | null;
         };
         /** QueryResponse */
         QueryResponse: {
@@ -171,6 +190,8 @@ export interface components {
             route: string;
             /** Sql Ok */
             sql_ok: boolean | null;
+            /** Thread Id */
+            thread_id: string | null;
         };
         /** SourceOut */
         SourceOut: {
@@ -366,6 +387,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["QueryResponse"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    forget_thread_v1_threads__thread_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                thread_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {

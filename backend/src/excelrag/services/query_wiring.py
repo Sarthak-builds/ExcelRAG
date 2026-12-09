@@ -4,6 +4,7 @@ from excelrag.core.config import Settings
 from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
 from excelrag.llm.anthropic_client import AnthropicClient
+from excelrag.llm.base import LLMClient
 from excelrag.llm.middleware.stack import StackConfig, build_llm_stack
 from excelrag.llm.pricing import load_pricing
 from excelrag.orchestration.query_graph import TablesFor
@@ -83,4 +84,13 @@ def build_query_service(
     router = Router(router_llm, settings.router_threshold)
     return QueryService(
         router, retriever, answers, llm, tables_lookup(sessions), sql_limits(settings), tracing
+    )
+
+
+def build_memory_llm(settings: Settings) -> LLMClient | None:
+    """The small model that rewrites follow-ups and summarises old turns. None without a key."""
+    if settings.anthropic_api_key is None:
+        return None
+    return AnthropicClient(
+        settings.anthropic_api_key, settings.router_model or settings.llm_model, max_tokens=512
     )
