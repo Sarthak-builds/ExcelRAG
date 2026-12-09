@@ -22,7 +22,7 @@ make ui                         # the demo UI on http://127.0.0.1:5173 (recorded
 make dev                        # Postgres + API + worker (Docker)
 make test && make lint          # 600+ unit tests, ruff, mypy --strict
 make eval                       # stub report; ABL=A0,A1,A2 for real retrieval
-uv run --directory backend python -m excelrag.mcp_server   # MCP server (stdio; needs EXCELRAG_MCP_TOKEN)
+uv run --directory backend python -m excelrag.mcp_server   # MCP server (stdio, needs EXCELRAG_MCP_TOKEN; or --http)
 ```
 
 ## Map

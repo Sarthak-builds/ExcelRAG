@@ -1,3 +1,6 @@
+import asyncio
+from datetime import UTC, datetime, timedelta
+
 import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 
@@ -62,3 +65,33 @@ async def test_delete_fails_when_another_user_asks() -> None:
     with pytest.raises(ThreadNotFoundError):
         await memory.delete(thread_id, BOB)
     assert (await memory.load(thread_id, ALICE)).owner == ALICE
+
+
+async def test_purge_deletes_only_threads_idle_longer_than_the_limit() -> None:
+    memory = _memory()
+    old = await memory.create(ALICE)
+    await asyncio.sleep(0.01)
+    between = datetime.now(UTC)
+    await asyncio.sleep(0.01)
+    fresh = await memory.create(ALICE)
+    deleted = await memory.purge(timedelta(0), now=between)
+    assert deleted == 1
+    with pytest.raises(ThreadNotFoundError):
+        await memory.load(old, ALICE)
+    assert (await memory.load(fresh, ALICE)).owner == ALICE
+
+
+async def test_purge_keeps_thread_when_it_had_a_recent_turn() -> None:
+    memory = _memory()
+    thread_id = await memory.create(ALICE)
+    await asyncio.sleep(0.01)
+    between = datetime.now(UTC)
+    await asyncio.sleep(0.01)
+    await memory.save(thread_id, ALICE, "", [Turn(question="q", answer="a")])
+    assert await memory.purge(timedelta(0), now=between) == 0
+
+
+async def test_purge_deletes_nothing_when_no_thread_is_old() -> None:
+    memory = _memory()
+    await memory.create(ALICE)
+    assert await memory.purge(timedelta(days=30)) == 0

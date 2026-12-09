@@ -1,6 +1,6 @@
 # Spec 10: Agentic layer (memory, reasoning plan, MCP server)
 
-Status: BUILT (2026-12-09), ADR-0010 accepted. Open: restart-survival integration test not yet run (Docker was off); thread expiry job; MCP over HTTP; A5 and follow-up eval need `ANTHROPIC_API_KEY`.
+Status: BUILT (2026-12-09), ADR-0010 accepted. Open: the two integration tests (thread survives a restart; purge in Postgres) are written but not run (Docker was off); the follow-up eval set is not written; A5 and the follow-up eval need `ANTHROPIC_API_KEY`. On Windows, run the API in Docker or with `--reload` (psycopg async needs the selector event loop).
 
 Goal: a user can talk to ExcelRAG over many turns, the system plans before it answers a hard question, and other AI clients can use our read-only search and SQL tools through MCP. The decline rule and the verifier do not change.
 
@@ -34,7 +34,7 @@ Build: for HYBRID and AGGREGATE only, one structured step `plan` before SQL/sear
 Tests: plan failure falls back to the no-plan path; plan never contains a number that is then cited; tracing span `plan` exists.
 
 ### 10.5 MCP server (read-only)
-Build: `mcp_server/` with tools `search_rows(question)`, `run_sql(question)`, `list_workbooks()`, `get_schema(workbook)`. Each tool calls the same service functions as the API, with the same access filter. Transport: stdio, the caller named by a JWT in `EXCELRAG_MCP_TOKEN`. Streamable HTTP with per-request JWT is not built: it needs a token verifier and is a separate task.
+Build: `mcp_server/` with tools `search_rows(question)`, `run_sql(question)`, `list_workbooks()`, `get_schema(workbook)`. Each tool calls the same service functions as the API, with the same access filter. Transport: stdio (the caller named by a JWT in `EXCELRAG_MCP_TOKEN`) and streamable HTTP (`--http`, a JWT on every request). Both read the caller again on every tool call, so an expired token stops the session.
 Tests: a tool call with a user's token returns only that user's groups; `run_sql` still goes through `tools/sql/guard.py`; no tool changes data.
 
 ### 10.6 UI and docs
@@ -44,7 +44,7 @@ Ask screen keeps a thread (history list, "new thread"). `/documentation` adds th
 1. Memory store: Postgres checkpointer in the same database.
 2. Plan format: a separate small call before SQL (`routing/plan.py`), off by default (`PLAN_ENABLED`) until A5 is measured. The first plan said "one field in the model output"; a separate call is easier to switch off and to ablate.
 3. MCP scope: server only.
-4. Retention: a delete endpoint now; the 30-day expiry job is not built.
+4. Retention: a delete endpoint, and `excelrag purge-threads` (`make purge-threads`) deletes threads idle longer than `THREAD_TTL_DAYS` (30). Run it daily.
 
 ## Out of scope
 An open agent loop where the model picks any tool without limit; write tools; MCP client; cross-user memory; storing source text in memory.

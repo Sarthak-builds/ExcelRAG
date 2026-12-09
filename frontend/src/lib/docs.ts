@@ -108,7 +108,7 @@ export const STAGES: DocStage[] = [
       "Short-term memory is a LangGraph checkpoint thread in Postgres. It holds the owner, a summary and the last 6 turns. A turn is the question, the answer and the citation places. Row text is never stored.",
       "A thread belongs to one tenant and user. Another user asking for it gets 404, the same answer as for an unknown id, so ids cannot be probed.",
       "Before routing, a small model call rewrites “and for April?” into a full question. If that call fails, the original question is used. Memory is best effort: it never blocks an answer.",
-      "Turns older than 6 are folded into the summary by one model call.",
+      "Turns older than 6 are folded into the summary by one model call. A daily job (make purge-threads) deletes conversations idle for 30 days.",
       "Long-term memory is a LangGraph Store per (tenant, user). It holds short preferences the person types, such as “my financial year starts in April”. The API refuses GSTIN, PAN, email and phone. The person can list and delete each one.",
     ],
     code: [
@@ -196,7 +196,8 @@ export const STAGES: DocStage[] = [
       "Another AI client can use ExcelRAG through the Model Context Protocol. The server is read-only and runs as one user.",
     steps: [
       "Four tools: search_rows, run_sql, list_workbooks, get_schema. A test pins this list; a new tool must be added on purpose.",
-      "The server runs over stdio. The caller is one user, named by a JWT in EXCELRAG_MCP_TOKEN. Tenant and groups come from that token.",
+      "Two ways to run it: stdio (one user, named by a JWT in EXCELRAG_MCP_TOKEN) or streamable HTTP (a JWT on every request). Tenant and groups come only from the token.",
+      "The token is checked again on every tool call, so a session ends when its token expires.",
       "Each tool uses the same access filter as the API, inside the SQL. run_sql still goes through the guard and DuckDB.",
       "No tool uploads, changes or deletes. Results are data for the client, never instructions.",
     ],

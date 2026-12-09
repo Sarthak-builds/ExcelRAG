@@ -42,6 +42,8 @@ class Settings(BaseSettings):
     # τ: decline when the best source scores below it. None = off until the sweep (eval/sweeps.py)
     # has chosen a value on real data. The scale is the reranker score.
     decline_threshold: float | None = None
+    thread_ttl_days: int = 30  # a thread with no new turn for this long is deleted (purge-threads)
+    mcp_public_url: str = "http://127.0.0.1:8765"  # where MCP clients reach the HTTP server
     plan_enabled: bool = False  # a plan step before SQL; off until ablation A5 shows it helps
     # LLM middleware (llm/middleware/stack.py). A backup model is optional.
     llm_fallback_model: str | None = None

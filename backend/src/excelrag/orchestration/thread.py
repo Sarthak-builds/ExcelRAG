@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from uuid import uuid4
 
@@ -60,6 +61,21 @@ class ThreadMemory:
     async def delete(self, thread_id: str, owner: str) -> None:
         await self.load(thread_id, owner)
         await self._checkpointer.adelete_thread(thread_id)
+
+    async def purge(self, idle: timedelta, now: datetime | None = None) -> int:
+        """Delete every thread with no new checkpoint for `idle`. Returns how many it deleted.
+        The retention rule of ADR-0010: a conversation is not kept for ever. Run it from a daily
+        job (`excelrag purge-threads`); it reads every checkpoint, so it is not for each request."""
+        cutoff = (now or datetime.now(UTC)) - idle
+        latest: dict[str, datetime] = {}
+        async for item in self._checkpointer.alist(None):
+            thread_id = item.config["configurable"]["thread_id"]
+            stamp = datetime.fromisoformat(item.checkpoint["ts"])
+            latest[thread_id] = max(stamp, latest.get(thread_id, stamp))
+        stale = [thread_id for thread_id, stamp in latest.items() if stamp < cutoff]
+        for thread_id in stale:
+            await self._checkpointer.adelete_thread(thread_id)
+        return len(stale)
 
 
 def _config(thread_id: str) -> Any:

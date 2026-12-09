@@ -45,7 +45,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Format: `make fmt`
 - Dependency audit: `make audit` (pip-audit; CI runs it)
 - Inspect a workbook: `uv run --directory backend excelrag inspect <file>` (schema cards as text)
-- Data + eval: `make synth` (workbooks + `data/eval/questions.v1.jsonl`) · `make eval` (stub pipeline; report in `docs/eval-reports/`). Real retrieval: `make eval ABL=A0,A1,A2,A3` or `ABL=all` (needs Postgres, `make synth`, models). Router + SQL: `make eval ABL=A4`; plan step on: `make eval ABL=A5`. MCP server: `EXCELRAG_MCP_TOKEN=<jwt> uv run --directory backend python -m excelrag.mcp_server`. Answers: `make eval ANSWERS=1` (replays `data/eval/replies/`; `LIVE=1` calls the model, needs `ANTHROPIC_API_KEY`). CI gate: `make eval-gate A=<baseline.json> B=<run.json>` · `make eval-compare A=<run> B=<run>`
+- Data + eval: `make synth` (workbooks + `data/eval/questions.v1.jsonl`) · `make eval` (stub pipeline; report in `docs/eval-reports/`). Real retrieval: `make eval ABL=A0,A1,A2,A3` or `ABL=all` (needs Postgres, `make synth`, models). Router + SQL: `make eval ABL=A4`; plan step on: `make eval ABL=A5`. MCP server: `EXCELRAG_MCP_TOKEN=<jwt> uv run --directory backend python -m excelrag.mcp_server` (stdio) or `… -m excelrag.mcp_server --http --port 8765` (a JWT on each request). Delete idle conversations: `make purge-threads`. Answers: `make eval ANSWERS=1` (replays `data/eval/replies/`; `LIVE=1` calls the model, needs `ANTHROPIC_API_KEY`). CI gate: `make eval-gate A=<baseline.json> B=<run.json>` · `make eval-compare A=<run> B=<run>`
 - Migrations: `make migrate` · new: `make migration m="message"`
 - Windows: install GNU make first (`winget install ezwinports.make`).
 

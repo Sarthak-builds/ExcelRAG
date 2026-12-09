@@ -5,8 +5,8 @@ from pydantic import BaseModel
 
 from excelrag.core.tracing import Tracing
 from excelrag.llm.base import LLMClient
+from excelrag.mcp_server.auth import UserProvider
 from excelrag.orchestration.query_graph import TablesFor
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.retriever import FINAL_STAGE, Retriever
 from excelrag.tools.sql.context import schema_context
 from excelrag.tools.sql.executor import SqlLimits
@@ -49,24 +49,24 @@ def jsonable(value: object) -> str | int | float | bool | None:
 
 
 class ExcelRagTools:
-    """The read-only tools of the MCP server (ADR-0010). Each one runs as one fixed user: the
-    caller's tenant and groups reach the SQL of the search and the tables lookup, the same way
-    as in the API. No tool writes, uploads or deletes (CLAUDE.md §10)."""
+    """The read-only tools of the MCP server (ADR-0010). Each call runs as the current caller,
+    read again on every call. Tenant and groups reach the SQL of the search and the tables lookup,
+    the same way as in the API. No tool writes, uploads or deletes (CLAUDE.md §10)."""
 
     def __init__(
         self,
-        user: SearchFilter,
+        user_for: UserProvider,
         retriever: Retriever,
         sql_llm: LLMClient,
         tables_for: TablesFor,
         limits: SqlLimits | None,
         tracing: Tracing,
     ) -> None:
-        self._user, self._retriever, self._sql_llm = user, retriever, sql_llm
+        self._user_for, self._retriever, self._sql_llm = user_for, retriever, sql_llm
         self._tables_for, self._limits, self._tracing = tables_for, limits, tracing
 
     async def search_rows(self, question: str) -> list[RowHit]:
-        found = await self._retriever.search(question, self._user)
+        found = await self._retriever.search(question, self._user_for())
         return [
             RowHit(
                 workbook=h.workbook_name,
@@ -82,17 +82,19 @@ class ExcelRagTools:
     async def list_workbooks(self) -> list[WorkbookInfo]:
         return [
             WorkbookInfo(workbook=t.workbook_name, sheet=t.sheet, version=t.version, rows=t.n_rows)
-            for t in await self._tables_for(self._user)
+            for t in await self._tables_for(self._user_for())
         ]
 
     async def get_schema(self, workbook: str) -> str:
-        tables = [t for t in await self._tables_for(self._user) if t.workbook_name == workbook]
+        tables = [
+            t for t in await self._tables_for(self._user_for()) if t.workbook_name == workbook
+        ]
         if not tables:
             return f"There is no workbook named {workbook!r} that you can read."
         return schema_context(tables)
 
     async def run_sql(self, question: str) -> SqlAnswer:
-        tables = await self._tables_for(self._user)
+        tables = await self._tables_for(self._user_for())
         if not tables:
             return SqlAnswer(note="You have no tables to query.")
         outcome = await run_sql_tool(self._sql_llm, question, tables, self._limits, self._tracing)

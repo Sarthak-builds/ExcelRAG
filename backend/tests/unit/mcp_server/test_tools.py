@@ -39,7 +39,7 @@ def _tools(entries: list[FakeEntry], llm: FakeLLM, tables: list[TableInfo]) -> E
         return tables
 
     retriever = Retriever(EMBED, FakeVectorIndex(entries), FakeKeywordIndex(entries))
-    return ExcelRagTools(USER, retriever, llm, tables_for, None, Tracing())
+    return ExcelRagTools(lambda: USER, retriever, llm, tables_for, None, Tracing())
 
 
 async def test_search_rows_returns_only_rows_the_user_may_read() -> None:
@@ -83,3 +83,25 @@ def test_money_type_is_kept_as_text_in_results() -> None:
     from excelrag.mcp_server.tools import jsonable
 
     assert jsonable(Decimal("10.50")) == "10.50"
+
+
+async def test_tool_call_fails_when_token_has_expired_since_the_last_call() -> None:
+    from excelrag.core.errors import InvalidTokenError
+
+    calls = 0
+
+    def user_for() -> SearchFilter:
+        nonlocal calls
+        calls += 1
+        if calls > 1:
+            raise InvalidTokenError("expired")
+        return USER
+
+    async def tables_for(user: SearchFilter) -> list[TableInfo]:
+        return [_table()]
+
+    retriever = Retriever(EMBED, FakeVectorIndex([]), FakeKeywordIndex([]))
+    tools = ExcelRagTools(user_for, retriever, FakeLLM([]), tables_for, None, Tracing())
+    await tools.list_workbooks()
+    with pytest.raises(InvalidTokenError):
+        await tools.list_workbooks()

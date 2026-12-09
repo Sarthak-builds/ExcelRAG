@@ -19,3 +19,14 @@ async def test_thread_survives_restart_when_stored_in_postgres(migrated_url: str
         assert thread.summary == "summary"
         with pytest.raises(ThreadNotFoundError):
             await second_run.load(thread_id, "t1:bob")
+
+
+async def test_purge_removes_idle_thread_when_stored_in_postgres(migrated_url: str) -> None:
+    from datetime import timedelta
+
+    async with postgres_thread_memory(migrated_url) as memory:
+        thread_id = await memory.create("t1:alice")
+        assert await memory.purge(timedelta(days=30)) == 0
+        assert await memory.purge(timedelta(0)) >= 1
+        with pytest.raises(ThreadNotFoundError):
+            await memory.load(thread_id, "t1:alice")

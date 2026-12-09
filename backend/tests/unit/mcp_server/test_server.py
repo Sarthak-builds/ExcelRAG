@@ -16,7 +16,12 @@ async def _no_tables(user: SearchFilter) -> list[TableInfo]:
 async def test_server_offers_exactly_the_four_read_only_tools() -> None:
     retriever = Retriever(FakeEmbedder(8), FakeVectorIndex([]), FakeKeywordIndex([]))
     tools = ExcelRagTools(
-        SearchFilter(tenant_id="a", groups=[]), retriever, FakeLLM([]), _no_tables, None, Tracing()
+        lambda: SearchFilter(tenant_id="a", groups=[]),
+        retriever,
+        FakeLLM([]),
+        _no_tables,
+        None,
+        Tracing(),
     )
     listed = await build_server(tools).list_tools()
     assert sorted(t.name for t in listed) == sorted(TOOL_NAMES)
