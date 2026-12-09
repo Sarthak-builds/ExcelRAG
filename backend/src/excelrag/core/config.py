@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     # τ: decline when the best source scores below it. None = off until the sweep (eval/sweeps.py)
     # has chosen a value on real data. The scale is the reranker score.
     decline_threshold: float | None = None
+    plan_enabled: bool = False  # a plan step before SQL; off until ablation A5 shows it helps
     # LLM middleware (llm/middleware/stack.py). A backup model is optional.
     llm_fallback_model: str | None = None
     llm_retry_attempts: int = Field(default=3, ge=1, le=6)

@@ -71,15 +71,17 @@ async def run_sql_tool(
     tables: Sequence[TableInfo],
     limits: SqlLimits | None = None,
     tracing: Tracing | None = None,
+    plan_hint: str = "",
 ) -> SqlOutcome:
     """Ask for SQL, check it, run it. On a failure the model sees the error once and tries
     again (architecture §8.2 step 5). A second failure raises `SqlGenerationError`."""
     limits = limits or SqlLimits()
     tracing = tracing or Tracing()
-    messages = [
-        Message(role="system", content=_RULES),
-        Message(role="user", content=f"TABLES\n{schema_context(tables)}\n\nQUESTION\n{question}"),
-    ]
+    hint = (
+        f"\n\nPLAN (a hint: the question and the tables decide)\n{plan_hint}" if plan_hint else ""
+    )
+    content = f"TABLES\n{schema_context(tables)}\n\nQUESTION\n{question}{hint}"
+    messages = [Message(role="system", content=_RULES), Message(role="user", content=content)]
     usage = Usage()
     last_error = ""
     for attempt in range(2):

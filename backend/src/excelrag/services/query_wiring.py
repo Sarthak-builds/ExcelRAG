@@ -37,17 +37,14 @@ def tables_lookup(sessions: async_sessionmaker[AsyncSession]) -> TablesFor:
     return tables_for
 
 
-def build_query_service(
+def build_retriever(
     settings: Settings, sessions: async_sessionmaker[AsyncSession], tracing: Tracing | None = None
-) -> QueryService | None:
-    """The full pipeline: router, search, SQL tool, answer. None when no API key is set: the API
-    then answers 503 on /v1/query and everything else still works. Models load on first use."""
-    if settings.anthropic_api_key is None:
-        return None
+) -> Retriever:
+    """The search: embedder, both indexes, the reranker. Models load on first use."""
     embedder = SentenceTransformerEmbedder(
         settings.embedding_model, settings.embedding_dimensions, settings.model_cache_dir
     )
-    retriever = Retriever(
+    return Retriever(
         embedder,
         PostgresVectorIndex(sessions),
         PostgresKeywordIndex(sessions, settings.bm25_codes_boost),
@@ -57,7 +54,13 @@ def build_query_service(
         ),
         tracing,
     )
-    llm = build_llm_stack(
+
+
+def build_sql_llm(settings: Settings) -> LLMClient | None:
+    """The answer model behind the full middleware stack. None when no API key is set."""
+    if settings.anthropic_api_key is None:
+        return None
+    return build_llm_stack(
         AnthropicClient(settings.anthropic_api_key, settings.llm_model),
         AnthropicClient(settings.anthropic_api_key, settings.llm_fallback_model)
         if settings.llm_fallback_model
@@ -69,6 +72,17 @@ def build_query_service(
             pii_mode=settings.pii_mode,
         ),
     )
+
+
+def build_query_service(
+    settings: Settings, sessions: async_sessionmaker[AsyncSession], tracing: Tracing | None = None
+) -> QueryService | None:
+    """The full pipeline: router, search, SQL tool, answer. None when no API key is set: the API
+    then answers 503 on /v1/query and everything else still works."""
+    llm = build_sql_llm(settings)
+    if llm is None or settings.anthropic_api_key is None:
+        return None
+    retriever = build_retriever(settings, sessions, tracing)
     # The router may use a smaller model (its own config key); the default is the answer model.
     router_llm = AnthropicClient(
         settings.anthropic_api_key, settings.router_model or settings.llm_model, max_tokens=256
@@ -83,7 +97,14 @@ def build_query_service(
     )
     router = Router(router_llm, settings.router_threshold)
     return QueryService(
-        router, retriever, answers, llm, tables_lookup(sessions), sql_limits(settings), tracing
+        router,
+        retriever,
+        answers,
+        llm,
+        tables_lookup(sessions),
+        sql_limits(settings),
+        tracing,
+        settings.plan_enabled,
     )
 
 

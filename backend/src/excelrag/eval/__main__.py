@@ -20,7 +20,10 @@ def _parse(argv: list[str]) -> argparse.Namespace:
     parser.add_argument(
         "--ablation",
         default="stub",
-        help="stub (default), A0..A3 (several with commas, or all), or A4 (router + SQL + answers)",
+        help=(
+            "stub (default), A0..A3 (several with commas, or all), "
+            "A4 (router + SQL + answers) or A5 (A4 + plan step)"
+        ),
     )
     parser.add_argument("--answers", action="store_true", help="A3 + generation (answer metrics)")
     parser.add_argument("--live", action="store_true", help="with --answers: call the real model")
@@ -56,10 +59,11 @@ def main(argv: list[str]) -> None:
 
         asyncio.run(run_answers(args.reuse, args.live), loop_factory=loop_factory)
         return
-    if args.ablation.upper() == "A4":
+    if args.ablation.upper() in ("A4", "A5"):
         from excelrag.eval.real_run import run_query
 
-        asyncio.run(run_query(args.reuse, args.live), loop_factory=loop_factory)
+        plan = args.ablation.upper() == "A5"
+        asyncio.run(run_query(args.reuse, args.live, plan), loop_factory=loop_factory)
         return
     if args.ablation == "stub":
         asyncio.run(_run_stub())

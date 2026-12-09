@@ -14,6 +14,7 @@ graph TD;
 	decline_scope(decline_scope)
 	retrieve(retrieve)
 	sql(sql)
+	plan(plan)
 	assemble(assemble)
 	__end__(<p>__end__</p>)
 	__start__ --> route;
