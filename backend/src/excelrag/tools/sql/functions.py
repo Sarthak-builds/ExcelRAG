@@ -4,9 +4,10 @@ from duckdb.sqltypes import BOOLEAN, VARCHAR
 from excelrag.ingestion.normalize.identifiers import is_valid_gstin
 
 # The only functions we add to DuckDB (ADR-0002). They are our own fixed code: the model can call
-# them by name but cannot define or change one. The guard allows these names and no others.
+# them by name but cannot define or change one. The guard allows these names, with this many
+# arguments, and no others.
 GSTIN_CHECK = "is_valid_gstin"
-ALLOWED_FUNCTIONS = frozenset({GSTIN_CHECK})
+ALLOWED_FUNCTIONS = {GSTIN_CHECK: 1}  # name -> number of arguments
 
 
 def register(connection: duckdb.DuckDBPyConnection) -> None:

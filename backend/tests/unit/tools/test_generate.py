@@ -90,7 +90,7 @@ async def test_run_sql_tool_sums_usage_of_both_calls(tmp_path: Path) -> None:
     assert outcome.usage.input_tokens == 20
 
 
-async def test_run_sql_tool_tells_the_model_about_the_gstin_check_function(
+async def test_run_sql_tool_names_the_gstin_function_in_the_prompt_when_it_asks_for_sql(
     tmp_path: Path,
 ) -> None:
     seen: list[str] = []

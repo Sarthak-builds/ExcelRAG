@@ -13,3 +13,4 @@ The LLM writes one SQL `SELECT`. A sqlglot guard checks it (single statement, SE
 ## Consequences
 - Each table is also stored as a Parquet snapshot at ingest time.
 - Access control for aggregates is enforced by which views exist, not by the prompt.
+- Amendment 2026-12-10: the guard allows the functions listed in `tools/sql/functions.py` (today only `is_valid_gstin`, one argument) and refuses every other unknown function. These are fixed code, registered before the configuration is locked; the model cannot define or change one. A new name needs a line here. A Python function holds the GIL per row, so the time limit may not stop it on a very large table (not tested).

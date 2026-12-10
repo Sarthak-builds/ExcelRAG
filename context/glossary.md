@@ -72,6 +72,9 @@ _Avoid_: Foreign key, relation
 The 15-character GST registration number of a business. It includes a state code and a check character.
 _Avoid_: GST number, tax ID
 
+**is_valid_gstin**:
+The one SQL function we add to DuckDB (ADR-0002). It runs the same shape, state-code and check-character test as ingestion. A NULL cell gives NULL, so an empty cell is not counted as an invalid GSTIN.
+
 **HSN code**:
 The product classification code on a GST invoice. SAC is the same for services.
 _Avoid_: Product code

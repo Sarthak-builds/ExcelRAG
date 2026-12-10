@@ -81,6 +81,7 @@ Every box = one OTel span.
 - `ingestion`, `chunking`, `eval` never import `api`.
 - External models sit behind Protocols: `Embedder`, `Reranker`, `LLMClient`, `KeywordIndex`, `VectorIndex`. Unit tests use fakes.
 - `ingestion` is pure: file in → `ParsedWorkbook` out. No DB access.
+- `tools` may import pure helpers from `ingestion` (snapshot types, `normalize.identifiers`), so a rule such as the GSTIN check lives in one place.
 
 ---
 
@@ -230,7 +231,7 @@ Heuristics first (aggregation words `total, sum, average, count, top, कुल,
 ### 8.2 Text-to-SQL (DuckDB)
 1. Context: schema cards of permitted, current tables only + glossary facts (FY, GST parts).
 2. LLM → `{sql, tables_used, explanation}`.
-3. Guard (sqlglot): one statement; SELECT only; allow-listed views only; no `read_*`, `COPY`, `ATTACH`, `INSTALL`, `LOAD`, pragmas; inject `LIMIT 1000`; 5 s timeout; memory cap; `enable_external_access=false`.
+3. Guard (sqlglot; the only function exception is step 3a): one statement; SELECT only; allow-listed views only; no `read_*`, `COPY`, `ATTACH`, `INSTALL`, `LOAD`, pragmas; inject `LIMIT 1000`; 5 s timeout; memory cap; `enable_external_access=false`.
 3a. One function of our own is allowed: `is_valid_gstin(text)` (`tools/sql/functions.py`, the same code as ingestion). The guard allows this name and no other unknown function. It is fixed code, not model code (ADR-0002).
 4. Per-request DuckDB connection; views built only from Parquet the user may read.
 5. Error → one repair attempt → else decline.

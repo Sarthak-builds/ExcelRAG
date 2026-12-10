@@ -1,6 +1,6 @@
 # Spec 10: Agentic layer (memory, reasoning plan, MCP server)
 
-Status: BUILT (2026-12-09), ADR-0010 accepted. Open: the two integration tests (thread survives a restart; purge in Postgres) are written but not run (Docker was off); the follow-up eval set is not written; A5 ran on 2026-12-09 (report in `docs/eval-reports/`); the follow-up eval needs labelled follow-up questions. On Windows, run the API in Docker or with `--reload` (psycopg async needs the selector event loop).
+Status: BUILT (2026-12-09), ADR-0010 accepted. Note 2026-12-10: the SQL guard now allows one function of our own, `is_valid_gstin` (ADR-0002 amendment), so GSTIN checksum questions can be answered; `run_sql` still goes through `tools/sql/guard.py`. Open: the two integration tests (thread survives a restart; purge in Postgres) are written but not run (Docker was off); the follow-up eval set is not written; A5 ran on 2026-12-09 (report in `docs/eval-reports/`); the follow-up eval needs labelled follow-up questions. On Windows, run the API in Docker or with `--reload` (psycopg async needs the selector event loop).
 
 Goal: a user can talk to ExcelRAG over many turns, the system plans before it answers a hard question, and other AI clients can use our read-only search and SQL tools through MCP. The decline rule and the verifier do not change.
 
