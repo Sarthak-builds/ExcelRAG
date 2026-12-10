@@ -95,7 +95,7 @@ async def test_question_goes_on_without_plan_when_planning_fails() -> None:
         await _graph(llm, True).ainvoke(QueryState(question="total taxable?", user=USER))
     )
     assert state.plan is None
-    assert state.sql_tried
+    assert state.sql_ok is False
 
 
 async def test_plan_never_enters_the_sources() -> None:

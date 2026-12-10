@@ -65,5 +65,5 @@ def _outcome(final: QueryState) -> QueryOutcome:
         result=final.result,
         route=final.route,
         found=final.found,
-        sql_ok=(final.sql is not None) if final.sql_tried else None,
+        sql_ok=final.sql_ok,
     )

@@ -83,6 +83,38 @@ def build_sql_llm(settings: Settings) -> LLMClient | None:
     )
 
 
+def assemble_query_service(
+    settings: Settings,
+    retriever: Retriever,
+    llm: LLMClient,
+    router_llm: LLMClient,
+    tables_for: TablesFor,
+    tracing: Tracing | None = None,
+    plan_enabled: bool | None = None,
+) -> QueryService:
+    """The one place the pipeline parts are joined: router, search, SQL tool, answer. The API
+    and the eval pass different adapters (real or replayed models, real or corpus indexes), but
+    the settings that shape the pipeline (τ, router threshold, SQL limits, plan) are read here."""
+    answers = AnswerService(
+        retriever,
+        llm,
+        model=settings.llm_model,
+        pricing=load_pricing(),
+        tracing=tracing,
+        decline_threshold=settings.decline_threshold,
+    )
+    return QueryService(
+        Router(router_llm, settings.router_threshold),
+        retriever,
+        answers,
+        llm,
+        tables_for,
+        sql_limits(settings),
+        tracing,
+        settings.plan_enabled if plan_enabled is None else plan_enabled,
+    )
+
+
 def build_query_service(
     settings: Settings, sessions: async_sessionmaker[AsyncSession], tracing: Tracing | None = None
 ) -> QueryService | None:
@@ -94,24 +126,8 @@ def build_query_service(
     if llm is None or router_llm is None:
         return None
     retriever = build_retriever(settings, sessions, tracing)
-    answers = AnswerService(
-        retriever,
-        llm,
-        model=settings.llm_model,
-        pricing=load_pricing(),
-        tracing=tracing,
-        decline_threshold=settings.decline_threshold,
-    )
-    router = Router(router_llm, settings.router_threshold)
-    return QueryService(
-        router,
-        retriever,
-        answers,
-        llm,
-        tables_lookup(sessions),
-        sql_limits(settings),
-        tracing,
-        settings.plan_enabled,
+    return assemble_query_service(
+        settings, retriever, llm, router_llm, tables_lookup(sessions), tracing
     )
 
 
