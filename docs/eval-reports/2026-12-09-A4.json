@@ -253,8 +253,8 @@
       "reranked": 0.5,
       "final": 0.0
     },
-    "declined": true,
-    "answer_correct": false,
+    "declined": false,
+    "answer_correct": true,
     "leak": false,
     "expected_decline": false,
     "route": "HYBRID",

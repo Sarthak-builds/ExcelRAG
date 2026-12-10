@@ -88,3 +88,18 @@ async def test_run_sql_tool_sums_usage_of_both_calls(tmp_path: Path) -> None:
     llm = Counting([_plan("DROP TABLE x"), _plan("SELECT COUNT(*) FROM shop__sales")])
     outcome = await run_sql_tool(llm, "q", _table(tmp_path))
     assert outcome.usage.input_tokens == 20
+
+
+async def test_run_sql_tool_tells_the_model_about_the_gstin_check_function(
+    tmp_path: Path,
+) -> None:
+    seen: list[str] = []
+
+    class _Log(FakeLLM):
+        async def complete(self, messages, schema=None) -> LLMResult:  # type: ignore[no-untyped-def]
+            seen.append(messages[0].content)
+            return await super().complete(messages, schema)
+
+    llm = _Log([_plan("SELECT COUNT(*) FROM shop__sales")])
+    await run_sql_tool(llm, "how many?", _table(tmp_path))
+    assert "is_valid_gstin" in seen[0]

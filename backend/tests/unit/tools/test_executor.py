@@ -97,3 +97,11 @@ def test_result_is_empty_when_it_has_no_rows_or_only_null_cells() -> None:
     assert SqlResult(sql="s", columns=["a"], rows=[[None]]).is_empty
     assert not SqlResult(sql="s", columns=["a"], rows=[[0]]).is_empty
     assert not SqlResult(sql="s", columns=["a", "b"], rows=[[None, 3]]).is_empty
+
+
+def test_execute_filters_rows_by_gstin_check_when_query_calls_is_valid_gstin(
+    tmp_path: Path,
+) -> None:
+    tables = _tables(tmp_path, [["27AAPFU0939F1ZV", 1], ["27AAPFU0939F1ZX", 2], [None, 3]])
+    result = execute("SELECT _row FROM shop__sales WHERE NOT is_valid_gstin(item)", tables)
+    assert [r[0] for r in result.rows] == [3]

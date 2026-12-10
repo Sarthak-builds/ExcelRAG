@@ -6,6 +6,7 @@ from pydantic import BaseModel
 
 from excelrag.core.errors import SqlExecutionError
 from excelrag.tools.sql.catalog import TableInfo
+from excelrag.tools.sql.functions import register
 
 
 class SqlLimits(BaseModel):
@@ -38,6 +39,7 @@ def _open(tables: Sequence[TableInfo], limits: SqlLimits) -> duckdb.DuckDBPyConn
             f'CREATE TABLE "{table.view_name}" AS SELECT * FROM read_parquet(' + "'" + path + "')"
         )
         connection.execute(statement)
+    register(connection)
     connection.execute("SET enable_external_access = false")
     connection.execute("SET lock_configuration = true")
     return connection

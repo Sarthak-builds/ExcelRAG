@@ -4,6 +4,7 @@ from sqlglot import exp
 from sqlglot.errors import SqlglotError
 
 from excelrag.core.errors import SqlRejectedError
+from excelrag.tools.sql.functions import ALLOWED_FUNCTIONS
 
 # The guard (ADR-0002, architecture §8.2): model-written SQL is parsed, checked, and rebuilt from
 # the tree before it runs. We run the rebuilt text, so nothing hides in a comment or a trailing
@@ -50,7 +51,7 @@ def _check_functions(root: exp.Expression) -> None:
     # sqlglot knows the normal SQL functions by type. An unknown name (read_csv, current_setting,
     # duckdb_tables ...) is `Anonymous`, and we refuse it.
     for node in root.walk():
-        if isinstance(node, exp.Anonymous):
+        if isinstance(node, exp.Anonymous) and node.name.lower() not in ALLOWED_FUNCTIONS:
             raise SqlRejectedError(f"function {node.name!r} is not allowed")
         if isinstance(node, exp.Command | exp.Pragma | exp.Set | exp.Attach):
             raise SqlRejectedError("only SELECT is allowed")

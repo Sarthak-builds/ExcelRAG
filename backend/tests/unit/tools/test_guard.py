@@ -102,3 +102,15 @@ def test_guard_only_raises_its_own_error_for_any_text(text: str) -> None:
 def test_guard_rejects_when_statement_can_make_huge_data_or_skip_the_limit(attack: str) -> None:
     with pytest.raises(SqlRejectedError):
         guard(attack, VIEWS)
+
+
+def test_guard_accepts_the_gstin_check_function() -> None:
+    guard("SELECT _row FROM gst_sales__sales WHERE NOT is_valid_gstin(buyer_gstin)", VIEWS)
+
+
+@pytest.mark.parametrize("name", ["is_valid_gstin_2", "my_udf"])
+def test_guard_rejects_any_other_unknown_function_when_the_gstin_function_is_allowed(
+    name: str,
+) -> None:
+    with pytest.raises(SqlRejectedError):
+        guard(f"SELECT {name}(buyer_gstin) FROM gst_sales__sales", VIEWS)
