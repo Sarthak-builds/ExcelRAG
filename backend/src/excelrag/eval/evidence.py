@@ -1,4 +1,8 @@
+from collections.abc import Callable, Sequence
+
 from pydantic import BaseModel, ConfigDict, model_validator
+
+from excelrag.generation.prompt import PromptSource
 
 
 class EvidenceRef(BaseModel):
@@ -24,3 +28,15 @@ class EvidenceRef(BaseModel):
             and self.row_start <= other.row_end
             and other.row_start <= self.row_end
         )
+
+
+def prompt_refs(sources: Sequence[PromptSource], key_of: Callable[[str], str]) -> list[EvidenceRef]:
+    """The row-groups a prompt held, as eval evidence. The SQL result is not a sheet, so it is
+    left out: the access-leak check is for row-groups."""
+    return [
+        EvidenceRef(
+            workbook=key_of(s.workbook_id), sheet=s.sheet, row_start=s.row_start, row_end=s.row_end
+        )
+        for s in sources
+        if s.kind == "rows"
+    ]

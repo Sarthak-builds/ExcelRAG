@@ -73,7 +73,7 @@ class QueryNodes:
             raise GraphStateError("the SQL tool needs a user")
         tables = await self._tables_for(state.user)
         if not tables:
-            return {"sql_tried": True, "sql_reason": reasons.NO_TABLES}
+            return {"sql_failure": reasons.NO_TABLES}
         try:
             outcome = await run_sql_tool(
                 self._sql_llm,
@@ -85,15 +85,14 @@ class QueryNodes:
             )
         except SqlGenerationError as error:
             log.warning("sql_failed", error=str(error))
-            return {"sql_tried": True, "sql_reason": reasons.SQL_FAILED}
+            return {"sql_failure": reasons.SQL_FAILED}
         if outcome.result.is_empty:
             # "The total is NULL" would pass the verifier. Declining is the honest answer.
             return {
-                "sql_tried": True,
-                "sql_reason": reasons.NO_MATCHING_ROWS,
+                "sql_failure": reasons.NO_MATCHING_ROWS,
                 "usage": add_usage(state.usage, outcome.usage),
             }
-        return {"sql_tried": True, "sql": outcome}
+        return {"sql": outcome}
 
     def assemble(self, state: QueryState) -> Update:
         """Join the branches: row-groups first, then the SQL result. An AGGREGATE question with
@@ -109,7 +108,7 @@ class QueryNodes:
             "usage": add_usage(state.usage, state.sql.usage) if state.sql else state.usage,
         }
         if state.route is not None and state.route.route == "AGGREGATE" and not sources:
-            update["result"] = reasons.decline(state.sql_reason or reasons.SQL_FAILED)
+            update["result"] = reasons.decline(state.sql_failure or reasons.SQL_FAILED)
         return update
 
 

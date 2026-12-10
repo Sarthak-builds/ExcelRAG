@@ -104,13 +104,30 @@ def test_guard_rejects_when_statement_can_make_huge_data_or_skip_the_limit(attac
         guard(attack, VIEWS)
 
 
-def test_guard_accepts_the_gstin_check_function() -> None:
-    guard("SELECT _row FROM gst_sales__sales WHERE NOT is_valid_gstin(buyer_gstin)", VIEWS)
-
-
-@pytest.mark.parametrize("name", ["is_valid_gstin_2", "my_udf"])
-def test_guard_rejects_any_other_unknown_function_when_the_gstin_function_is_allowed(
-    name: str,
+@pytest.mark.parametrize(
+    "call",
+    [
+        "is_valid_gstin(buyer_gstin)",
+        "IS_VALID_GSTIN(buyer_gstin)",
+        '"is_valid_gstin"(buyer_gstin)',
+        "main.is_valid_gstin(buyer_gstin)",
+    ],
+)
+def test_guard_accepts_the_gstin_check_function_when_the_name_has_any_case_or_quote(
+    call: str,
 ) -> None:
+    guard(f"SELECT _row FROM gst_sales__sales WHERE NOT {call}", VIEWS)
+
+
+@pytest.mark.parametrize("name", ["is_valid_gstin_2", "my_udf", "main.read_csv"])
+def test_guard_rejects_an_unknown_function_when_the_gstin_function_is_allowed(name: str) -> None:
     with pytest.raises(SqlRejectedError):
         guard(f"SELECT {name}(buyer_gstin) FROM gst_sales__sales", VIEWS)
+
+
+@pytest.mark.parametrize("args", ["", "buyer_gstin, buyer_gstin"])
+def test_guard_rejects_the_gstin_check_function_when_it_has_not_exactly_one_argument(
+    args: str,
+) -> None:
+    with pytest.raises(SqlRejectedError):
+        guard(f"SELECT is_valid_gstin({args}) FROM gst_sales__sales", VIEWS)

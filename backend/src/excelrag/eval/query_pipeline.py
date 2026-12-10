@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 from excelrag.eval.ablations import evidence_refs
-from excelrag.eval.evidence import EvidenceRef
+from excelrag.eval.evidence import prompt_refs
 from excelrag.eval.pipeline import Pipeline, PipelineResult, User
 from excelrag.retrieval.filters import SearchFilter
 from excelrag.services.query_service import QueryService
@@ -23,21 +23,11 @@ def build_query_pipeline(
             if outcome.found
             else {}
         )
-        prompt_sources = [
-            EvidenceRef(
-                workbook=key_of(s.workbook_id),
-                sheet=s.sheet,
-                row_start=s.row_start,
-                row_end=s.row_end,
-            )
-            for s in result.sources
-            if s.kind == "rows"  # the SQL result is not a sheet: the leak check is for row-groups
-        ]
         return PipelineResult(
             answer=result.text,
             declined=result.declined,
             stages=stages,
-            prompt_sources=prompt_sources,
+            prompt_sources=prompt_refs(result.sources, key_of),
             route=outcome.route.route,
             sql_ok=outcome.sql_ok,
         )

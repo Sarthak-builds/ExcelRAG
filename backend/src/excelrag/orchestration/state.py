@@ -27,8 +27,7 @@ class QueryState(BaseModel):
     found: RetrievalResult | None = None
     # sql
     sql: SqlOutcome | None = None
-    sql_reason: str = ""  # why there is no `sql` (decline reason), when it was tried
-    sql_tried: bool = False
+    sql_failure: str = ""  # decline reason, when the tool ran and gave no result
     # assemble
     sources: list[PromptSource] = []
     top_score: float | None = None  # the best source score (for the decline threshold τ)
@@ -40,6 +39,14 @@ class QueryState(BaseModel):
     usage: Usage = Usage()
     # output
     result: AnswerResult | None = None
+
+    @property
+    def sql_ok(self) -> bool | None:
+        """One reading of the SQL outcome: None = the tool did not run, True = it gave a result,
+        False = it ran and gave none (no tables, failed, no matching rows)."""
+        if self.sql is not None:
+            return True
+        return False if self.sql_failure else None
 
 
 Update = dict[str, Any]  # what a node returns: only the state fields it changes

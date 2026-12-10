@@ -47,12 +47,20 @@ def _views(root: exp.Expression, allowed: set[str]) -> list[str]:
     return used
 
 
+def _check_own_function(node: exp.Anonymous) -> None:
+    arguments = ALLOWED_FUNCTIONS.get(node.name.lower())
+    if arguments is None:
+        raise SqlRejectedError(f"function {node.name!r} is not allowed")
+    if len(node.expressions) != arguments:
+        raise SqlRejectedError(f"function {node.name!r} takes {arguments} argument(s)")
+
+
 def _check_functions(root: exp.Expression) -> None:
     # sqlglot knows the normal SQL functions by type. An unknown name (read_csv, current_setting,
     # duckdb_tables ...) is `Anonymous`, and we refuse it.
     for node in root.walk():
-        if isinstance(node, exp.Anonymous) and node.name.lower() not in ALLOWED_FUNCTIONS:
-            raise SqlRejectedError(f"function {node.name!r} is not allowed")
+        if isinstance(node, exp.Anonymous):
+            _check_own_function(node)
         if isinstance(node, exp.Command | exp.Pragma | exp.Set | exp.Attach):
             raise SqlRejectedError("only SELECT is allowed")
         if isinstance(node, exp.Unnest | exp.GenerateSeries | exp.Repeat):

@@ -1,7 +1,7 @@
 from collections.abc import Callable
 
 from excelrag.eval.ablations import evidence_refs
-from excelrag.eval.evidence import EvidenceRef
+from excelrag.eval.evidence import prompt_refs
 from excelrag.eval.pipeline import Pipeline, PipelineResult, User
 from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.retriever import Retriever
@@ -22,20 +22,11 @@ def build_answer_pipeline(
             question, SearchFilter(tenant_id=tenant_id, groups=user.groups)
         )
         answer = await service.answer_from(question, found)
-        prompt_sources = [
-            EvidenceRef(
-                workbook=key_of(s.workbook_id),
-                sheet=s.sheet,
-                row_start=s.row_start,
-                row_end=s.row_end,
-            )
-            for s in answer.sources
-        ]
         return PipelineResult(
             answer=answer.text,
             declined=answer.declined,
             stages={name: evidence_refs(h, key_of) for name, h in found.stages.items()},
-            prompt_sources=prompt_sources,
+            prompt_sources=prompt_refs(answer.sources, key_of),
         )
 
     return pipeline

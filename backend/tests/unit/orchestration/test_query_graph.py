@@ -136,3 +136,11 @@ async def test_aggregate_question_is_answered_when_the_count_is_zero(tmp_path: P
     )
     assert final.sql is not None
     assert final.sql.result.rows == [[0]]
+
+
+def test_sql_ok_is_none_when_the_sql_tool_did_not_run() -> None:
+    assert QueryState(question="q").sql_ok is None
+
+
+def test_sql_ok_is_false_when_the_sql_tool_ran_and_gave_no_result() -> None:
+    assert QueryState(question="q", sql_failure=reasons.SQL_FAILED).sql_ok is False
