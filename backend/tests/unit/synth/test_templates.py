@@ -74,3 +74,12 @@ def test_list_answers_are_separated_by_semicolons_when_the_question_expects_a_li
     lists = [q for q in questions if q.answer_type == "list"]
     assert lists
     assert all("," not in (q.expected_answer or "") for q in lists)
+
+
+def test_answer_with_several_values_is_typed_list_when_values_are_separated_by_semicolons() -> None:
+    # "text" is a plain contains-check, so "3137; 48495" would never match a normal answer.
+    questions = build_questions(build_data(SynthConfig()))
+
+    several = [q for q in questions if ";" in (q.expected_answer or "")]
+    assert several
+    assert all(q.answer_type == "list" for q in several)
