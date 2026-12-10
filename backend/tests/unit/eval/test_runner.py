@@ -22,3 +22,10 @@ async def test_runner_calls_pipeline_once_per_question_with_user_groups() -> Non
 
     assert pipeline.calls == [("question q1", ["finance"]), ("question q2", ["hr", "finance"])]
     assert [r.question.id for r in runs] == ["q1", "q2"]
+
+
+def test_cli_reads_the_heldout_flag_when_it_is_given() -> None:
+    from excelrag.eval.__main__ import _parse
+
+    assert _parse(["--ablation", "A4", "--heldout"]).heldout is True
+    assert _parse(["--ablation", "A4"]).heldout is False

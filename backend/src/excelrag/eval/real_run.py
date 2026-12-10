@@ -6,7 +6,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.chunking.tokens import HfTokenCounter
 from excelrag.core.config import Settings
-from excelrag.core.paths import EVAL_REPLIES_DIR, EVAL_REPORTS_DIR, QUESTIONS_FILE, SYNTH_OUT_DIR
+from excelrag.core.paths import (
+    EVAL_REPLIES_DIR,
+    EVAL_REPORTS_DIR,
+    QUESTIONS_FILE,
+    QUESTIONS_HELDOUT_FILE,
+    SYNTH_OUT_DIR,
+)
 from excelrag.db.session import create_engine, create_session_factory
 from excelrag.eval.ablations import Ablation, build_pipeline, build_retriever, key_function
 from excelrag.eval.answer_pipeline import build_answer_pipeline
@@ -151,11 +157,11 @@ async def run_answers(reuse: bool, live: bool) -> None:
     log.info("eval_report_written", ablation=ANSWER_LABEL, path=str(report))
 
 
-async def run_query(reuse: bool, live: bool, plan: bool = False) -> None:
+async def run_query(reuse: bool, live: bool, plan: bool = False, heldout: bool = False) -> None:
     """Ablation A4: router, search, SQL tool and answers. Replies are replayed like in A3-answer.
     With `plan` it is A5: the same, plus a plan step before SQL (ADR-0010). The only difference
     is that one switch, so A5 minus A4 is the effect of the plan."""
-    label = "A5" if plan else "A4"
+    label = ("A5" if plan else "A4") + ("-heldout" if heldout else "")
     ctx = await _context(reuse)
     settings = ctx.settings
     inner = None
@@ -180,7 +186,7 @@ async def run_query(reuse: bool, live: bool, plan: bool = False) -> None:
     mode = "live" if live else "replayed"
     report = await evaluate(
         pipeline,
-        load_questions(QUESTIONS_FILE),
+        load_questions(QUESTIONS_HELDOUT_FILE if heldout else QUESTIONS_FILE),
         out_dir=EVAL_REPORTS_DIR,
         label=label,
         day=date.today(),
