@@ -27,6 +27,11 @@ def _parse(argv: list[str]) -> argparse.Namespace:
     )
     parser.add_argument("--answers", action="store_true", help="A3 + generation (answer metrics)")
     parser.add_argument("--live", action="store_true", help="with --answers: call the real model")
+    parser.add_argument(
+        "--heldout",
+        action="store_true",
+        help="with A4/A5: use the held-out questions (own report and reply names)",
+    )
     parser.add_argument("--reuse", action="store_true", help="skip indexing; reuse the last load")
     return parser.parse_args(argv)
 
@@ -63,7 +68,7 @@ def main(argv: list[str]) -> None:
         from excelrag.eval.real_run import run_query
 
         plan = args.ablation.upper() == "A5"
-        asyncio.run(run_query(args.reuse, args.live, plan), loop_factory=loop_factory)
+        asyncio.run(run_query(args.reuse, args.live, plan, args.heldout), loop_factory=loop_factory)
         return
     if args.ablation == "stub":
         asyncio.run(_run_stub())
