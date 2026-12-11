@@ -98,4 +98,12 @@ describe("isFinished", () => {
   it("is true only for ready and failed", () => {
     expect(["queued", "processing", "ready", "failed"].map(isFinished)).toEqual([false, false, true, true]);
   });
+
+  it("lists the files of the caller with the token", async () => {
+    const files = [{ id: "w1", name: "Sales.xlsx", version: 2, status: "ready", is_current: true }];
+    const { fn, calls } = fakeFetch({ ...TOKEN, "/v1/workbooks": { status: 200, body: files } });
+    expect(await createClient(fn).workbooks()).toEqual(files);
+    const call = calls.find((c) => c.url === "/v1/workbooks");
+    expect((call?.init?.headers as Record<string, string>).Authorization).toBe("Bearer t0k");
+  });
 });

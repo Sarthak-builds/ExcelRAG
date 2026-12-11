@@ -10,3 +10,6 @@ QUESTIONS_FILE = REPO_ROOT / "data" / "eval" / "questions.v1.jsonl"  # committed
 TABLES_DIR = REPO_ROOT / "data" / "tables"  # Parquet snapshots for the SQL tool (gitignored)
 EVAL_REPORTS_DIR = REPO_ROOT / "docs" / "eval-reports"
 EVAL_REPLIES_DIR = REPO_ROOT / "data" / "eval" / "replies"  # recorded LLM replies, committed
+JUDGE_ITEMS_FILE = (
+    REPO_ROOT / "data" / "eval" / "judge-items.jsonl"
+)  # answers + sources a judge reads

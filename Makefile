@@ -31,8 +31,9 @@ fmt:
 	$(UV) ruff check --fix .
 
 # --skip-editable: our own package is not on PyPI, so it cannot be audited.
+# orjson 3.13.0 (via langgraph) has 4 advisories with no fixed version yet (2026-12-11). Remove the ignores when orjson has a fix.
 audit:
-	$(UV) pip-audit --skip-editable
+	$(UV) pip-audit --skip-editable --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 --ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
 
 # Writes the synthetic workbooks (data/synth/out/, gitignored) and the eval set (data/eval/questions.v1.jsonl).
 synth:

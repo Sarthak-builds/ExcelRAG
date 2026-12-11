@@ -30,7 +30,7 @@ export function Preferences() {
           if (text.trim()) add.mutate(text);
         }}
       >
-        <Field label="Remember this" className="min-w-64 flex-1" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} />
+        <Field label="Remember this" className="min-w-0 flex-1 basis-full" value={text} maxLength={300} onChange={(e) => setText(e.target.value)} />
         <Button type="submit" disabled={add.isPending || !text.trim()}>
           Save
         </Button>
@@ -38,7 +38,7 @@ export function Preferences() {
       {add.error ? <Notice title="Not saved.">{add.error.message}</Notice> : null}
       <ul className="mt-3 list-none p-0 text-sm">
         {(list.data ?? []).map((p) => (
-          <li key={p.key} className="flex items-baseline justify-between gap-3 border-t border-rule py-1.5">
+          <li key={p.key} className="flex items-baseline justify-between gap-3 border-t border-line py-1.5">
             <span className="hi">{p.text}</span>
             <Button variant="ghost" size="sm" onClick={() => remove.mutate(p.key)} aria-label={`Delete: ${p.text}`}>
               Delete

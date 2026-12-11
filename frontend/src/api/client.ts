@@ -104,6 +104,13 @@ export function createClient(fetchFn: FetchFn = (...args) => fetch(...args)) {
       return checked<UploadReply>(response);
     },
 
+    async workbooks(): Promise<WorkbookStatus[]> {
+      const response = await fetchFn("/v1/workbooks", {
+        headers: { Authorization: `Bearer ${await token()}` },
+      });
+      return checked<WorkbookStatus[]>(response);
+    },
+
     async status(workbookId: string): Promise<WorkbookStatus> {
       const response = await fetchFn(`/v1/workbooks/${workbookId}`, {
         headers: { Authorization: `Bearer ${await token()}` },

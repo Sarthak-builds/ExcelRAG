@@ -52,6 +52,32 @@
       }
     },
     "/v1/workbooks": {
+      "get": {
+        "summary": "List Workbooks",
+        "description": "The caller's files (tenant and access groups), newest first, every version.",
+        "operationId": "list_workbooks_v1_workbooks_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/WorkbookStatus"
+                  },
+                  "type": "array",
+                  "title": "Response List Workbooks V1 Workbooks Get"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ]
+      },
       "post": {
         "summary": "Upload Workbook",
         "description": "202: the file is accepted and queued. 200: the same file was uploaded before.",

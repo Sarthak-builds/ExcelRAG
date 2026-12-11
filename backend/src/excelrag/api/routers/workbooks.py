@@ -47,6 +47,20 @@ async def upload_workbook(
     return UploadResponse(workbook_id=submission.workbook_id, status=submission.status)
 
 
+@router.get("", response_model=list[WorkbookStatus])
+async def list_workbooks(
+    identity: Annotated[Identity, Depends(get_identity)],
+    service: Annotated[IngestService, Depends(get_ingest_service)],
+) -> list[WorkbookStatus]:
+    """The caller's files (tenant and access groups), newest first, every version."""
+    return [
+        WorkbookStatus(
+            id=w.id, name=w.name, version=w.version, status=w.status, is_current=w.is_current
+        )
+        for w in await service.list_workbooks(identity)
+    ]
+
+
 @router.get("/{workbook_id}", response_model=WorkbookStatus)
 async def get_workbook_status(
     workbook_id: uuid.UUID,

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { KNOWN_HASHES } from "../routes";
 import { FLOW, STAGES } from "./docs";
 
 describe("documentation content", () => {
@@ -15,8 +16,7 @@ describe("documentation content", () => {
   });
 
   it("links only to screens that exist in the app", () => {
-    const known = ["#/", "#/upload", "#/workbooks", "#/row-groups", "#/search", "#/sql", "#/evals", "#/ask", "#/raw"];
-    for (const stage of STAGES) if (stage.see) expect(known, stage.id).toContain(stage.see.href);
+    for (const stage of STAGES) if (stage.see) expect(KNOWN_HASHES, stage.id).toContain(stage.see.href);
   });
 
   it("has a short flow strip", () => {

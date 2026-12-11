@@ -14,10 +14,10 @@ export function DocumentationPage() {
   }, []);
 
   return (
-    <div className="ledger min-h-screen px-5 py-8 md:px-10">
+    <div className="min-h-screen bg-page px-5 py-8 md:px-10">
       <div className="mx-auto max-w-6xl md:grid md:grid-cols-[14rem_1fr] md:gap-10">
         <nav aria-label="On this page" className="md:sticky md:top-8 md:self-start mb-8 md:mb-0 print:hidden">
-          <a href="/#/" className="font-display text-2xl text-ink no-underline">ExcelRAG</a>
+          <a href="/#/" className="font-semibold tracking-tight text-2xl text-ink no-underline">ExcelRAG</a>
           <p className="text-sm text-ink-2 mt-1">How it works, from file to answer.</p>
           <ol className="mt-4 p-0 list-none text-[15px]">
             {STAGES.map((stage, index) => (
@@ -29,10 +29,10 @@ export function DocumentationPage() {
               </li>
             ))}
           </ol>
-          <a href="/#/" className="mt-4 inline-block text-sm underline underline-offset-2">Open the app</a>
+          <a href="/#/app/ask" className="mt-4 inline-block text-sm underline underline-offset-2">Open the workspace</a>
         </nav>
 
-        <main className="min-w-0 reveal">
+        <main className="min-w-0">
           <h1 className="text-4xl">How ExcelRAG works</h1>
           <p className="mt-3 max-w-2xl text-ink-2">
             A person uploads a spreadsheet and asks a question. The system answers with the rows that prove it, or says it
@@ -42,16 +42,16 @@ export function DocumentationPage() {
           <ol aria-label="The flow in one line" className="mt-6 flex flex-wrap items-center gap-x-2 gap-y-2 p-0 list-none">
             {FLOW.map((name, index) => (
               <li key={name} className="flex items-center gap-2">
-                <span className="rounded-sm border border-rule bg-paper px-2 py-1 text-sm">{name}</span>
+                <span className="rounded-md border border-line bg-card px-2 py-1 text-sm">{name}</span>
                 {index < FLOW.length - 1 ? <span aria-hidden="true" className="text-ink-3">›</span> : null}
               </li>
             ))}
           </ol>
 
           {STAGES.map((stage, index) => (
-            <section key={stage.id} id={stage.id} className="mt-12 border-t border-rule pt-6 scroll-mt-6">
+            <section key={stage.id} id={stage.id} className="mt-12 border-t border-line pt-6 scroll-mt-6">
               <div className="flex items-baseline gap-3">
-                <span className="font-display text-3xl text-ink-3 tabular-nums">{index + 1}</span>
+                <span className="font-semibold tracking-tight text-3xl text-ink-3 tabular-nums">{index + 1}</span>
                 <h2 className="text-3xl">{stage.title}</h2>
               </div>
               <p className="mt-2 max-w-prose text-lg text-ink-2">{stage.summary}</p>

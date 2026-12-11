@@ -210,3 +210,36 @@ async def test_failed_job_is_retried_then_marked_failed(
     assert (job.state, job.attempts, job.error) == ("failed", queue.MAX_ATTEMPTS, "model is down")
     body = (await client.get(f"/v1/workbooks/{workbook_id}", headers=headers)).json()
     assert body["status"] == "failed"
+
+
+async def test_list_returns_the_callers_files_when_they_are_in_the_callers_groups(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    headers = await _token(client, f"t{uuid.uuid4().hex[:6]}")
+    await _upload(client, headers, plain(tmp_path / "a.xlsx"), name="Sales.xlsx")
+
+    listed = (await client.get("/v1/workbooks", headers=headers)).json()
+
+    assert [(w["name"], w["status"], w["version"]) for w in listed] == [("Sales.xlsx", "queued", 1)]
+
+
+async def test_list_hides_files_of_another_tenant(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    owner = await _token(client, f"t{uuid.uuid4().hex[:6]}")
+    other = await _token(client, f"t{uuid.uuid4().hex[:6]}")
+    await _upload(client, owner, plain(tmp_path / "a.xlsx"))
+
+    assert (await client.get("/v1/workbooks", headers=other)).json() == []
+
+
+async def test_list_hides_files_when_the_caller_is_not_in_a_group_of_the_file(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    tenant = f"t{uuid.uuid4().hex[:6]}"
+    hr = await _token(client, tenant, groups=("hr",))
+    finance = await _token(client, tenant, groups=("finance",))
+    await _upload(client, hr, plain(tmp_path / "salaries.xlsx"), name="Salaries.xlsx")
+
+    assert (await client.get("/v1/workbooks", headers=finance)).json() == []
+    assert len((await client.get("/v1/workbooks", headers=hr)).json()) == 1

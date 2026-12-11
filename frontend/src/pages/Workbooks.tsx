@@ -14,10 +14,10 @@ const FLAG_TONE: Record<string, "mark" | "stop" | "plain"> = {
 
 function Columns({ table }: { table: TableData }) {
   return (
-    <div className="overflow-x-auto bg-paper border border-rule rounded-sm">
+    <div className="overflow-x-auto bg-card border border-line rounded-md">
       <table className="w-full text-sm border-collapse">
         <thead>
-          <tr className="text-left text-ink-2 border-b border-rule">
+          <tr className="text-left text-ink-2 border-b border-line">
             <th className="p-2 font-medium">Header in the file</th>
             <th className="p-2 font-medium">Understood as</th>
             <th className="p-2 font-medium">Type</th>
@@ -27,7 +27,7 @@ function Columns({ table }: { table: TableData }) {
         </thead>
         <tbody>
           {table.columns.map((c) => (
-            <tr key={c.raw} className="border-b border-rule last:border-0 align-top">
+            <tr key={c.raw} className="border-b border-line last:border-0 align-top">
               <td className="p-2 hi">{c.raw}</td>
               <td className="p-2">{c.canonical ? <Badge tone="ok">{c.canonical}</Badge> : <span className="text-ink-3">not in the lexicon</span>}</td>
               <td className="p-2">{c.dtype}</td>
@@ -43,10 +43,10 @@ function Columns({ table }: { table: TableData }) {
 
 function Grid({ table }: { table: TableData }) {
   return (
-    <div className="overflow-x-auto bg-paper border border-rule rounded-sm">
+    <div className="overflow-x-auto bg-card border border-line rounded-md">
       <table className="w-full text-sm border-collapse">
         <thead>
-          <tr className="text-left text-ink-2 border-b border-rule">
+          <tr className="text-left text-ink-2 border-b border-line">
             <th className="p-2 w-12 font-medium">Row</th>
             {table.columns.map((c) => (
               <th key={c.raw} className="p-2 font-medium hi whitespace-nowrap">{c.raw}</th>
@@ -55,7 +55,7 @@ function Grid({ table }: { table: TableData }) {
         </thead>
         <tbody>
           {table.rows.map((r) => (
-            <tr key={r.row} className={`border-b border-rule last:border-0 ${r.total ? "font-semibold bg-paper-2" : ""}`}>
+            <tr key={r.row} className={`border-b border-line last:border-0 ${r.total ? "font-semibold bg-wash" : ""}`}>
               <td className="p-2 text-ink-3">{r.row}</td>
               {r.cells.map((c, i) => (
                 <td key={i} className={`p-2 whitespace-nowrap hi ${c.flags.length ? "mark" : ""}`} title={c.flags.join(", ")}>

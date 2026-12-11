@@ -1,50 +1,56 @@
-@import "@fontsource-variable/newsreader";
-@import "@fontsource-variable/hanken-grotesk";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 @import "@fontsource/noto-sans-devanagari/400.css";
 @import "@fontsource/noto-sans-devanagari/600.css";
 @import "tailwindcss";
 
-/* Tokens: context/design.md is the source of truth. Ledger paper, indigo ink, a turmeric highlighter. */
+/* Tokens: context/design.md is the source of truth. Near-black by default, white on request;
+   pill controls, large rounded cards, turmeric as the one accent. */
 :root {
-  --paper: #f3f6ef;
-  --paper-2: #e8eee3;
-  --rule: #c9d9cb;
-  --ink: #18214d;
-  --ink-2: #48527a;
-  --ink-3: #5f688c;
+  --page: #ffffff;
+  --card: #ffffff;
+  --wash: #f5f5f5;
+  --line: #e6e6e6;
+  --ink: #141414;
+  --ink-2: #595959;
+  --ink-3: #6f6f6f;
   --mark: #f0be2f; /* turmeric: the evidence the answer stands on */
   --mark-wash: rgb(240 190 47 / 0.28);
   --ok: #2a7753;
   --stop: #b0372b;
+  --shadow-answer: 0 1px 2px rgb(0 0 0 / 0.06), 0 8px 24px rgb(0 0 0 / 0.08);
   --series-a0: #9aa3c4;
   --series-a1: #c9772c;
-  --series-a2: #18214d;
+  --series-a2: #141414;
   color-scheme: light;
 }
 
 :root[data-theme="dark"] {
-  --paper: #0e1330;
-  --paper-2: #151b3f;
-  --rule: #28306a;
-  --ink: #e8ebfb;
-  --ink-2: #aab2d8;
-  --ink-3: #7e87b0;
+  --page: #131313;
+  --card: #1b1b1b;
+  --wash: #232323;
+  --line: #2e2e2e;
+  --ink: #f5f5f5;
+  --ink-2: #a3a3a3;
+  --ink-3: #8a8a8a;
   --mark: #f2c648;
-  --mark-wash: rgb(242 198 72 / 0.22);
+  --mark-wash: rgb(242 198 72 / 0.2);
   --ok: #5cc496;
   --stop: #ee7a6d;
+  --shadow-answer: 0 1px 2px rgb(0 0 0 / 0.4), 0 8px 24px rgb(0 0 0 / 0.35);
   --series-a0: #6c76a8;
   --series-a1: #e39a55;
-  --series-a2: #e8ebfb;
+  --series-a2: #f5f5f5;
   color-scheme: dark;
 }
 
 @theme inline {
-  --font-display: "Newsreader Variable", "Noto Sans Devanagari", Georgia, serif;
-  --font-sans: "Hanken Grotesk Variable", "Noto Sans Devanagari", system-ui, sans-serif;
-  --color-paper: var(--paper);
-  --color-paper-2: var(--paper-2);
-  --color-rule: var(--rule);
+  --font-sans: "Geist Variable", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+  --color-page: var(--page);
+  --color-card: var(--card);
+  --color-wash: var(--wash);
+  --color-line: var(--line);
   --color-ink: var(--ink);
   --color-ink-2: var(--ink-2);
   --color-ink-3: var(--ink-3);
@@ -52,10 +58,11 @@
   --color-mark-wash: var(--mark-wash);
   --color-ok: var(--ok);
   --color-stop: var(--stop);
+  --shadow-answer: var(--shadow-answer);
 }
 
 html {
-  background: var(--paper);
+  background: var(--page);
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 16px;
@@ -69,32 +76,40 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* The page is ledger paper: faint ruled lines behind the content. Panels stay solid. */
-.ledger {
-  background-image: repeating-linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent 31px,
-    var(--rule) 31px,
-    var(--rule) 32px
-  );
-}
+h1, h2, h3 { font-family: var(--font-sans); font-weight: 600; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+p, li { text-wrap: pretty; }
 
-h1, h2, h3 { font-family: var(--font-display); font-weight: 500; letter-spacing: -0.01em; margin: 0; }
+/* Landing display voice: Geist medium, capped at 5rem, balanced lines. */
+.display { font-weight: 500; font-size: clamp(2.5rem, 6.4vw, 4.5rem); line-height: 1.04; letter-spacing: -0.03em; }
 
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 2px; }
-button, a, select, input { transition: background-color 120ms, border-color 120ms, color 120ms; }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* Browser surfaces that belong to no one unless we theme them. */
+html { scrollbar-color: var(--ink-3) var(--page); accent-color: var(--ink); caret-color: var(--ink); }
+a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
+code, pre, kbd, samp { font-family: var(--font-mono); font-variant-ligatures: none; }
+
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+button, a, select, input, textarea { transition: background-color 120ms, border-color 120ms, color 120ms; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* The highlighter: used only for rows that hold the answer. */
 .mark { background: linear-gradient(transparent 12%, var(--mark-wash) 12% 92%, transparent 92%); }
-.mark-row { background: var(--mark-wash); box-shadow: inset 3px 0 0 var(--mark); }
+.mark-row { background: var(--mark-wash); box-shadow: inset 3px 0 0 var(--mark); } /* straight sheet rows only */
+
+/* A tint with a full border: for chips and the active nav item (a rounded box gets no side bar). */
+.mark-tint { background: var(--mark-wash); border: 1px solid var(--mark); }
+
+/* The evidence row: a full tint at rest, so it works without motion. */
+.evidence-sweep { background-image: linear-gradient(var(--mark-wash), var(--mark-wash)); }
 
 .hi { font-family: var(--font-sans), "Noto Sans Devanagari", sans-serif; }
 
+/* The two animations: an answer fades in when it arrives; on the landing page the evidence wash
+   sweeps across the highlighted row once. */
 @media (prefers-reduced-motion: no-preference) {
-  .reveal { animation: reveal 420ms ease-out both; }
-  @keyframes reveal { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .answer-in { animation: answer-in 240ms ease-out both; }
+  @keyframes answer-in { from { opacity: 0; } to { opacity: 1; } }
+  .evidence-sweep { background-repeat: no-repeat; animation: evidence-sweep 900ms 400ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes evidence-sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
 }
 
 ::selection { background: var(--mark-wash); }

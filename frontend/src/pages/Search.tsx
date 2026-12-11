@@ -15,7 +15,7 @@ function Column({ title, hits, note }: { title: string; hits: Hit[]; note: strin
       <p className="text-xs text-ink-2 mb-2">{note}</p>
       <ul className="list-none p-0 m-0">
         {hits.map((h) => (
-          <li key={keyOf(h)} style={{ height: ROW }} className={`border-b border-rule px-2 py-1 overflow-hidden bg-paper ${h.gold ? "mark-row" : ""}`}>
+          <li key={keyOf(h)} style={{ height: ROW }} className={`border-b border-line px-2 py-1 overflow-hidden bg-card ${h.gold ? "mark-row" : ""}`}>
             <div className="text-xs text-ink-2 truncate">
               #{h.rank} · {h.workbook.replace("v2/", "v2 · ")} › {h.sheet}
             </div>

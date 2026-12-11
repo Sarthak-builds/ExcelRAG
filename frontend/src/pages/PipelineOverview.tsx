@@ -13,7 +13,7 @@ const ROUTE_TEXT: Record<string, string> = {
 function HitLine({ hit }: { hit: Hit }) {
   const first = hit.text.split("\n").find((l) => l.startsWith("Row")) ?? hit.text.slice(0, 120);
   return (
-    <li className={`grid grid-cols-[2.2rem_1fr] gap-2 py-1.5 border-b border-rule last:border-0 ${hit.gold ? "mark-row pl-2" : ""}`}>
+    <li className={`grid grid-cols-[2.2rem_1fr] gap-2 py-1.5 border-b border-line last:border-0 ${hit.gold ? "mark-row pl-2" : ""}`}>
       <span className="text-ink-3 text-sm">#{hit.rank}</span>
       <span className="min-w-0">
         <span className="text-xs text-ink-2">
@@ -27,8 +27,8 @@ function HitLine({ hit }: { hit: Hit }) {
 
 function Stage({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <li className="grid grid-cols-[2rem_1fr] gap-3 border-t border-rule py-4">
-      <span className="font-display text-2xl text-ink-3 leading-none">{n}</span>
+    <li className="grid grid-cols-[2rem_1fr] gap-3 border-t border-line py-4">
+      <span className="font-semibold tracking-tight text-2xl text-ink-3 leading-none">{n}</span>
       <div className="min-w-0">
         <h3 className="text-xl mb-2">{title}</h3>
         {children}
@@ -40,7 +40,7 @@ function Stage({ n, title, children }: { n: number; title: string; children: Rea
 function Rank({ label, value }: { label: string; value: number | null | undefined }) {
   return (
     <div>
-      <div className="font-display text-3xl leading-none">{value ? `#${value}` : "—"}</div>
+      <div className="font-semibold tracking-tight text-3xl leading-none">{value ? `#${value}` : "—"}</div>
       <div className="text-sm text-ink-2 mt-1">{label}</div>
     </div>
   );
@@ -69,14 +69,14 @@ function Trace({ q, rec }: { q: Question; rec: RecordedQuestion }) {
           <Rank label="Evidence rank, BM25" value={rec.gold_rank["bm25"]} />
           <Rank label="Evidence rank, after fusion" value={rec.gold_rank["fused"]} />
         </div>
-        <ul className="list-none p-0 m-0 bg-paper border border-rule rounded-sm px-3">
+        <ul className="list-none p-0 m-0 bg-card border border-line rounded-md px-3">
           {fused.slice(0, 5).map((h) => (
             <HitLine key={h.rank} hit={h} />
           ))}
         </ul>
         <p className="text-sm text-ink-2 mt-2">
           Top 5 after reciprocal rank fusion. The highlighted row holds the labelled evidence.{" "}
-          <a href="#/search" className="underline underline-offset-2">See the three lists side by side</a>.
+          <a href="#/pipeline/search" className="underline underline-offset-2">See the three lists side by side</a>.
         </p>
       </Stage>
       {sql ? (
@@ -96,7 +96,7 @@ function Trace({ q, rec }: { q: Question; rec: RecordedQuestion }) {
           <b className="text-ink">{q.expected_answer ?? "a decline: the data has no answer"}</b>.
         </p>
         <p className="text-sm mt-2">
-          <a href="#/ask" className="underline underline-offset-2">Ask live</a> runs the whole pipeline when the API has a key.
+          <a href="#/app/ask" className="underline underline-offset-2">The workspace</a> runs the whole pipeline when the API has a key.
         </p>
       </Stage>
       <Stage n={sql ? 5 : 4} title="Verify">
@@ -108,7 +108,7 @@ function Trace({ q, rec }: { q: Question; rec: RecordedQuestion }) {
   );
 }
 
-export function HomePage() {
+export function PipelineOverviewPage() {
   const questions = useQuestions();
   const retrieval = useRetrieval();
   const info = useStatic();
@@ -124,7 +124,7 @@ export function HomePage() {
         Pick a question. Below is what the pipeline did with it, recorded from a real run on synthetic GST, inventory and ledger
         workbooks: the route, the three searches, and the SQL tool.
       </p>
-      <div className="flex flex-wrap gap-x-10 gap-y-4 mt-6 mb-8 border-y border-rule bg-paper py-4">
+      <div className="flex flex-wrap gap-x-10 gap-y-4 mt-6 mb-8 border-y border-line bg-card py-4">
         <Stat value={questions.data?.length ?? "…"} label="eval questions" />
         <Stat value={info.data?.workbooks.length ?? "…"} label="workbooks parsed" />
         <Stat value={chunks ?? "…"} label="row-groups indexed" />
@@ -147,7 +147,7 @@ export function HomePage() {
           </p>
         ) : null}
         {q && rec ? (
-          <div className="mt-4 bg-paper rounded-sm">
+          <div className="mt-4 bg-card rounded-md">
             <Trace q={q} rec={rec} />
           </div>
         ) : null}

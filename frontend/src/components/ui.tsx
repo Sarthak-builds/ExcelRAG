@@ -3,35 +3,32 @@ import { cn } from "../lib/cn";
 import { Alert } from "./kit/alert";
 import { Badge } from "./kit/badge";
 import { Button, type ButtonProps } from "./kit/button";
+import { Card } from "./kit/card";
 import { Input } from "./kit/input";
 import { type Option, Select } from "./kit/select";
 
 export { Badge };
 
-/** A ruled section: the structure of a ledger page (a line on top, a title, a note). */
+/** A titled card. Every screen is a stack of these, so the structure is the same everywhere. */
 export function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
   return (
-    <section className="border-t border-rule pt-4 mt-8 first:mt-0 first:border-t-0 first:pt-0">
-      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 mb-3">
-        <h2 className="text-2xl">{title}</h2>
-        {note ? <p className="text-sm text-ink-2 max-w-prose">{note}</p> : null}
-      </div>
+    <Card title={title} note={note} className="mt-6 first:mt-0">
       {children}
-    </section>
+    </Card>
   );
 }
 
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
     <div className="min-w-28">
-      <div className="font-display text-4xl leading-none">{value}</div>
+      <div className="font-semibold tracking-tight text-4xl leading-none">{value}</div>
       <div className="mt-1 text-sm text-ink-2">{label}</div>
     </div>
   );
 }
 
 export function Code({ children }: { children: ReactNode }) {
-  return <pre className="overflow-x-auto bg-paper-2 border border-rule rounded-sm p-3 text-[13px] leading-relaxed whitespace-pre-wrap break-words">{children}</pre>;
+  return <pre className="overflow-x-auto bg-wash border border-line rounded-md p-3 text-[13px] leading-relaxed whitespace-pre-wrap break-words">{children}</pre>;
 }
 
 /** Ruled placeholder lines while data loads: the page keeps its shape, so nothing jumps. */
@@ -40,9 +37,9 @@ export function Loading({ what }: { what: string }) {
     <div role="status" aria-live="polite" className="py-2">
       <p className="text-ink-2">Loading {what}…</p>
       <div aria-hidden className="mt-3 space-y-2 motion-safe:animate-pulse">
-        <div className="h-3 w-3/4 rounded-sm bg-paper-2" />
-        <div className="h-3 w-1/2 rounded-sm bg-paper-2" />
-        <div className="h-3 w-2/3 rounded-sm bg-paper-2" />
+        <div className="h-3 w-3/4 rounded-md bg-wash" />
+        <div className="h-3 w-1/2 rounded-md bg-wash" />
+        <div className="h-3 w-2/3 rounded-md bg-wash" />
       </div>
     </div>
   );
@@ -72,9 +69,16 @@ export function Field({ label, className, ...props }: { label: string } & InputH
   );
 }
 
-/** `[S1]` or `[SQL]`: the citation chip. It wears the same turmeric wash as the highlighted source rows. */
-export function Cite({ label }: { label: string }) {
-  return <span className="mark-row inline-block rounded-sm px-1.5 py-0.5 text-xs font-semibold text-ink">[{label}]</span>;
+/** `[S1]` or `[SQL]`: the citation chip. It wears the same turmeric wash as the highlighted source rows.
+ *  With `onSelect` it is a button that picks the source it names. */
+export function Cite({ label, onSelect, active }: { label: string; onSelect?: (label: string) => void; active?: boolean }) {
+  const look = `mark-tint inline-block rounded-md px-1.5 py-0.5 text-xs font-semibold text-ink ${active ? "ring-2 ring-ink" : ""}`;
+  if (!onSelect) return <span className={look}>[{label}]</span>;
+  return (
+    <button type="button" onClick={() => onSelect(label)} aria-pressed={active} aria-label={`Show source ${label}`} className={`${look} cursor-pointer`}>
+      [{label}]
+    </button>
+  );
 }
 
 export function Pick<T extends string>(props: { value: T; options: Option<T>[]; onChange: (v: T) => void; label: string }) {

@@ -2,10 +2,10 @@ import { type VariantProps, cva } from "class-variance-authority";
 import type { HTMLAttributes } from "react";
 import { cn } from "../../lib/cn";
 
-const badge = cva("inline-flex items-center rounded-sm border px-1.5 py-0.5 text-xs font-medium", {
+const badge = cva("inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium", {
   variants: {
     tone: {
-      plain: "border-rule text-ink-2",
+      plain: "border-line text-ink-2",
       ok: "border-ok text-ok",
       stop: "border-stop text-stop",
       mark: "border-mark bg-mark-wash text-ink",
