@@ -51,7 +51,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /**
+         * List Workbooks
+         * @description The caller's files (tenant and access groups), newest first, every version.
+         */
+        get: operations["list_workbooks_v1_workbooks_get"];
         put?: never;
         /**
          * Upload Workbook
@@ -345,6 +349,26 @@ export interface operations {
                     "application/json": {
                         [key: string]: string;
                     };
+                };
+            };
+        };
+    };
+    list_workbooks_v1_workbooks_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkbookStatus"][];
                 };
             };
         };

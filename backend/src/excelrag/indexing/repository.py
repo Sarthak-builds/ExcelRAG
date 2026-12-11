@@ -51,6 +51,19 @@ class Repository:
         await self._session.flush()
         return workbook
 
+    async def list_workbooks(
+        self, tenant_id: str, groups: Sequence[str], limit: int = 200
+    ) -> list[Workbook]:
+        """The tenant's files, newest first. The group test is in the query (CLAUDE.md §10): a file
+        shows only when the caller shares at least one of its access groups."""
+        result = await self._session.scalars(
+            select(Workbook)
+            .where(Workbook.tenant_id == tenant_id, Workbook.access_groups.overlap(list(groups)))
+            .order_by(Workbook.created_at.desc())
+            .limit(limit)
+        )
+        return list(result)
+
     async def find_by_sha(self, tenant_id: str, name: str, file_sha256: str) -> Workbook | None:
         return await self._session.scalar(
             select(Workbook).where(

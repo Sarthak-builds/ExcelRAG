@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.core.errors import FileRejectedError, FileTooLargeError, ForbiddenGroupsError
 from excelrag.core.security import Identity
+from excelrag.db.models import Workbook
 from excelrag.indexing.repository import Repository
 from excelrag.ingestion.limits import IngestionLimits, check_file
 from excelrag.workers import queue
@@ -36,6 +37,10 @@ class IngestService:
     @property
     def max_bytes(self) -> int:
         return self._limits.max_file_bytes
+
+    async def list_workbooks(self, identity: Identity) -> list[Workbook]:
+        async with self._sessions() as session:
+            return await Repository(session).list_workbooks(identity.tenant_id, identity.groups)
 
     async def submit(
         self, identity: Identity, filename: str, content: bytes, access_groups: list[str] | None
