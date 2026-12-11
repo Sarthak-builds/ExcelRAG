@@ -1,29 +1,49 @@
 import type { QueryReply } from "../api/client";
+import { splitCitations } from "../lib/citations";
+import { Card } from "./kit/card";
 import { Badge, Cite } from "./ui";
 
-/** One answer: route badge, answered or declined badge, the text, then the sources.
- *  A declined answer shows its reason and no sources (design.md). */
-export function AnswerBlock({ reply }: { reply: QueryReply }) {
+/** One answer: route badge, answered or declined badge, the text with its citation chips.
+ *  A declined answer shows its reason and no sources (design.md). A chip picks its source. */
+export function AnswerBlock({
+  reply,
+  selected,
+  onSelect,
+}: {
+  reply: QueryReply;
+  selected?: string;
+  onSelect?: (label: string) => void;
+}) {
   return (
-    <article className="reveal rounded-sm border border-rule bg-paper p-4" aria-label="Answer">
-      <div className="mb-2 flex gap-2">
-        <Badge tone="mark">{reply.route}</Badge>
-        {reply.declined ? <Badge tone="stop">✕ declined</Badge> : <Badge tone="ok">✓ answered</Badge>}
-      </div>
-      <p className="hi max-w-prose text-xl">{reply.answer}</p>
-      {reply.decline_reason ? <p className="mt-1 text-sm text-ink-2">Reason: {reply.decline_reason}</p> : null}
-      {reply.declined ? null : (
-        <ul className="mt-4 list-none p-0 text-sm">
+    <Card
+      as="article"
+      variant="answer"
+      aria-label="Answer"
+      title={
+        <span className="flex flex-wrap items-center gap-2">
+          <Badge tone="mark">{reply.route}</Badge>
+          {reply.declined ? <Badge tone="stop">✕ declined</Badge> : <Badge tone="ok">✓ answered</Badge>}
+        </span>
+      }
+    >
+      <p className="hi max-w-prose text-lg leading-relaxed">
+        {splitCitations(reply.answer).map((part, i) =>
+          part.kind === "text" ? (
+            <span key={i}>{part.value}</span>
+          ) : (
+            <Cite key={i} label={part.label} active={selected === part.label} onSelect={reply.declined ? undefined : onSelect} />
+          ),
+        )}
+      </p>
+      {reply.decline_reason ? <p className="mt-2 text-sm text-ink-2">Reason: {reply.decline_reason}</p> : null}
+      {reply.declined || reply.sources.length === 0 ? null : (
+        <p className="mb-0 mt-4 flex flex-wrap items-center gap-2 text-sm text-ink-2">
+          Sources the answer was built from:
           {reply.sources.map((s) => (
-            <li key={s.label} className="flex items-baseline gap-2 border-t border-rule py-1.5">
-              <Cite label={s.label} />
-              <span>
-                {s.kind === "sql" ? `SQL on ${s.sheet}` : `${s.workbook} › ${s.sheet} › rows ${s.row_start}–${s.row_end} (v${s.version})`}
-              </span>
-            </li>
+            <Cite key={s.label} label={s.label} active={selected === s.label} onSelect={onSelect} />
           ))}
-        </ul>
+        </p>
       )}
-    </article>
+    </Card>
   );
 }

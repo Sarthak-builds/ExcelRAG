@@ -37,7 +37,8 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Run stack: `make dev` (Postgres + API + worker; Docker running, root `.env` needed) → API docs at http://localhost:8000/docs · stop: `make down`
 - Run API only: `uv run --directory backend uvicorn --factory excelrag.api.main:build_app --reload`
 - Run worker on the host: `make worker`
-- Frontend (Phase 8): `npm --prefix frontend run dev` → http://localhost:5173 · tests `make ui-test` · regenerate API types `make api-client` · documentation page: http://localhost:5173/documentation (not in the menu)
+- Frontend (Phase 8): `npm --prefix frontend run dev` → http://localhost:5173 (landing page; live workspace `#/app/ask`, `#/app/files`; pipeline explainer `#/pipeline`; set `EXCELRAG_API_URL` when the API is not on port 8000) · tests `make ui-test` · regenerate API types `make api-client` · documentation page: http://localhost:5173/documentation (no screen links to it)
+- Windows, API without Docker: uvicorn needs the selector event loop: `uv run --directory backend python -c "import asyncio, uvicorn; asyncio.run(uvicorn.Server(uvicorn.Config('excelrag.api.main:build_app', factory=True, port=8001)).serve(), loop_factory=asyncio.SelectorEventLoop)"`; worker: `uv run --directory backend python -m excelrag.workers`
 - Unit tests: `make test` or `uv run --directory backend pytest tests/unit -q`
 - One test: `uv run --directory backend pytest tests/unit/path/test_x.py::test_name -q`
 - Integration tests: `make test-int` (needs Docker; starts a ParadeDB container). Real bge-m3 tests: `make test-slow` (2+ GB; set `MODEL_CACHE_DIR`)
@@ -141,6 +142,7 @@ Project skills live in `.claude/skills/` (copied from mattpocock/skills v1.3.1 a
 | `/frontend-design` | layout, visual hierarchy, UI copy — inside the `design.md` limits |
 | `/ui-review` | check built UI against `design.md`, states and accessibility before a PR |
 | `/prototype` | throwaway UI or logic sketch to answer a design question |
+| `/impeccable` | design direction, typography, layout, polish and critique of a page (pbakaus/impeccable, Apache-2.0; text files only, see `.claude/skills/impeccable/`). `context/design.md` still wins over it. The launcher in its `scripts/` is not installed on purpose: it downloads a binary. |
 
 ## Agent skills
 

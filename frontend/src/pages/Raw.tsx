@@ -58,9 +58,9 @@ export function RawPage() {
       {info.data
         ? entries(files, info.data.tables).map((g) => (
             <Section key={g.stage} title={g.stage}>
-              <ul className="list-none p-0 m-0 bg-paper border border-rule rounded-sm">
+              <ul className="list-none p-0 m-0 bg-card border border-line rounded-md">
                 {g.items.map((e) => (
-                  <li key={e.path} className="border-b border-rule last:border-0">
+                  <li key={e.path} className="border-b border-line last:border-0">
                     <div className="flex flex-wrap items-baseline gap-x-4 px-3 py-2">
                       <button type="button" onClick={() => setOpen(open === e.path ? null : e.path)} className="text-left underline underline-offset-2" aria-expanded={open === e.path}>
                         {e.path}

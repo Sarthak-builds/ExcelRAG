@@ -45,7 +45,7 @@ function Bars({ runs }: { runs: { label: string; scores: Score[] }[] }) {
 function Matrix({ runs }: { runs: { label: string; scores: Score[] }[] }) {
   const ids = scored(runs[0]?.scores ?? []).map((s) => s.id);
   return (
-    <div className="overflow-x-auto bg-paper border border-rule rounded-sm">
+    <div className="overflow-x-auto bg-card border border-line rounded-md">
       <table className="text-sm border-collapse">
         <thead>
           <tr className="text-left text-ink-2">
@@ -58,7 +58,7 @@ function Matrix({ runs }: { runs: { label: string; scores: Score[] }[] }) {
           {ids.map((id) => {
             const cat = runs[0]?.scores.find((s) => s.id === id)?.category;
             return (
-              <tr key={id} className="border-t border-rule">
+              <tr key={id} className="border-t border-line">
                 <td className="p-2">{id}</td>
                 <td className="p-2 text-ink-2">{cat}</td>
                 {runs.map((r) => {
@@ -95,8 +95,8 @@ export function EvalsPage() {
           <Section title="Summary" note="Mean over the scored questions (lookup, multi-row, semantic, stale, access, injection), top 5.">
             <div className="grid gap-6 md:grid-cols-3">
               {runs.map((r) => (
-                <div key={r.label} className="bg-paper border border-rule rounded-sm p-4">
-                  <div className="flex items-center gap-2 mb-3"><span className="inline-block w-3 h-3 rounded-sm" style={{ background: COLORS[r.label] }} /><b>{LABEL[r.label] ?? r.label}</b></div>
+                <div key={r.label} className="bg-card border border-line rounded-md p-4">
+                  <div className="flex items-center gap-2 mb-3"><span className="inline-block w-3 h-3 rounded-md" style={{ background: COLORS[r.label] }} /><b>{LABEL[r.label] ?? r.label}</b></div>
                   <div className="flex gap-6">
                     <Stat value={pct(recall(r.scores))} label="recall@5" />
                     <Stat value={pct(coverage(r.scores))} label="full coverage" />

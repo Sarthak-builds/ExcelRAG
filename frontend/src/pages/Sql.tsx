@@ -16,7 +16,7 @@ export function SqlPage() {
         {ref.isLoading ? <Loading what="queries" /> : null}
         <ul className="list-none p-0 m-0 grid gap-4 md:grid-cols-2">
           {ref.data?.map((r) => (
-            <li key={r.id} className="bg-paper border border-rule rounded-sm p-3">
+            <li key={r.id} className="bg-card border border-line rounded-md p-3">
               <p className="text-sm hi">{r.question}</p>
               <Code>{r.sql}</Code>
               <p className="mt-2 text-sm">
@@ -30,9 +30,9 @@ export function SqlPage() {
       <Section title="The guard" note="Each statement below went through the real guard, as a user in the finance group.">
         {guard.error ? <Failed error={guard.error} /> : null}
         {guard.isLoading ? <Loading what="guard results" /> : null}
-        <ul className="list-none p-0 m-0 bg-paper border border-rule rounded-sm">
+        <ul className="list-none p-0 m-0 bg-card border border-line rounded-md">
           {guard.data?.map((g) => (
-            <li key={g.label} className="grid md:grid-cols-[11rem_1fr_16rem] gap-2 p-3 border-b border-rule last:border-0 items-start">
+            <li key={g.label} className="grid md:grid-cols-[11rem_1fr_16rem] gap-2 p-3 border-b border-line last:border-0 items-start">
               <span className="text-sm font-medium">{g.label}</span>
               <code className="text-[13px] break-words">{g.sql}</code>
               <span className="text-sm">

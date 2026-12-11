@@ -40,7 +40,7 @@ export const STAGES: DocStage[] = [
     ],
     code: ["api/routers/workbooks.py", "services/ingest_service.py", "workers/queue.py", "workers/ingest_worker.py"],
     adr: "ADR-0007 Postgres job queue, ADR-0006 dev-only JWT",
-    see: { label: "Upload screen", href: "#/upload" },
+    see: { label: "Files screen", href: "#/app/files" },
   },
   {
     id: "ingest",
@@ -55,7 +55,7 @@ export const STAGES: DocStage[] = [
       "Each table is also saved as a Parquet snapshot (amounts as DECIMAL(28,6), an Excel row column, totals rows left out). The SQL tool reads these.",
     ],
     code: ["ingestion/reader.py", "ingestion/segmenter.py", "ingestion/header_detect.py", "ingestion/normalize/", "ingestion/snapshot.py"],
-    see: { label: "Workbooks screen", href: "#/workbooks" },
+    see: { label: "Workbooks screen", href: "#/pipeline/workbooks" },
   },
   {
     id: "chunk",
@@ -68,7 +68,7 @@ export const STAGES: DocStage[] = [
       "A group keeps its Excel row range. This is what a citation shows later: rows 8–12, not a chunk id.",
     ],
     code: ["chunking/row_group.py", "chunking/render.py", "chunking/tokens.py"],
-    see: { label: "Row-groups screen", href: "#/row-groups" },
+    see: { label: "Row-groups screen", href: "#/pipeline/row-groups" },
   },
   {
     id: "index",
@@ -96,7 +96,7 @@ export const STAGES: DocStage[] = [
     ],
     code: ["api/routers/query.py", "api/middleware.py", "services/query_service.py", "orchestration/query_graph.py"],
     adr: "ADR-0009 LangGraph for the query flow",
-    see: { label: "Ask live", href: "#/ask" },
+    see: { label: "Ask screen", href: "#/app/ask" },
   },
   {
     id: "memory",
@@ -120,7 +120,7 @@ export const STAGES: DocStage[] = [
       "api/routers/memories.py",
     ],
     adr: "ADR-0010 thread memory, plan step and MCP server",
-    see: { label: "Ask live", href: "#/ask" },
+    see: { label: "Ask screen", href: "#/app/ask" },
   },
   {
     id: "route",
@@ -133,7 +133,7 @@ export const STAGES: DocStage[] = [
       "OUT_OF_SCOPE stops the flow here with a decline. No search, no SQL.",
     ],
     code: ["routing/router.py"],
-    see: { label: "Pipeline", href: "#/" },
+    see: { label: "Pipeline overview", href: "#/pipeline" },
   },
   {
     id: "search",
@@ -159,7 +159,7 @@ export const STAGES: DocStage[] = [
       "routing/plan.py",
     ],
     adr: "ADR-0002 text-to-SQL with DuckDB, never pandas",
-    see: { label: "Search and SQL screens", href: "#/search" },
+    see: { label: "Search and SQL screens", href: "#/pipeline/search" },
   },
   {
     id: "answer",
@@ -215,7 +215,7 @@ export const STAGES: DocStage[] = [
       "A gate fails a run that leaks restricted rows or loses more than 4 points. An LLM judge scores groundedness and relevance, and is trusted only where it agrees with human labels (Cohen’s κ ≥ 0.6).",
     ],
     code: ["eval/evaluate.py", "eval/ablations.py", "eval/failure_stage.py", "eval/compare.py", "eval/gate.py", "eval/judge.py"],
-    see: { label: "Evals screen", href: "#/evals" },
+    see: { label: "Evals screen", href: "#/pipeline/evals" },
   },
   {
     id: "safety",
