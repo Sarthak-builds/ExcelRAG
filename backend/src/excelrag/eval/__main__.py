@@ -32,6 +32,11 @@ def _parse(argv: list[str]) -> argparse.Namespace:
         action="store_true",
         help="with A4/A5: use the held-out questions (own report and reply names)",
     )
+    parser.add_argument(
+        "--record-judge-items",
+        action="store_true",
+        help="replay A4 (both sets) and write the answers and sources a judge reads",
+    )
     parser.add_argument("--reuse", action="store_true", help="skip indexing; reuse the last load")
     return parser.parse_args(argv)
 
@@ -59,6 +64,11 @@ def main(argv: list[str]) -> None:
     configure_logging("INFO")
     # psycopg async cannot run on the Windows default (Proactor) loop.
     loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
+    if args.record_judge_items:
+        from excelrag.eval.real_run import record_judge_items
+
+        asyncio.run(record_judge_items(args.reuse), loop_factory=loop_factory)
+        return
     if args.answers:
         from excelrag.eval.real_run import run_answers
 

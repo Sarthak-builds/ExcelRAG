@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 from datetime import date
+from pathlib import Path
+from typing import Literal
 
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -9,6 +11,7 @@ from excelrag.core.config import Settings
 from excelrag.core.paths import (
     EVAL_REPLIES_DIR,
     EVAL_REPORTS_DIR,
+    JUDGE_ITEMS_FILE,
     QUESTIONS_FILE,
     QUESTIONS_HELDOUT_FILE,
     SYNTH_OUT_DIR,
@@ -18,6 +21,7 @@ from excelrag.eval.ablations import Ablation, build_pipeline, build_retriever, k
 from excelrag.eval.answer_pipeline import build_answer_pipeline
 from excelrag.eval.dataset import load_questions
 from excelrag.eval.evaluate import evaluate
+from excelrag.eval.judge_items import JudgeItem, to_item
 from excelrag.eval.loader import EVAL_TENANT, LoadedCorpus, load_corpus
 from excelrag.eval.query_pipeline import build_query_pipeline
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
@@ -26,9 +30,11 @@ from excelrag.llm.factory import build_client
 from excelrag.llm.middleware.retry import RetryingLLM
 from excelrag.llm.pricing import load_pricing
 from excelrag.llm.replay import ReplayLLM
+from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.rerank import CrossEncoderReranker
 from excelrag.retrieval.retriever import RetrieverConfig
 from excelrag.services.answer_service import AnswerService
+from excelrag.services.query_service import QueryService
 from excelrag.services.query_wiring import (
     assemble_query_service,
     retriever_config,
@@ -157,16 +163,10 @@ async def run_answers(reuse: bool, live: bool) -> None:
     log.info("eval_report_written", ablation=ANSWER_LABEL, path=str(report))
 
 
-async def run_query(reuse: bool, live: bool, plan: bool = False, heldout: bool = False) -> None:
-    """Ablation A4: router, search, SQL tool and answers. Replies are replayed like in A3-answer.
-    With `plan` it is A5: the same, plus a plan step before SQL (ADR-0010). The only difference
-    is that one switch, so A5 minus A4 is the effect of the plan."""
-    label = ("A5" if plan else "A4") + ("-heldout" if heldout else "")
-    ctx = await _context(reuse)
+def _query_service(ctx: _Context, label: str, live: bool, plan: bool = False) -> QueryService:
+    """A4/A5 service: replayed replies from `label`, real calls for new prompts when `live`."""
     settings = ctx.settings
-    inner = None
-    if live:
-        inner = live_client(settings)
+    inner = live_client(settings) if live else None
     llm = ReplayLLM(EVAL_REPLIES_DIR / f"{label}.jsonl", settings.llm_model, inner=inner)
     retriever = build_retriever(
         "A3",
@@ -176,10 +176,18 @@ async def run_query(reuse: bool, live: bool, plan: bool = False, heldout: bool =
         config=ctx.config,
         codes_boost=settings.bm25_codes_boost,
     )
-
-    service = assemble_query_service(
+    return assemble_query_service(
         settings, retriever, llm, llm, tables_lookup(ctx.sessions), plan_enabled=plan
     )
+
+
+async def run_query(reuse: bool, live: bool, plan: bool = False, heldout: bool = False) -> None:
+    """Ablation A4: router, search, SQL tool and answers. Replies are replayed like in A3-answer.
+    With `plan` it is A5: the same, plus a plan step before SQL (ADR-0010). The only difference
+    is that one switch, so A5 minus A4 is the effect of the plan."""
+    label = ("A5" if plan else "A4") + ("-heldout" if heldout else "")
+    ctx = await _context(reuse)
+    service = _query_service(ctx, label, live, plan)
     pipeline = build_query_pipeline(
         service, key_function("A3", ctx.corpus.keys), tenant_id=EVAL_TENANT
     )
@@ -192,6 +200,26 @@ async def run_query(reuse: bool, live: bool, plan: bool = False, heldout: bool =
         day=date.today(),
         k=ctx.config.final_k,
         note=f"{label}: router + search + SQL tool"
-        f"{' + plan' if plan else ''} + answers from {settings.llm_model} ({mode}).",
+        f"{' + plan' if plan else ''} + answers from {ctx.settings.llm_model} ({mode}).",
     )
     log.info("eval_report_written", ablation=label, path=str(report))
+
+
+async def record_judge_items(reuse: bool) -> None:
+    """Replay A4 on both question sets and write what a judge needs for each answer. No live
+    calls: every prompt is already recorded, so a missing reply stops the run."""
+    ctx = await _context(reuse)
+    items: list[JudgeItem] = []
+    sets: list[tuple[str, Path, Literal["dev", "heldout"]]] = [
+        ("A4", QUESTIONS_FILE, "dev"),
+        ("A4-heldout", QUESTIONS_HELDOUT_FILE, "heldout"),
+    ]
+    for label, path, question_set in sets:
+        service = _query_service(ctx, label, live=False)
+        for question in load_questions(path):
+            user = SearchFilter(tenant_id=EVAL_TENANT, groups=question.user_groups)
+            outcome = await service.answer(question.question, user)
+            items.append(to_item(question.id, question_set, question.question, outcome.result))
+    text = "\n".join(i.model_dump_json() for i in items) + "\n"
+    JUDGE_ITEMS_FILE.write_text(text, encoding="utf-8", newline="\n")
+    log.info("judge_items_written", count=len(items), path=str(JUDGE_ITEMS_FILE))
