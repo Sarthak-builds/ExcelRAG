@@ -76,7 +76,17 @@ Every box = one OTel span.
 
 ## 3. Module boundaries
 
-`api → services → {orchestration, retrieval, routing, tools, generation} → {indexing, llm} → db`
+Rule (ADR-0011, 2026-12-13): the backend is split by **feature**.
+
+```
+features/ingest/     ingestion, chunking, indexing, ingest service
+features/query/      retrieval, routing, sql, generation, graphs, memory, query + answer + conversation services
+features/evaluate/   eval, synth, demo
+shared               core, db, llm, access, formats, embedding
+entry points         api/, mcp_server/, workers/ (thin: they call the features)
+```
+
+A feature imports shared packages only. `evaluate` may also import `ingest` and `query`. A test checks this. The sections below name the stage packages; each now lives inside its feature. This section is the source for the layout until §16 is updated by the last move commit.
 
 - `ingestion`, `chunking`, `eval` never import `api`.
 - External models sit behind Protocols: `Embedder`, `Reranker`, `LLMClient`, `KeywordIndex`, `VectorIndex`. Unit tests use fakes.
