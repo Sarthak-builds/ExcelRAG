@@ -2,13 +2,13 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.errors import GraphStateError
 from excelrag.core.tracing import Tracing
 from excelrag.generation.result import AnswerResult
 from excelrag.llm.base import LLMClient
 from excelrag.orchestration.query_graph import QueryNodes, TablesFor, build_query_graph
 from excelrag.orchestration.state import QueryState
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.retriever import RetrievalResult, Retriever
 from excelrag.routing.router import RouteDecision, Router
 from excelrag.services.answer_service import AnswerService

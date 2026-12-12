@@ -3,9 +3,9 @@ from collections.abc import Sequence
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.access.rule import SearchFilter
 from excelrag.eval.baseline_chunks import BaselineChunk
 from excelrag.indexing.embedder import Vector
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import Hit
 
 # Table `chunks_baseline` (migration 0002) is for the A0 ablation only. It has no tenant, no

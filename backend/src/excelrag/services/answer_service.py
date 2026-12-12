@@ -1,5 +1,6 @@
 from typing import Any
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.errors import GraphStateError
 from excelrag.core.tracing import Tracing
 from excelrag.generation.prompt import PromptSource, to_sources
@@ -8,7 +9,6 @@ from excelrag.llm.base import LLMClient, Usage
 from excelrag.llm.pricing import Pricing
 from excelrag.orchestration.answer_graph import AnswerNodes, build_answer_graph
 from excelrag.orchestration.state import QueryState
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.retriever import FINAL_STAGE, RetrievalResult, Retriever
 
 

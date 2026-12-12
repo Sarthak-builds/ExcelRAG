@@ -1,13 +1,13 @@
 import json
 from pathlib import Path
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.tracing import Tracing
 from excelrag.generation import decline as reasons
 from excelrag.indexing.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
 from excelrag.orchestration.query_graph import QueryNodes, build_query_graph
 from excelrag.orchestration.state import QueryState, Update
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import FakeKeywordIndex, FakeVectorIndex
 from excelrag.retrieval.retriever import RetrievalResult, Retriever
 from excelrag.routing.router import Router

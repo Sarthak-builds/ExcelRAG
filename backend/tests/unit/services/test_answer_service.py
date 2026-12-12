@@ -1,8 +1,8 @@
 import json
 
+from excelrag.access.rule import SearchFilter
 from excelrag.indexing.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
 from excelrag.retrieval.retriever import Retriever
 from excelrag.services.answer_service import AnswerService

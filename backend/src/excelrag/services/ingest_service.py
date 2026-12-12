@@ -6,7 +6,13 @@ from pathlib import Path
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from excelrag.core.errors import FileRejectedError, FileTooLargeError, ForbiddenGroupsError
+from excelrag.access.rule import SearchFilter
+from excelrag.core.errors import (
+    FileRejectedError,
+    FileTooLargeError,
+    ForbiddenGroupsError,
+    WorkbookNotFoundError,
+)
 from excelrag.core.security import Identity
 from excelrag.db.models import Workbook
 from excelrag.indexing.repository import Repository
@@ -19,6 +25,10 @@ class Submission:
     workbook_id: uuid.UUID
     status: str
     created: bool  # False: the same file was uploaded before, so nothing new was queued
+
+
+def _user(identity: Identity) -> SearchFilter:
+    return SearchFilter(tenant_id=identity.tenant_id, groups=identity.groups)
 
 
 class IngestService:
@@ -40,7 +50,15 @@ class IngestService:
 
     async def list_workbooks(self, identity: Identity) -> list[Workbook]:
         async with self._sessions() as session:
-            return await Repository(session).list_workbooks(identity.tenant_id, identity.groups)
+            return await Repository(session).list_workbooks(_user(identity))
+
+    async def workbook(self, identity: Identity, workbook_id: uuid.UUID) -> Workbook:
+        """One file the caller may see; WorkbookNotFoundError otherwise (never a 403)."""
+        async with self._sessions() as session:
+            found = await Repository(session).find_visible(workbook_id, _user(identity))
+        if found is None:
+            raise WorkbookNotFoundError(str(workbook_id))
+        return found
 
     async def submit(
         self, identity: Identity, filename: str, content: bytes, access_groups: list[str] | None

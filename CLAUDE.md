@@ -72,8 +72,8 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 
 ## 8. Code standards
 ### Architecture
-- Style: layered packages, one per pipeline stage (`architecture.md` §3, §16). Imports point down only: `api → services → {orchestration, retrieval, routing, tools, generation} → {indexing, llm} → db`. The frontend is feature-based (`src/features/`).
-- Single source of truth: every fact lives in one place. Other code imports it and never copies it. Examples: settings in `core/config.py`, errors in `core/errors.py`, prices in `llm/pricing.toml`, the access-group filter in `retrieval/filters.py`, API types generated from OpenAPI, domain terms in `context/glossary.md`. In docs, one file owns each fact and other files link to it.
+- Style: layered packages, one per pipeline stage (`architecture.md` §3, §16). Imports point down only: `api → services → {orchestration, retrieval, routing, tools, generation} → {indexing, llm} → db`; `access/` (the one access rule) imports nothing of ours and every layer may use it. The frontend is feature-based (`src/features/`).
+- Single source of truth: every fact lives in one place. Other code imports it and never copies it. Examples: settings in `core/config.py`, errors in `core/errors.py`, prices in `llm/pricing.toml`, the access-group filter in `access/rule.py`, API types generated from OpenAPI, domain terms in `context/glossary.md`. In docs, one file owns each fact and other files link to it.
 - Separation of concerns: one module = one concern. Each concern has its own dedicated module or file. No catch-all `utils`, `helpers` or `common` files. Routers hold no business logic (they call `services/`). Business logic holds no HTTP or DB detail.
 - A new concern gets a new file. Same fact in two places: stop and merge it into one.
 ### Python

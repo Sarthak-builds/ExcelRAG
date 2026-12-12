@@ -4,9 +4,9 @@ from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
 from pydantic import SecretStr
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.errors import InvalidTokenError
 from excelrag.core.security import verify_token
-from excelrag.retrieval.filters import SearchFilter
 
 # Who is calling, asked again on every tool call. Never cached: an expired token must stop working
 # in the middle of a long session.

@@ -2,10 +2,10 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from excelrag.access.rule import SearchFilter
 from excelrag.generation.prompt import PromptSource
 from excelrag.generation.result import AnswerResult
 from excelrag.llm.base import LLMResult, Message, Usage
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.retriever import RetrievalResult
 from excelrag.routing.plan import QueryPlan
 from excelrag.routing.router import RouteDecision

@@ -3,9 +3,9 @@ from collections.abc import Awaitable
 
 from pydantic import BaseModel, Field
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import Embedder
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.fusion import fuse
 from excelrag.retrieval.index import Hit, KeywordIndex, VectorIndex
 from excelrag.retrieval.query import normalise_query

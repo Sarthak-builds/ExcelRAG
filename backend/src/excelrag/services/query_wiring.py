@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.config import Settings
 from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
@@ -8,7 +9,6 @@ from excelrag.llm.factory import build_client
 from excelrag.llm.middleware.stack import StackConfig, build_llm_stack
 from excelrag.llm.pricing import load_pricing
 from excelrag.orchestration.query_graph import TablesFor
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.keyword import PostgresKeywordIndex
 from excelrag.retrieval.rerank import CrossEncoderReranker
 from excelrag.retrieval.retriever import Retriever, RetrieverConfig

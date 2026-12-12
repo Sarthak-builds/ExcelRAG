@@ -1,9 +1,9 @@
+from excelrag.access.rule import SearchFilter
 from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
 from excelrag.mcp_server.server import TOOL_NAMES, build_server
 from excelrag.mcp_server.tools import ExcelRagTools
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import FakeKeywordIndex, FakeVectorIndex
 from excelrag.retrieval.retriever import Retriever
 from excelrag.tools.sql.catalog import TableInfo

@@ -6,6 +6,7 @@ from typing import Literal
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.access.rule import SearchFilter
 from excelrag.chunking.tokens import HfTokenCounter
 from excelrag.core.config import Settings
 from excelrag.core.paths import (
@@ -30,7 +31,6 @@ from excelrag.llm.factory import build_client
 from excelrag.llm.middleware.retry import RetryingLLM
 from excelrag.llm.pricing import load_pricing
 from excelrag.llm.replay import ReplayLLM
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.rerank import CrossEncoderReranker
 from excelrag.retrieval.retriever import RetrieverConfig
 from excelrag.services.answer_service import AnswerService

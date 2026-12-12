@@ -1,8 +1,8 @@
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.access.rule import SearchFilter
 from excelrag.indexing.embedder import FakeEmbedder
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.vector import PostgresVectorIndex
 from tests.integration.seed import group, one_hot, seed
 

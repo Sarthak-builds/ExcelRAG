@@ -5,8 +5,8 @@ from typing import Protocol
 from pydantic import BaseModel
 from sqlalchemy import RowMapping
 
+from excelrag.access.rule import SearchFilter, allows
 from excelrag.indexing.embedder import Vector
-from excelrag.retrieval.filters import SearchFilter
 
 
 class Hit(BaseModel):
@@ -73,14 +73,12 @@ class FakeVectorIndex:
 
 
 def _allowed(entry: FakeEntry, search_filter: SearchFilter) -> bool:
-    return (
-        entry.tenant_id == search_filter.tenant_id
-        and entry.is_current
-        and bool(set(entry.access_groups) & set(search_filter.groups))
-        and (
-            search_filter.workbook_ids is None
-            or entry.hit.workbook_id in {str(i) for i in search_filter.workbook_ids}
-        )
+    return allows(
+        search_filter,
+        tenant_id=entry.tenant_id,
+        access_groups=entry.access_groups,
+        is_current=entry.is_current,
+        workbook_id=entry.hit.workbook_id,
     )
 
 

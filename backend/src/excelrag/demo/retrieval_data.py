@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from excelrag.access.rule import SearchFilter
 from excelrag.chunking.tokens import HfTokenCounter
 from excelrag.core.config import Settings
 from excelrag.core.paths import QUESTIONS_FILE, SYNTH_OUT_DIR
@@ -15,7 +16,6 @@ from excelrag.eval.evidence import EvidenceRef
 from excelrag.eval.loader import EVAL_TENANT, load_corpus
 from excelrag.eval.question import Question
 from excelrag.indexing.embedder import SentenceTransformerEmbedder
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import Hit
 from excelrag.retrieval.query import normalise_query
 from excelrag.retrieval.retriever import Retriever, RetrieverConfig
