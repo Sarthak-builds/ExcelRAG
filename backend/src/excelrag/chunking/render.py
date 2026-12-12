@@ -1,5 +1,5 @@
+from excelrag.formats.columns_i18n import map_column
 from excelrag.ingestion.models import ParsedCell, ParsedRow, ParsedTable
-from excelrag.ingestion.normalize.columns_i18n import map_column
 
 # An empty tax cell is information ("no IGST on this invoice") only when the rest of the row shows
 # the row is complete. Elsewhere an empty cell means nothing, so it is left out.

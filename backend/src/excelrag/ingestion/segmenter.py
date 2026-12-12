@@ -3,7 +3,7 @@ from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict
 
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 
 _MIN_BLANK_GAP = 2  # this many blank rows (or columns) in a row split two tables
 # A totals row label: "Total", "Grand Total", "कुल", "Total (INR)". Not "Total Station Ltd".

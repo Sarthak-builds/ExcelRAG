@@ -54,7 +54,7 @@ export const STAGES: DocStage[] = [
       "Identifiers are checked: GSTIN (with checksum) and PAN. Column names in Hindi, English and Hinglish map to one canonical name.",
       "Each table is also saved as a Parquet snapshot (amounts as DECIMAL(28,6), an Excel row column, totals rows left out). The SQL tool reads these.",
     ],
-    code: ["ingestion/reader.py", "ingestion/segmenter.py", "ingestion/header_detect.py", "ingestion/normalize/", "ingestion/snapshot.py"],
+    code: ["ingestion/reader.py", "ingestion/segmenter.py", "ingestion/header_detect.py", "formats/", "ingestion/snapshot.py"],
     see: { label: "Workbooks screen", href: "#/pipeline/workbooks" },
   },
   {
@@ -81,7 +81,7 @@ export const STAGES: DocStage[] = [
       "Every row-group stores tenant, access groups, version and an is_current flag.",
       "A re-upload makes version N+1. The switch of is_current from the old to the new version is one atomic publish, so a search never sees half of each.",
     ],
-    code: ["indexing/embedder.py", "indexing/repository.py", "indexing/versioning.py", "db/models.py"],
+    code: ["embedding/embedder.py", "indexing/repository.py", "indexing/versioning.py", "db/models.py"],
     adr: "ADR-0001 Postgres with pgvector and pg_search, ADR-0004 BM25 engine",
   },
   {

@@ -7,11 +7,11 @@ from typing import Literal
 from pydantic import BaseModel
 
 from excelrag.core.errors import InvalidDateError
-from excelrag.ingestion.cell_value import CellValue
-from excelrag.ingestion.normalize.columns_i18n import map_column
-from excelrag.ingestion.normalize.dates import parse_date
-from excelrag.ingestion.normalize.identifiers import CODE_COLUMNS
-from excelrag.ingestion.normalize.numbers_inr import to_decimal
+from excelrag.formats.cell_value import CellValue
+from excelrag.formats.columns_i18n import map_column
+from excelrag.formats.dates import parse_date
+from excelrag.formats.identifiers import CODE_COLUMNS
+from excelrag.formats.numbers_inr import to_decimal
 
 Rows = Sequence[Sequence[CellValue]]
 Dtype = Literal["text", "number", "date", "bool", "mixed", "empty"]

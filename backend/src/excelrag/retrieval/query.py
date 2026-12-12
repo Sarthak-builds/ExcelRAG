@@ -3,8 +3,8 @@ from decimal import Decimal
 
 from pydantic import BaseModel
 
-from excelrag.ingestion.normalize.identifiers import find_codes
-from excelrag.ingestion.normalize.numbers_inr import parse_inr
+from excelrag.formats.identifiers import find_codes
+from excelrag.formats.numbers_inr import parse_inr
 
 # The question must be written like the cells it looks for (Slide 9): ASCII digits, no currency
 # sign, and the number next to every lakh/crore amount. Codes are found, never changed.

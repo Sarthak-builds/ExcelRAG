@@ -3,8 +3,8 @@ from pathlib import Path
 
 from excelrag.access.rule import SearchFilter
 from excelrag.core.tracing import Tracing
+from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.generation import decline as reasons
-from excelrag.indexing.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
 from excelrag.orchestration.query_graph import QueryNodes, build_query_graph
 from excelrag.orchestration.state import QueryState, Update

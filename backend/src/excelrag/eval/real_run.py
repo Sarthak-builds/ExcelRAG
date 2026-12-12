@@ -18,6 +18,7 @@ from excelrag.core.paths import (
     SYNTH_OUT_DIR,
 )
 from excelrag.db.session import create_engine, create_session_factory
+from excelrag.embedding.embedder import SentenceTransformerEmbedder
 from excelrag.eval.ablations import Ablation, build_pipeline, build_retriever, key_function
 from excelrag.eval.answer_pipeline import build_answer_pipeline
 from excelrag.eval.dataset import load_questions
@@ -25,7 +26,6 @@ from excelrag.eval.evaluate import evaluate
 from excelrag.eval.judge_items import JudgeItem, to_item
 from excelrag.eval.loader import EVAL_TENANT, LoadedCorpus, load_corpus
 from excelrag.eval.query_pipeline import build_query_pipeline
-from excelrag.indexing.embedder import SentenceTransformerEmbedder
 from excelrag.llm.base import LLMClient
 from excelrag.llm.factory import build_client
 from excelrag.llm.middleware.retry import RetryingLLM

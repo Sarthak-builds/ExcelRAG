@@ -1,6 +1,6 @@
 import pytest
 
-from excelrag.ingestion.normalize.columns_i18n import load_lexicon, map_column
+from excelrag.formats.columns_i18n import load_lexicon, map_column
 
 
 @pytest.mark.parametrize(

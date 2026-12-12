@@ -4,7 +4,11 @@ from pathlib import Path
 from openpyxl.utils import get_column_letter
 
 from excelrag.core.errors import InvalidDateError
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
+from excelrag.formats.dates import parse_date_column
+from excelrag.formats.display import display_value
+from excelrag.formats.identifiers import CODE_COLUMNS, is_valid_gstin
+from excelrag.formats.numbers_inr import to_decimal
 from excelrag.ingestion.header_detect import detect_header
 from excelrag.ingestion.models import (
     ParsedCell,
@@ -15,10 +19,6 @@ from excelrag.ingestion.models import (
     ParsedWorkbook,
     ParseOptions,
 )
-from excelrag.ingestion.normalize.dates import parse_date_column
-from excelrag.ingestion.normalize.display import display_value
-from excelrag.ingestion.normalize.identifiers import CODE_COLUMNS, is_valid_gstin
-from excelrag.ingestion.normalize.numbers_inr import to_decimal
 from excelrag.ingestion.profiler import ColumnProfile, JoinHint, find_join_hints, profile_table
 from excelrag.ingestion.reader import RawCell, RawSheet, read_raw_sheets
 from excelrag.ingestion.segmenter import TableRegion, segment_tables

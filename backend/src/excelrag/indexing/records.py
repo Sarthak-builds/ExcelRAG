@@ -3,7 +3,7 @@ import hashlib
 from pydantic import BaseModel
 
 from excelrag.chunking.row_group import RowGroup
-from excelrag.indexing.embedder import Vector
+from excelrag.embedding.embedder import Vector
 
 
 class ChunkRecord(BaseModel):

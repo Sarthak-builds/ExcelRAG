@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from excelrag.chunking.row_group import RowGroup
 from excelrag.core.errors import WorkbookNotFoundError
 from excelrag.db.models import Chunk, Workbook, WorkbookTable
-from excelrag.indexing.embedder import Embedder
+from excelrag.embedding.embedder import Embedder
 from excelrag.indexing.records import ChunkRecord, to_records
 from excelrag.indexing.repository import Repository
 from excelrag.ingestion.snapshot import TableSnapshot

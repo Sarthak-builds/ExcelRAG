@@ -6,7 +6,7 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-from excelrag.ingestion.normalize.dates import fy_period
+from excelrag.formats.dates import fy_period
 from excelrag.synth.config import SynthConfig
 from excelrag.synth.providers_in import (
     HINDI_HEADERS,

@@ -10,7 +10,7 @@ supersedes: the layer chain in CLAUDE.md §8 and architecture.md §3
    - `features/ingest/`: ingestion, chunking, indexing, the ingest service.
    - `features/query/`: retrieval, routing, SQL tool (`sql/`), generation, graphs (`orchestration`), memory, and the query, answer and conversation services.
    - `features/evaluate/`: eval, synth, demo.
-   - shared: `core`, `db`, `llm`, `access`, and two new ones: `formats/` (from `ingestion/normalize`: Indian numbers, codes, GSTIN, dates) and `embedding/` (from `indexing/embedder.py`: `Embedder`, `Vector`, bge-m3, fake). `SnapshotColumn` moves to `db/`.
+   - shared: `core`, `db`, `llm`, `access`, and two new ones: `formats/` (from `ingestion/normalize`: Indian numbers, codes, GSTIN, dates) and `embedding/` (from `indexing/embedder.py`: `Embedder`, `Vector`, bge-m3, fake). `SnapshotColumn` moves to `db/`. `CellValue` moves with the formats (`formats/cell_value.py`): the format helpers need it, so `ingestion` imports it from `formats`.
 2. Entry points stay at the top level and are thin: `api/` (routers), `mcp_server/`, and the worker main in `workers/`. They call the features.
 3. **Import rule:** a feature imports shared packages only. `evaluate` may also import `ingest` and `query`, because it runs both. A test scans the imports and fails on a break of this rule. It uses no new dependency.
 4. Inside a feature the stage packages stay (one module = one concern). Only the grouping changes.

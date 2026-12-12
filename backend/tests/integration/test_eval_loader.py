@@ -7,8 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.chunking.tokens import WhitespaceCounter
 from excelrag.db.models import Chunk
+from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.eval.loader import load_corpus
-from excelrag.indexing.embedder import FakeEmbedder
 
 pytestmark = pytest.mark.integration
 Sessions = async_sessionmaker[AsyncSession]

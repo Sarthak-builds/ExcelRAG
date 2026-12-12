@@ -1,6 +1,6 @@
 from datetime import date
 
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 from excelrag.ingestion.header_detect import detect_header
 
 DAY = date(2024, 4, 1)

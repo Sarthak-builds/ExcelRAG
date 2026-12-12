@@ -10,12 +10,12 @@ from excelrag.core.config import Settings
 from excelrag.core.paths import QUESTIONS_FILE, SYNTH_OUT_DIR
 from excelrag.db.session import create_engine, create_session_factory
 from excelrag.demo.files import DEMO_DIR, write_json
+from excelrag.embedding.embedder import SentenceTransformerEmbedder
 from excelrag.eval.ablations import build_retriever
 from excelrag.eval.dataset import load_questions
 from excelrag.eval.evidence import EvidenceRef
 from excelrag.eval.loader import EVAL_TENANT, load_corpus
 from excelrag.eval.question import Question
-from excelrag.indexing.embedder import SentenceTransformerEmbedder
 from excelrag.retrieval.index import Hit
 from excelrag.retrieval.query import normalise_query
 from excelrag.retrieval.retriever import Retriever, RetrieverConfig

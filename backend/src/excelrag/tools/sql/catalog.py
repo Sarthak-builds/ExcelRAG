@@ -4,7 +4,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.access.rule import FILTER_CLAUSE, SearchFilter, filter_params
-from excelrag.ingestion.snapshot import SnapshotColumn
+from excelrag.db.snapshot_column import SnapshotColumn
 
 
 class TableInfo(BaseModel):

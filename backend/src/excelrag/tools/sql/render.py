@@ -2,7 +2,7 @@ from collections.abc import Mapping, Sequence
 from datetime import date
 from decimal import Decimal
 
-from excelrag.ingestion.normalize.numbers_inr import group_indian
+from excelrag.formats.numbers_inr import group_indian
 from excelrag.tools.sql.executor import SqlResult
 
 # The SQL result as text for the prompt (spec 06, decision 12). Each amount appears exact and in

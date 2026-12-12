@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from excelrag.chunking.tokens import TokenCounter
 from excelrag.chunking.workbook import chunk_workbook
 from excelrag.db.models import Workbook
-from excelrag.indexing.embedder import Embedder
+from excelrag.embedding.embedder import Embedder
 from excelrag.indexing.repository import Repository
 from excelrag.indexing.versioning import index_workbook
 from excelrag.ingestion.pipeline import parse_workbook

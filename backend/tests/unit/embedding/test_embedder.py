@@ -1,6 +1,6 @@
 import math
 
-from excelrag.indexing.embedder import FakeEmbedder
+from excelrag.embedding.embedder import FakeEmbedder
 
 
 def test_fake_embedder_is_deterministic_and_unit_length() -> None:

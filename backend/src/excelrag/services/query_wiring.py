@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from excelrag.access.rule import SearchFilter
 from excelrag.core.config import Settings
 from excelrag.core.tracing import Tracing
-from excelrag.indexing.embedder import SentenceTransformerEmbedder
+from excelrag.embedding.embedder import SentenceTransformerEmbedder
 from excelrag.llm.base import LLMClient
 from excelrag.llm.factory import build_client
 from excelrag.llm.middleware.stack import StackConfig, build_llm_stack

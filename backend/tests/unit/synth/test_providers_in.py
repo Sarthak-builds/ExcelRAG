@@ -1,6 +1,6 @@
 import random
 
-from excelrag.ingestion.normalize.identifiers import is_valid_gstin
+from excelrag.formats.identifiers import is_valid_gstin
 from excelrag.synth.providers_in import generate_gstin
 
 

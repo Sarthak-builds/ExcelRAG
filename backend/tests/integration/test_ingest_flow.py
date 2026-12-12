@@ -14,7 +14,7 @@ from excelrag.api.main import create_app
 from excelrag.chunking.tokens import WhitespaceCounter
 from excelrag.core.config import Settings
 from excelrag.db.models import Chunk, IngestJob
-from excelrag.indexing.embedder import FakeEmbedder, Vector
+from excelrag.embedding.embedder import FakeEmbedder, Vector
 from excelrag.ingestion.limits import IngestionLimits
 from excelrag.services.ingest_service import IngestService
 from excelrag.workers import queue

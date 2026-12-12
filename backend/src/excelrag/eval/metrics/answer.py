@@ -4,7 +4,7 @@ from decimal import Decimal
 from pydantic import BaseModel
 
 from excelrag.core.errors import InvalidNumberError
-from excelrag.ingestion.normalize.numbers_inr import find_numbers, parse_inr
+from excelrag.formats.numbers_inr import find_numbers, parse_inr
 
 _TOLERANCE = Decimal("0.01")  # one paisa (architecture §12.3)
 

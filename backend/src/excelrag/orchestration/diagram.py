@@ -3,7 +3,7 @@ from typing import Any
 
 from excelrag.core.paths import REPO_ROOT
 from excelrag.core.tracing import Tracing
-from excelrag.indexing.embedder import FakeEmbedder
+from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
 from excelrag.orchestration.answer_graph import AnswerNodes, build_answer_graph
 from excelrag.orchestration.query_graph import QueryNodes, build_query_graph

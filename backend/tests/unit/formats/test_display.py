@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 import pytest
 
-from excelrag.ingestion.normalize.display import display_value
+from excelrag.formats.display import display_value
 
 
 @pytest.mark.parametrize(

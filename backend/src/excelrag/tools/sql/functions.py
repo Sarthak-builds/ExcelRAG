@@ -1,7 +1,7 @@
 import duckdb
 from duckdb.sqltypes import BOOLEAN, VARCHAR
 
-from excelrag.ingestion.normalize.identifiers import is_valid_gstin
+from excelrag.formats.identifiers import is_valid_gstin
 
 # The only functions we add to DuckDB (ADR-0002). They are our own fixed code: the model can call
 # them by name but cannot define or change one. The guard allows these names, with this many

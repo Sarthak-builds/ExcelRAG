@@ -1,7 +1,7 @@
 from collections.abc import Sequence
 
 from excelrag.core.fencing import attribute, escape_tag
-from excelrag.ingestion.snapshot import SnapshotColumn
+from excelrag.db.snapshot_column import SnapshotColumn
 from excelrag.tools.sql.catalog import TableInfo
 
 _EXAMPLES = 5

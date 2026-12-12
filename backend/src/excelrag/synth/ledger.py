@@ -6,7 +6,7 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-from excelrag.ingestion.normalize.dates import fy_period
+from excelrag.formats.dates import fy_period
 from excelrag.synth.stable_zip import save_stable
 
 FILE_NAME = "Ledger_FY24-25.xlsx"

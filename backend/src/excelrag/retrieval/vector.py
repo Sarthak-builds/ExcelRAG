@@ -3,7 +3,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.access.rule import FILTER_CLAUSE, SearchFilter, filter_params
-from excelrag.indexing.embedder import Vector
+from excelrag.embedding.embedder import Vector
 from excelrag.retrieval.index import Hit
 
 # relaxed_order: with a selective filter, HNSW keeps scanning until it has k rows that pass

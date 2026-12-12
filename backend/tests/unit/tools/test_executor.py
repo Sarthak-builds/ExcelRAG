@@ -5,7 +5,7 @@ import duckdb
 import pytest
 
 from excelrag.core.errors import SqlExecutionError
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 from excelrag.ingestion.snapshot import build_snapshots
 from excelrag.tools.sql.catalog import TableInfo
 from excelrag.tools.sql.executor import SqlLimits, execute

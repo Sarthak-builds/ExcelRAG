@@ -1,4 +1,4 @@
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 from excelrag.ingestion.segmenter import segment_tables
 
 BLANK: list[CellValue] = [None, None, None]

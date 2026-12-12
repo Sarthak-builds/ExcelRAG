@@ -5,9 +5,9 @@ from pydantic import BaseModel
 
 from excelrag.chunking.render import column_line, row_label, row_parts
 from excelrag.chunking.tokens import TokenCounter
+from excelrag.formats.columns_i18n import map_column
+from excelrag.formats.identifiers import CODE_COLUMNS, find_codes
 from excelrag.ingestion.models import ParsedRow, ParsedTable
-from excelrag.ingestion.normalize.columns_i18n import map_column
-from excelrag.ingestion.normalize.identifiers import CODE_COLUMNS, find_codes
 
 _DEVANAGARI = re.compile(r"[ऀ-ॿ]")
 _LATIN = re.compile(r"[A-Za-z]")

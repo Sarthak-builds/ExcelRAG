@@ -6,7 +6,7 @@ from pydantic import BaseModel
 from sqlalchemy import RowMapping
 
 from excelrag.access.rule import SearchFilter, allows
-from excelrag.indexing.embedder import Vector
+from excelrag.embedding.embedder import Vector
 
 
 class Hit(BaseModel):

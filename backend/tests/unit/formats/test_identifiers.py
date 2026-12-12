@@ -1,7 +1,7 @@
 import pytest
 
 from excelrag.core.errors import InvalidIdentifierError
-from excelrag.ingestion.normalize.identifiers import (
+from excelrag.formats.identifiers import (
     Code,
     find_codes,
     gstin_check_char,

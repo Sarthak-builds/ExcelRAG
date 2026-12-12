@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from python_calamine import CalamineWorkbook, SheetVisibleEnum
 
 from excelrag.core.errors import TooManyCellsError
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 from excelrag.ingestion.limits import IngestionLimits, check_file
 from excelrag.ingestion.merged_cells import expand_merged_cells
 

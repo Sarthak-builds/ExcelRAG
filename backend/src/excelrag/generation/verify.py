@@ -5,9 +5,9 @@ from decimal import Decimal
 from pydantic import BaseModel
 
 from excelrag.core.errors import InvalidNumberError
+from excelrag.formats.numbers_inr import find_numbers, parse_inr
 from excelrag.generation.answer import Answer
 from excelrag.generation.prompt import PromptSource
-from excelrag.ingestion.normalize.numbers_inr import find_numbers, parse_inr
 
 # Deterministic grounding check (architecture §10.2, CLAUDE.md §10): every cited source exists,
 # every value the answer states is in a source it cites, and so is every number in the answer

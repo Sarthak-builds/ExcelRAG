@@ -1,6 +1,6 @@
 from excelrag.access.rule import SearchFilter
 from excelrag.core.tracing import Tracing
-from excelrag.indexing.embedder import FakeEmbedder
+from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
 from excelrag.mcp_server.server import TOOL_NAMES, build_server
 from excelrag.mcp_server.tools import ExcelRagTools

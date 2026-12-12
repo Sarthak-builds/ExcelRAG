@@ -1,7 +1,7 @@
 import random
 import string
 
-from excelrag.ingestion.normalize.identifiers import CHECK_ALPHABET, gstin_check_char
+from excelrag.formats.identifiers import CHECK_ALPHABET, gstin_check_char
 
 _STATE_CODES = ("07", "24", "27", "29", "33")  # Delhi, Gujarat, Maharashtra, Karnataka, Tamil Nadu
 

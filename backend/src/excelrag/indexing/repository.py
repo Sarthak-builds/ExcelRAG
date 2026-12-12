@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from excelrag.access.rule import SearchFilter, workbook_visible
 from excelrag.core.errors import TenantMismatchError, WorkbookNotFoundError
 from excelrag.db.models import Chunk, Workbook, WorkbookTable
-from excelrag.indexing.embedder import Vector
+from excelrag.embedding.embedder import Vector
 from excelrag.indexing.records import ChunkRecord, chunk_id
 from excelrag.ingestion.snapshot import TableSnapshot
 

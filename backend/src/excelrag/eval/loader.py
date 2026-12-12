@@ -12,10 +12,10 @@ from excelrag.chunking.tokens import TokenCounter
 from excelrag.chunking.workbook import chunk_workbook
 from excelrag.core.paths import TABLES_DIR
 from excelrag.db.models import Tenant, User, Workbook
+from excelrag.embedding.embedder import Embedder
 from excelrag.eval.access_rules import CORPUS_ACCESS, WorkbookAccess
 from excelrag.eval.baseline_chunks import BaselineChunk, baseline_chunks
 from excelrag.eval.baseline_store import replace_baseline
-from excelrag.indexing.embedder import Embedder
 from excelrag.indexing.repository import Repository
 from excelrag.indexing.versioning import index_workbook
 from excelrag.ingestion.models import ParsedWorkbook

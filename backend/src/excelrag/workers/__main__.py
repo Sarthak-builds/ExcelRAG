@@ -7,7 +7,7 @@ from excelrag.chunking.tokens import HfTokenCounter
 from excelrag.core.config import Settings
 from excelrag.core.logging import configure_logging
 from excelrag.db.session import create_engine, create_session_factory
-from excelrag.indexing.embedder import SentenceTransformerEmbedder
+from excelrag.embedding.embedder import SentenceTransformerEmbedder
 from excelrag.workers.ingest_worker import process_next
 from excelrag.workers.runner import run_worker
 

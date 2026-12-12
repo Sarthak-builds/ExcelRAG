@@ -7,6 +7,7 @@ from pathlib import Path
 import duckdb
 from pydantic import BaseModel
 
+from excelrag.db.snapshot_column import SnapshotColumn
 from excelrag.ingestion.models import ParsedCell, ParsedTable, ParsedWorkbook
 
 # One Parquet file per table (ADR-0002): typed values for the SQL tool. Chunk text keeps the
@@ -18,16 +19,6 @@ _SQL_TYPES = {
     "bool": "BOOLEAN",
 }
 _UNSAFE = re.compile(r"[^a-z0-9]+")
-
-
-class SnapshotColumn(BaseModel):
-    name: str  # the name in SQL
-    raw: str  # the header as written in the file
-    canonical: str | None
-    dtype: str  # text | number | date | bool
-    examples: list[str] = []  # the most common values (or a few examples), for the model
-    min: str | None = None
-    max: str | None = None
 
 
 class TableSnapshot(BaseModel):

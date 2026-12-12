@@ -2,9 +2,9 @@ import json
 
 from excelrag.access.rule import SearchFilter
 from excelrag.core.tracing import Tracing
+from excelrag.db.snapshot_column import SnapshotColumn
+from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.generation import decline as reasons
-from excelrag.indexing.embedder import FakeEmbedder
-from excelrag.ingestion.snapshot import SnapshotColumn
 from excelrag.llm.base import LLMResult
 from excelrag.llm.fake import FakeLLM
 from excelrag.orchestration.query_graph import QueryNodes, build_query_graph

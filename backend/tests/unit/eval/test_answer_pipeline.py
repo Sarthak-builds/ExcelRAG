@@ -1,8 +1,8 @@
 import json
 
+from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.eval.answer_pipeline import build_answer_pipeline
 from excelrag.eval.pipeline import User
-from excelrag.indexing.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
 from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
 from excelrag.retrieval.retriever import Retriever

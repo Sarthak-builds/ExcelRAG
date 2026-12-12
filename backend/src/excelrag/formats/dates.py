@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta
 from pydantic import BaseModel
 
 from excelrag.core.errors import InvalidDateError
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 
 # Excel counts days from 30 Dec 1899, because it treats 1900 as a leap year (it was not).
 _EXCEL_EPOCH = date(1899, 12, 30)

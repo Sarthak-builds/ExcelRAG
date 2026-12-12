@@ -5,7 +5,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from excelrag.core.errors import InvalidNumberError
-from excelrag.ingestion.normalize.numbers_inr import format_inr, parse_inr
+from excelrag.formats.numbers_inr import format_inr, parse_inr
 
 
 @pytest.mark.parametrize(
@@ -95,7 +95,7 @@ def test_format_inr_keeps_the_minus_sign_in_front_of_the_digits(amount: str, exp
 
 
 def test_find_numbers_reads_indian_grouping_decimals_and_lakh_units_in_text() -> None:
-    from excelrag.ingestion.normalize.numbers_inr import find_numbers
+    from excelrag.formats.numbers_inr import find_numbers
 
     found = find_numbers("Total 1,41,600.00 and rate 5.5 or ₹1.416 lakh, row 7")
     assert Decimal("141600.00") in found

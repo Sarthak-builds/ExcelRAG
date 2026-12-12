@@ -6,7 +6,7 @@ from pathlib import Path
 import pandas as pd
 from openpyxl import load_workbook
 
-from excelrag.ingestion.normalize.identifiers import is_valid_gstin
+from excelrag.formats.identifiers import is_valid_gstin
 from excelrag.synth.config import SynthConfig
 from excelrag.synth.generator import generate_workbooks
 from excelrag.synth.gst_sales import FILE_NAME as GST_FILE

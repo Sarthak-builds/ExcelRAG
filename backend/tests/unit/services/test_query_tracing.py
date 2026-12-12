@@ -7,7 +7,7 @@ from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanE
 
 from excelrag.access.rule import SearchFilter
 from excelrag.core.tracing import Tracing
-from excelrag.indexing.embedder import FakeEmbedder
+from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
 from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
 from excelrag.retrieval.retriever import Retriever

@@ -13,8 +13,8 @@ from excelrag.chunking.workbook import chunk_workbook
 from excelrag.core.errors import SqlRejectedError
 from excelrag.core.paths import SYNTH_OUT_DIR
 from excelrag.demo.files import RAW_DIR, write_json
+from excelrag.formats.columns_i18n import map_column
 from excelrag.ingestion.models import ParsedTable, ParsedWorkbook
-from excelrag.ingestion.normalize.columns_i18n import map_column
 from excelrag.ingestion.pipeline import parse_workbook
 from excelrag.ingestion.snapshot import TableSnapshot, build_snapshots
 from excelrag.tools.sql.catalog import TableInfo

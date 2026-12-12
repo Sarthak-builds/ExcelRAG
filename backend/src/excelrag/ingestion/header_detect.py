@@ -5,7 +5,7 @@ from itertools import pairwise
 from openpyxl.utils import get_column_letter
 from pydantic import BaseModel
 
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 
 _CANDIDATE_ROWS = 10  # the header is looked for in the first 10 rows
 _ROWS_BELOW = 3  # how many rows below a candidate we look at to see a change of type

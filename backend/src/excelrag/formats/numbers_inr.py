@@ -2,7 +2,7 @@ import re
 from decimal import Decimal, InvalidOperation
 
 from excelrag.core.errors import InvalidNumberError
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 
 _CURRENCY_PREFIX = re.compile(r"^(?:₹|rs\.?|inr)\s*", re.IGNORECASE)
 _PARENTHESES = re.compile(r"^\((?P<inner>.*)\)$")

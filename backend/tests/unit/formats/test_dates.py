@@ -5,7 +5,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from excelrag.core.errors import InvalidDateError
-from excelrag.ingestion.normalize.dates import (
+from excelrag.formats.dates import (
     excel_serial_to_date,
     fy_period,
     parse_date,

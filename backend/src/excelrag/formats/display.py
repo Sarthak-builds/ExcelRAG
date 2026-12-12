@@ -5,8 +5,8 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from pydantic import BaseModel
 
-from excelrag.ingestion.cell_value import CellValue
-from excelrag.ingestion.normalize.numbers_inr import group_indian
+from excelrag.formats.cell_value import CellValue
+from excelrag.formats.numbers_inr import group_indian
 
 # The text a person sees in a cell, built from the stored value and its number format.
 # We cover the common formats. For any other format we give `str(value)` and say so:

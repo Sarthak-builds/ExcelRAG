@@ -1,6 +1,6 @@
 from datetime import date, datetime
 
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 from excelrag.ingestion.profiler import find_join_hints, profile_table
 
 Table = tuple[list[str], list[list[CellValue]]]

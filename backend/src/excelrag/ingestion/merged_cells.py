@@ -3,7 +3,7 @@ from itertools import product
 from openpyxl.worksheet.worksheet import Worksheet
 from pydantic import BaseModel, ConfigDict
 
-from excelrag.ingestion.cell_value import CellValue
+from excelrag.formats.cell_value import CellValue
 
 
 class MergedCell(BaseModel):

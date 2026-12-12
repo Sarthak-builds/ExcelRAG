@@ -6,8 +6,8 @@ import pytest
 from excelrag.access.rule import SearchFilter
 from excelrag.core.errors import SqlGenerationError
 from excelrag.core.tracing import Tracing
-from excelrag.indexing.embedder import FakeEmbedder
-from excelrag.ingestion.snapshot import SnapshotColumn
+from excelrag.db.snapshot_column import SnapshotColumn
+from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
 from excelrag.mcp_server.tools import ExcelRagTools
 from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit

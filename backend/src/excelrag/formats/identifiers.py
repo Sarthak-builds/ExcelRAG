@@ -5,7 +5,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict
 
 from excelrag.core.errors import InvalidIdentifierError
-from excelrag.ingestion.normalize.gst_states import GST_STATES
+from excelrag.formats.gst_states import GST_STATES
 
 # GSTIN check character: value = index in this alphabet (0-9, then A-Z = 10-35).
 CHECK_ALPHABET = string.digits + string.ascii_uppercase
