@@ -5,6 +5,7 @@ import structlog
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.errors import GraphStateError, SqlGenerationError
 from excelrag.core.tracing import Tracing
 from excelrag.generation import decline as reasons
@@ -12,7 +13,6 @@ from excelrag.generation.attempt import add_usage
 from excelrag.generation.prompt import to_sources
 from excelrag.llm.base import LLMClient
 from excelrag.orchestration.state import QueryState, Update
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.retriever import FINAL_STAGE, Retriever
 from excelrag.routing.plan import make_plan
 from excelrag.routing.router import Router

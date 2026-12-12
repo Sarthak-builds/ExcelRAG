@@ -3,7 +3,7 @@
 Keep this file short. Use key: value. Task details are in the phase spec. Decisions are in ADRs. Metrics are in `docs/eval-reports/`.
 
 ## Now
-- phase: 10 (agentic layer) on `phase/10-agentic-layer`, from `main` after PR #22. Phases 0–9 merged; spec 10 built, not merged.
+- status 2026-12-11: project complete (phases 0–10 built). PR #29 (UI revamp, `GET /v1/workbooks`, judge items) open on `phase/10-agentic-layer`; merge after CI is green. Work now: learning mode (teach the project layer by layer).
 - built (spec 10): thread memory (LangGraph checkpoint thread, owner check, last 6 turns + summary), follow-up rewrite, preferences (LangGraph Store, no PII), optional plan step (`PLAN_ENABLED`, off), read-only MCP server over stdio or HTTP (4 tools; the caller is checked on every call), `make purge-threads` (30-day expiry), A5 harness (`make eval ABL=A5`), API (`thread_id`, `/v1/threads`, `/v1/memories`), Ask screen with a conversation and a Preferences panel, `/documentation` stages for memory, plan and MCP.
 - model provider: `LLM_PROVIDER=google` works (Gemini client `llm/google_client.py`, factory `llm/factory.py`); one structured call checked live with `gemini-3.5-flash-lite` (older Gemini ids were refused by the API). Gemini has no price in `pricing.toml`, so its cost shows as unknown.
 - dependencies added (approved 2026-12-09): `google-genai`, `langgraph-checkpoint-postgres`, `mcp`; earlier (2026-12-08): `radix-ui`, `class-variance-authority`, `clsx`, `tailwind-merge`, `lucide-react`.
@@ -21,10 +21,10 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 - open: unit tests ~55 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile; `src/lib/types.ts` holds hand-written types for the recorded demo files (not API types).
 
 ## Next
-0. spec 10 is built on `phase/10-agentic-layer` (ADR-0010 accepted). You: start Docker and run `tests/integration/test_thread_memory.py`; then review and merge
-1. you: review and merge this PR; then set `ANTHROPIC_API_KEY`, run `make eval ANSWERS=1 LIVE=1` and `make eval ABL=A4 LIVE=1`; then I run the τ sweep on those scores
-2. you: approve `openapi-typescript` and `vitest` (Phase 8 leftovers)
-3. you: label 50 answers for the judge κ
+1. you: merge PR #29 after CI is green
+2. you: Docker on, run `tests/integration/test_thread_memory.py` (thread survival, purge)
+3. learning: teach the project layer by layer with `/teach` (plan approved 2026-12-11; folder decided at the first lesson)
+4. optional, only if you ask: judge labels (50 of 66 items) and kappa; router words "fewer than" and "zyada"; inline `[S#]` in answers; unlabelled follow-up eval set
 
 ## Decisions
 - outside sources checked (2026-12-08): design matches; formula lineage and period filters left out on purpose; note in `docs/research/excel-rag-sources.md`.
@@ -45,18 +45,15 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 ## Phases
 | # | phase | status |
 |---|---|---|
-| 0 | foundations | done; merged (PR #6, #9) |
-| 1 | synthetic data + eval | done; merged (PR #10); review of 10 questions + Slide 15 cases open |
-| 2 | ingestion | done; merged (PR #11); snapshot review open |
-| 3 | chunking + indexing | done; merged (PR #12) |
-| 4 | retrieval | done; merged (PR #14); A3 report open |
-| 5 | generation + grounding | done; merged (PR #15); real answer eval open |
-| 6 | router + SQL tool | done; merged (PR #16); real A4 eval open |
-| 7 | observability + eval hardening | built 7.1–7.7 (PR #18 merged; τ and gate on this branch); real sweeps, A5, labels open |
-| 8 | frontend | demo UI merged (PR #17); API client, upload screen, samples, /documentation, tests built (open PR) |
-| 9 | polish + extras | README, ADR-0008, architecture layout done; feedback → eval promotion not built |
+| 0–6 | foundations to router + SQL tool | done; merged |
+| 7 | observability + eval hardening | done; held-out set, τ decision and CI gate baseline merged (PR #28) |
+| 8 | frontend | done; landing page, live workspace, pipeline explainer (PR #29, open) |
+| 9 | polish + extras | done; feedback → eval promotion not built (not planned) |
+| 10 | agentic layer | done; merged (PR #22, #26–#28) |
 
 ## Session log (last 10 only; newest first)
+- 2026-12-11: opened PR #29; closed docs; started learning mode.
+- 2026-12-10: held-out set, τ decision, gate baseline, UI revamp, judge items, `GET /v1/workbooks`.
 - 2026-12-07: merged PR #16–#18 (CI fixes: Linux OOM test, gitleaks false positives); built τ, sweeps, gate, LLM middleware stack, request-id middleware, README.
 - 2026-12-06: built Phase 8 demo UI and Phase 7 (tracing, failure stages, eval v2, judge).
 - 2026-12-05: built Phase 6 (6.1–6.7), reviewed with 2 sub-agents, fixed the findings.
@@ -65,10 +62,3 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 - 2026-12-04: built Phase 3 in one go (3.1–3.7): row rendering, row-groups, embedder, DB + migration, repository, versioning, queue, worker, upload API, dev JWT.
 - 2026-12-03: built tasks 2.3–2.10 (identifiers, column lexicon, merged cells, segmenter, header detection, profiler, display values, limits, reader, pipeline, `excelrag inspect`); real-style fixtures found 6 defects, all fixed.
 - 2026-12-03: built task 2.2 (dates and periods).
-- 2026-12-03: PR #10 merged (phase 1 done); grilled spec 02; created `phase/02-ingestion`; built task 2.1 (Indian number parsing).
-- 2026-12-03: PR #9 merged (phase 0 done); grilled spec 01; created `phase/01-synthetic-data-and-eval`; built task 1.1 (retrieval metrics).
-- 2026-12-03: built tasks 0.4 (fakes), 0.5 (CI), 0.2 (health, worker, compose), 0.3 (BM25 spike, ADR-0004); ADR-0005 (LangChain allowed); architecture rules in CLAUDE.md; PR #6 merged before the last 2 commits.
-- 2026-12-02: PR #3 and #4 merged; created `phase/00-foundations`; grilled task 0.5 (CI).
-- 2026-12-02: task 0.1 built; review fixes: `.env` path from repo root, shared LogLevel type, `.python-version` un-ignored.
-- 2026-12-02: grilled spec 00; decisions added to spec; task order changed; deps approved.
-- 2026-12-02: context setup done (CLAUDE.md, context/, ADR 0001–0003, specs 00–03, hooks).

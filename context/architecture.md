@@ -416,6 +416,8 @@ Thumbs, decline rate, SQL error rate, repeated questions. Admin can promote a th
 
 API client generated from OpenAPI (`openapi-typescript`). Tokens from `context/design.md`.
 
+Folders (feature-based): `src/features/{landing,workspace,pipeline,documentation}` hold screens and the parts only they use (`workspace/ask`, `workspace/files`). `src/shared/` holds the kit, theme and the recorded-data readers used by more than one feature. `src/api/` is the generated client. A feature imports `shared/` and `api/`, never another feature.
+
 ---
 
 ## 16. Repo layout
@@ -447,7 +449,7 @@ ExcelRAG/
 │  ├─ eval/           pipelines, scoring, report, failure_stage, compare, gate, sweeps, judge, metrics/
 │  └─ demo/           builds the recorded files for the UI
 ├─ backend/tests/     unit/ (mirrors src) · integration/ (testcontainers)
-├─ frontend/          Vite + React: src/{pages,components,lib,styles}, public/demo/ (recorded data)
+├─ frontend/          Vite + React: src/{features,shared,api,styles}, public/demo/ (recorded data)
 ├─ data/              eval/questions.v1+v2.jsonl, eval/replies/ (data only)
 ├─ infra/             docker-compose, postgres init
 ├─ docs/              eval-reports/ (the only source of metrics), agents/, research/

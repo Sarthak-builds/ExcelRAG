@@ -3,8 +3,8 @@ from sqlalchemy import Text, bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.access.rule import FILTER_CLAUSE, SearchFilter, filter_params
 from excelrag.ingestion.snapshot import SnapshotColumn
-from excelrag.retrieval.filters import FILTER_CLAUSE, SearchFilter, filter_params
 
 
 class TableInfo(BaseModel):
@@ -20,7 +20,7 @@ class TableInfo(BaseModel):
     columns: list[SnapshotColumn]
 
 
-# The same clause as both searches (retrieval/filters.py): tenant, current version, groups.
+# The same clause as both searches (access/rule.py): tenant, current version, groups.
 _SQL = text(
     "SELECT view_name, workbook_name, version, sheet, table_id, parquet_path, n_rows, columns"  # noqa: S608 - FILTER_CLAUSE is a constant; values are bound
     f" FROM workbook_tables WHERE {FILTER_CLAUSE} ORDER BY view_name"

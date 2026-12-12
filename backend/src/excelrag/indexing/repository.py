@@ -6,6 +6,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from excelrag.access.rule import SearchFilter, workbook_visible
 from excelrag.core.errors import TenantMismatchError, WorkbookNotFoundError
 from excelrag.db.models import Chunk, Workbook, WorkbookTable
 from excelrag.indexing.embedder import Vector
@@ -51,18 +52,23 @@ class Repository:
         await self._session.flush()
         return workbook
 
-    async def list_workbooks(
-        self, tenant_id: str, groups: Sequence[str], limit: int = 200
-    ) -> list[Workbook]:
-        """The tenant's files, newest first. The group test is in the query (CLAUDE.md §10): a file
-        shows only when the caller shares at least one of its access groups."""
+    async def list_workbooks(self, user: SearchFilter, limit: int = 200) -> list[Workbook]:
+        """The files the caller may see, newest first. The access rule is in the query
+        (CLAUDE.md §10, `access/rule.py`)."""
         result = await self._session.scalars(
             select(Workbook)
-            .where(Workbook.tenant_id == tenant_id, Workbook.access_groups.overlap(list(groups)))
+            .where(workbook_visible(Workbook, user))
             .order_by(Workbook.created_at.desc())
             .limit(limit)
         )
         return list(result)
+
+    async def find_visible(self, workbook_id: uuid.UUID, user: SearchFilter) -> Workbook | None:
+        """One file by id, or None when it does not exist or the caller may not see it. The two
+        look the same on purpose: an unseen file must not be told apart from a missing one."""
+        return await self._session.scalar(
+            select(Workbook).where(Workbook.id == workbook_id, workbook_visible(Workbook, user))
+        )
 
     async def find_by_sha(self, tenant_id: str, name: str, file_sha256: str) -> Workbook | None:
         return await self._session.scalar(

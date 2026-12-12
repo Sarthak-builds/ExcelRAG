@@ -1,4 +1,4 @@
-from excelrag.retrieval.filters import SearchFilter
+from excelrag.access.rule import SearchFilter
 from excelrag.retrieval.index import FakeEntry, FakeVectorIndex, Hit
 
 FILTER = SearchFilter(tenant_id="acme", groups=["finance"])

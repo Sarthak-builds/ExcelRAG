@@ -3,12 +3,20 @@ from pathlib import Path
 
 import pytest
 from openpyxl import Workbook
+from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.access.rule import (
+    FILTER_CLAUSE,
+    SearchFilter,
+    allows,
+    filter_params,
+    workbook_visible,
+)
 from excelrag.chunking.tokens import WhitespaceCounter
+from excelrag.db.models import WorkbookTable
 from excelrag.eval.loader import load_corpus
 from excelrag.indexing.embedder import FakeEmbedder
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.tools.sql.catalog import permitted_tables
 from excelrag.tools.sql.executor import execute
 
@@ -77,3 +85,46 @@ async def test_sql_on_loaded_tables_gives_exact_sums_and_a_missing_view_fails(
         execute(
             "SELECT * FROM ledger_fy24_25__salaries", tables
         )  # no view: the user may not read it
+
+
+async def test_the_three_forms_of_the_access_rule_return_the_same_rows(
+    sessions: Sessions, loaded: Path
+) -> None:
+    users = [
+        _user("finance"),
+        _user("hr"),
+        _user("finance", "hr"),
+        _user(),
+        SearchFilter(tenant_id="another-tenant", groups=["finance", "hr"]),
+    ]
+    seen: list[int] = []
+    async with sessions() as session:
+        stored = list(await session.scalars(select(WorkbookTable)))
+        for user in users:
+            raw_sql = text(f"SELECT id FROM workbook_tables WHERE {FILTER_CLAUSE}")
+            raw = {r.id for r in await session.execute(raw_sql, filter_params(user))}
+            orm = set(
+                await session.scalars(
+                    select(WorkbookTable.id).where(
+                        workbook_visible(WorkbookTable, user, current_only=True)
+                    )
+                )
+            )
+            python = {
+                t.id
+                for t in stored
+                if allows(
+                    user,
+                    tenant_id=t.tenant_id,
+                    access_groups=t.access_groups,
+                    is_current=t.is_current,
+                    workbook_id=str(t.workbook_id),
+                )
+            }
+            assert raw == orm == python, user
+            seen.append(len(raw))
+    # Not trivial: the rule lets some rows through (finance, finance + hr) and keeps others out.
+    finance, hr, both, nobody, other_tenant = seen
+    assert 0 < finance < both
+    assert 0 < hr < both
+    assert nobody == other_tenant == 0

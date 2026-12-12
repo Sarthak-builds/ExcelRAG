@@ -4,7 +4,7 @@ from sqlalchemy import Text, bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY, UUID
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from excelrag.retrieval.filters import FILTER_CLAUSE, SearchFilter, filter_params
+from excelrag.access.rule import FILTER_CLAUSE, SearchFilter, filter_params
 from excelrag.retrieval.index import Hit
 
 _COLUMNS = """

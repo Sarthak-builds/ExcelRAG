@@ -2,6 +2,7 @@ from typing import Protocol
 
 from pydantic import BaseModel
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.security import Identity
 from excelrag.generation.prompt import PromptSource
 from excelrag.llm.base import LLMClient
@@ -10,7 +11,6 @@ from excelrag.memory.turn import Turn
 from excelrag.memory.window import add_turn
 from excelrag.orchestration.preferences import PreferenceStore
 from excelrag.orchestration.thread import ThreadMemory
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.services.query_service import QueryOutcome
 
 

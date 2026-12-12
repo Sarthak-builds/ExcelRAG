@@ -5,10 +5,10 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import FakeEmbedder
 from excelrag.llm.fake import FakeLLM
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
 from excelrag.retrieval.retriever import Retriever
 from excelrag.routing.router import Router

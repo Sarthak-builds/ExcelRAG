@@ -3,8 +3,8 @@ from collections.abc import Sequence
 
 import pytest
 
+from excelrag.access.rule import SearchFilter
 from excelrag.indexing.embedder import FakeEmbedder
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
 from excelrag.retrieval.rerank import FakeReranker
 from excelrag.retrieval.retriever import Retriever, RetrieverConfig

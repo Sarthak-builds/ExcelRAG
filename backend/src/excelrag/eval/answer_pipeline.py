@@ -1,9 +1,9 @@
 from collections.abc import Callable
 
+from excelrag.access.rule import SearchFilter
 from excelrag.eval.ablations import evidence_refs
 from excelrag.eval.evidence import prompt_refs
 from excelrag.eval.pipeline import Pipeline, PipelineResult, User
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.retriever import Retriever
 from excelrag.services.answer_service import AnswerService
 

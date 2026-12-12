@@ -3,13 +3,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Form, Response, UploadFile, status
 from pydantic import BaseModel
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from excelrag.api.deps import get_identity, get_ingest_service, get_sessions
-from excelrag.core.errors import FileTooLargeError, WorkbookNotFoundError
+from excelrag.api.deps import get_identity, get_ingest_service
+from excelrag.core.errors import FileTooLargeError
 from excelrag.core.security import Identity
-from excelrag.db.models import Workbook
 from excelrag.services.ingest_service import IngestService
 
 router = APIRouter(prefix="/v1/workbooks")
@@ -65,17 +62,9 @@ async def list_workbooks(
 async def get_workbook_status(
     workbook_id: uuid.UUID,
     identity: Annotated[Identity, Depends(get_identity)],
-    sessions: Annotated[async_sessionmaker[AsyncSession], Depends(get_sessions)],
+    service: Annotated[IngestService, Depends(get_ingest_service)],
 ) -> WorkbookStatus:
-    async with sessions() as session:
-        # The tenant filter is in the query: another tenant's id looks the same as no id.
-        workbook = await session.scalar(
-            select(Workbook).where(
-                Workbook.id == workbook_id, Workbook.tenant_id == identity.tenant_id
-            )
-        )
-    if workbook is None:
-        raise WorkbookNotFoundError(str(workbook_id))
+    workbook = await service.workbook(identity, workbook_id)
     return WorkbookStatus(
         id=workbook.id,
         name=workbook.name,

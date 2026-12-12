@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
-import { PipelineShell } from "./components/shells/PipelineShell";
-import { WorkspaceShell } from "./components/shells/WorkspaceShell";
-import { DocumentationPage } from "./pages/Documentation";
-import { EvalsPage } from "./pages/Evals";
-import { LandingPage } from "./pages/Landing";
-import { PipelineOverviewPage } from "./pages/PipelineOverview";
-import { RawPage } from "./pages/Raw";
-import { RowGroupsPage } from "./pages/RowGroups";
-import { SearchPage } from "./pages/Search";
-import { SqlPage } from "./pages/Sql";
-import { WorkbooksPage } from "./pages/Workbooks";
-import { AskPage } from "./pages/workspace/Ask";
-import { FilesPage } from "./pages/workspace/Files";
+import { PipelineShell } from "./features/pipeline/PipelineShell";
+import { WorkspaceShell } from "./features/workspace/WorkspaceShell";
+import { DocumentationPage } from "./features/documentation/DocumentationPage";
+import { EvalsPage } from "./features/pipeline/Evals";
+import { LandingPage } from "./features/landing/LandingPage";
+import { PipelineOverviewPage } from "./features/pipeline/PipelineOverview";
+import { RawPage } from "./features/pipeline/Raw";
+import { RowGroupsPage } from "./features/pipeline/RowGroups";
+import { SearchPage } from "./features/pipeline/Search";
+import { SqlPage } from "./features/pipeline/Sql";
+import { WorkbooksPage } from "./features/pipeline/Workbooks";
+import { AskPage } from "./features/workspace/ask/AskPage";
+import { FilesPage } from "./features/workspace/files/FilesPage";
 import { DOCUMENTATION_PATH, areaOf } from "./routes";
 
 function useRoute(): string {

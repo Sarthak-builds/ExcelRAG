@@ -16,7 +16,7 @@ Given a question and a user, return the best row-groups: vector search, BM25 sea
 - An ablation shows what each component adds (Slide 14) → `eval/ablations.py`.
 
 ## Scope
-- In: query normaliser, `VectorIndex` and `KeywordIndex` (Postgres), `filters.py`, RRF, `Reranker` (bge-reranker-v2-m3 adapter + fake), `Retriever`, eval pipelines A0–A3, a loader that indexes the synthetic workbooks, `make eval ABL=A0..A3`, first eval report.
+- In: query normaliser, `VectorIndex` and `KeywordIndex` (Postgres), `access/rule.py`, RRF, `Reranker` (bge-reranker-v2-m3 adapter + fake), `Retriever`, eval pipelines A0–A3, a loader that indexes the synthetic workbooks, `make eval ABL=A0..A3`, first eval report.
 - Out: query rewriting (Phase 5), router and SQL (Phase 6), generation (Phase 5), tracing (Phase 7), answer-level metrics, chunk-budget and embedder sweeps (Phase 7).
 
 ### Changes against the first spec text (built)
@@ -43,7 +43,7 @@ Build: `retrieval/query.py` (uses `ingestion/normalize`).
 
 ### 4.2 Filters + vector search — AI
 Tests (integration): tenant, `is_current`, groups filter inside the SQL; selective filter still returns k rows (`relaxed_order`); `VectorIndex` fake exists.
-Build: `retrieval/filters.py`, `retrieval/vector.py`.
+Build: `access/rule.py`, `retrieval/vector.py`.
 
 ### 4.3 BM25 search — AI
 Tests (integration): exact code hit; near-identical code not matched by mistake; same filters; codes boost; `KeywordIndex` fake.
@@ -69,7 +69,7 @@ Build: `eval/ablations.py`, `eval/loader.py`, A0 renderer + fixed-chunk chunker 
 `Retriever.search(question, user, k) -> list[Candidate]`; `VectorIndex.search(vector, filters, k)`; `KeywordIndex.search(query, codes, filters, k)`; `fuse(lists, k=60)`; `Reranker.score(query, texts)` (exists) and `rerank(reranker, question, candidates, top_k)`.
 
 ## Security notes
-- One `filters.py` builds the filter clause for both searches (single source, CLAUDE.md §8).
+- One `access/rule.py` builds the filter clause for both searches (single source, CLAUDE.md §8).
 - Groups come from the verified token only.
 - Row-group text is data, never instructions (relevant from Phase 5).
 

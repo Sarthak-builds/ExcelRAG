@@ -172,6 +172,18 @@ async def test_status_returns_404_when_workbook_belongs_to_another_tenant(
     assert (await client.get(f"/v1/workbooks/{workbook_id}", headers=other)).status_code == 404
 
 
+async def test_status_returns_404_when_caller_is_not_in_a_group_of_the_file(
+    client: httpx.AsyncClient, tmp_path: Path
+) -> None:
+    tenant = f"t{uuid.uuid4().hex[:6]}"
+    hr = await _token(client, tenant, groups=("hr",))
+    finance = await _token(client, tenant, groups=("finance",))
+    workbook_id = (await _upload(client, hr, plain(tmp_path / "a.xlsx"))).json()["workbook_id"]
+
+    assert (await client.get(f"/v1/workbooks/{workbook_id}", headers=finance)).status_code == 404
+    assert (await client.get(f"/v1/workbooks/{workbook_id}", headers=hr)).status_code == 200
+
+
 async def test_two_workers_claim_different_jobs(
     client: httpx.AsyncClient, sessions: Sessions, tmp_path: Path
 ) -> None:

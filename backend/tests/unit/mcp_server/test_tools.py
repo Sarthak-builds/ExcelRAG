@@ -3,13 +3,13 @@ from decimal import Decimal
 
 import pytest
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.errors import SqlGenerationError
 from excelrag.core.tracing import Tracing
 from excelrag.indexing.embedder import FakeEmbedder
 from excelrag.ingestion.snapshot import SnapshotColumn
 from excelrag.llm.fake import FakeLLM
 from excelrag.mcp_server.tools import ExcelRagTools
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
 from excelrag.retrieval.retriever import Retriever
 from excelrag.tools.sql.catalog import TableInfo

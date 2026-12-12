@@ -4,6 +4,7 @@ import pytest
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.errors import ThreadNotFoundError
 from excelrag.core.security import Identity
 from excelrag.generation.prompt import PromptSource
@@ -11,7 +12,6 @@ from excelrag.generation.result import AnswerResult
 from excelrag.llm.fake import FakeLLM
 from excelrag.orchestration.preferences import PreferenceStore
 from excelrag.orchestration.thread import ThreadMemory
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.routing.router import RouteDecision
 from excelrag.services.conversation_service import ConversationService
 from excelrag.services.query_service import QueryOutcome

@@ -3,12 +3,12 @@ from typing import Literal
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.access.rule import SearchFilter
 from excelrag.core.errors import RerankFallbackError
 from excelrag.eval.baseline_store import BaselineVectorIndex
 from excelrag.eval.evidence import EvidenceRef
 from excelrag.eval.pipeline import Pipeline, PipelineResult, User
 from excelrag.indexing.embedder import Embedder
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import Hit, KeywordIndex, VectorIndex
 from excelrag.retrieval.keyword import PostgresKeywordIndex
 from excelrag.retrieval.rerank import Reranker

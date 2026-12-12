@@ -3,13 +3,13 @@ import json
 import httpx
 from pydantic import SecretStr
 
+from excelrag.access.rule import SearchFilter
 from excelrag.api.main import create_app
 from excelrag.core.config import Settings
 from excelrag.core.security import Identity, issue_token
 from excelrag.indexing.embedder import FakeEmbedder
 from excelrag.llm.base import LLMClient
 from excelrag.llm.fake import FakeLLM
-from excelrag.retrieval.filters import SearchFilter
 from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
 from excelrag.retrieval.retriever import Retriever
 from excelrag.routing.router import Router
