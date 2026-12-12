@@ -46,7 +46,7 @@ Buttons, badges, chips and the nav bar are pills (fully rounded). Cards 16 px; l
 - `/documentation` is reachable only by its address. No screen links to it.
 
 ## Components
-Base parts are shadcn/ui (Radix + class-variance-authority), copied into `frontend/src/components/kit/` and themed with the tokens above: Button, Input, Select, Badge, Alert, Card. Screens use them through `components/ui.tsx`. No default shadcn colours, radius or shadow.
+Base parts are shadcn/ui (Radix + class-variance-authority), copied into `frontend/src/shared/kit/` and themed with the tokens above: Button, Input, Select, Badge, Alert, Card. Screens use them through `shared/ui.tsx`. No default shadcn colours, radius or shadow.
 ### Card
 Surface `card`, 1 px `line` border, 16 px radius, a header row (title left, badge or action right) and a body. The `answer` variant adds the shadow.
 ### Citation chip
