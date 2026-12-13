@@ -9,8 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from excelrag.chunking.tokens import HfTokenCounter
-from excelrag.indexing.embedder import SentenceTransformerEmbedder
+from excelrag.embedding.embedder import SentenceTransformerEmbedder
+from excelrag.features.ingest.chunking.tokens import HfTokenCounter
 
 pytestmark = pytest.mark.slow
 MODEL = "BAAI/bge-m3"

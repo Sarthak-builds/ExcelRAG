@@ -5,9 +5,9 @@ from pathlib import Path
 
 from openpyxl import Workbook
 
-from excelrag.ingestion.cell_value import CellValue
-from excelrag.ingestion.models import ParsedTable, ParsedWorkbook
-from excelrag.ingestion.pipeline import parse_workbook
+from excelrag.features.ingest.ingestion.models import ParsedTable, ParsedWorkbook
+from excelrag.features.ingest.ingestion.pipeline import parse_workbook
+from excelrag.formats.cell_value import CellValue
 
 
 def workbook_from_rows(

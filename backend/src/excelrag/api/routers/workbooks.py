@@ -7,7 +7,7 @@ from pydantic import BaseModel
 from excelrag.api.deps import get_identity, get_ingest_service
 from excelrag.core.errors import FileTooLargeError
 from excelrag.core.security import Identity
-from excelrag.services.ingest_service import IngestService
+from excelrag.features.ingest.service import IngestService
 
 router = APIRouter(prefix="/v1/workbooks")
 

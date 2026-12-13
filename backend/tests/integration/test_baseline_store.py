@@ -2,8 +2,8 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.access.rule import SearchFilter
-from excelrag.eval.baseline_chunks import BaselineChunk
-from excelrag.eval.baseline_store import BaselineVectorIndex, replace_baseline
+from excelrag.features.evaluate.eval.baseline_chunks import BaselineChunk
+from excelrag.features.evaluate.eval.baseline_store import BaselineVectorIndex, replace_baseline
 from tests.integration.seed import one_hot
 
 pytestmark = pytest.mark.integration

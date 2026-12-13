@@ -5,10 +5,10 @@ from openpyxl import Workbook
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from excelrag.chunking.tokens import WhitespaceCounter
 from excelrag.db.models import Chunk
-from excelrag.eval.loader import load_corpus
-from excelrag.indexing.embedder import FakeEmbedder
+from excelrag.embedding.embedder import FakeEmbedder
+from excelrag.features.evaluate.eval.loader import load_corpus
+from excelrag.features.ingest.chunking.tokens import WhitespaceCounter
 
 pytestmark = pytest.mark.integration
 Sessions = async_sessionmaker[AsyncSession]

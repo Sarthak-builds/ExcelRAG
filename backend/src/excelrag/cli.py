@@ -4,8 +4,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from excelrag.core.errors import FileRejectedError
-from excelrag.ingestion.inspection import render_inspection
-from excelrag.ingestion.pipeline import parse_workbook
+from excelrag.features.ingest.ingestion.inspection import render_inspection
+from excelrag.features.ingest.ingestion.pipeline import parse_workbook
 
 
 def _inspect(path: Path) -> int:
@@ -27,7 +27,7 @@ def _purge_threads() -> int:
     from datetime import timedelta
 
     from excelrag.core.config import Settings
-    from excelrag.orchestration.thread import postgres_thread_memory
+    from excelrag.features.query.orchestration.thread import postgres_thread_memory
 
     settings = Settings()
 

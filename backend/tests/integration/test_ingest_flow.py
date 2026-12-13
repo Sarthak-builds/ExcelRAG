@@ -11,13 +11,13 @@ from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.api.main import create_app
-from excelrag.chunking.tokens import WhitespaceCounter
 from excelrag.core.config import Settings
 from excelrag.db.models import Chunk, IngestJob
-from excelrag.indexing.embedder import FakeEmbedder, Vector
-from excelrag.ingestion.limits import IngestionLimits
-from excelrag.services.ingest_service import IngestService
-from excelrag.workers import queue
+from excelrag.embedding.embedder import FakeEmbedder, Vector
+from excelrag.features.ingest import queue
+from excelrag.features.ingest.chunking.tokens import WhitespaceCounter
+from excelrag.features.ingest.ingestion.limits import IngestionLimits
+from excelrag.features.ingest.service import IngestService
 from excelrag.workers.ingest_worker import process_next
 from tests.fixtures.workbooks import plain
 

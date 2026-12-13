@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from excelrag.retrieval.rerank import CrossEncoderReranker
+from excelrag.features.query.retrieval.rerank import CrossEncoderReranker
 
 pytestmark = pytest.mark.slow
 

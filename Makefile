@@ -37,13 +37,13 @@ audit:
 
 # Writes the synthetic workbooks (data/synth/out/, gitignored) and the eval set (data/eval/questions.v1.jsonl).
 synth:
-	$(UV) python -m excelrag.synth
+	$(UV) python -m excelrag.features.evaluate.synth
 
 # Eval report in docs/eval-reports/. No ABL: the stub pipeline. ABL=A0..A3 or ABL=all: real retrieval; ABL=A4: router + SQL + answers; ANSWERS=1: A3 + answers
 # (replayed from data/eval/replies/; LIVE=1 calls the model, needs ANTHROPIC_API_KEY)
 # (needs Postgres from `make dev`, migrations applied, `make synth` done, and the bge models).
 eval:
-	$(UV) python -m excelrag.eval $(if $(ABL),--ablation $(ABL),) $(if $(ANSWERS),--answers,) $(if $(LIVE),--live,)
+	$(UV) python -m excelrag.features.evaluate.eval $(if $(ABL),--ablation $(ABL),) $(if $(ANSWERS),--answers,) $(if $(LIVE),--live,)
 
 # Needs Docker running. Starts a real ParadeDB container (testcontainers).
 test-int:
@@ -62,7 +62,7 @@ migration:
 
 # Files the UI reads (frontend/public/demo/). Add RETRIEVAL=1 to record the search too (needs Postgres + bge-m3).
 demo-data:
-	$(UV) python -m excelrag.demo $(if $(RETRIEVAL),--retrieval,)
+	$(UV) python -m excelrag.features.evaluate.demo $(if $(RETRIEVAL),--retrieval,)
 
 # The demo UI at http://localhost:5173 (reads the recorded files; needs no API).
 ui:
@@ -71,12 +71,12 @@ ui:
 
 # Questions fixed and broken between two saved eval reports. Usage: make eval-compare A=2026-12-05-A1.json B=2026-12-05-A2.json
 eval-compare:
-	$(UV) python -m excelrag.eval.compare $(A) $(B)
+	$(UV) python -m excelrag.features.evaluate.eval.compare $(A) $(B)
 
 # The CI gate: fails if run B leaks, or loses more than 4 points of recall or answer match against baseline A.
 # Usage: make eval-gate A=2026-12-03-stub.json B=<new report>.json
 eval-gate:
-	$(UV) python -m excelrag.eval.gate $(A) $(B)
+	$(UV) python -m excelrag.features.evaluate.eval.gate $(A) $(B)
 
 # Deletes conversations idle longer than THREAD_TTL_DAYS (ADR-0010). Run it daily.
 purge-threads:
@@ -84,7 +84,7 @@ purge-threads:
 
 # Draws the query and answer graphs into docs/query-graph.md (Mermaid).
 graph:
-	$(UV) python -m excelrag.orchestration.diagram
+	$(UV) python -m excelrag.features.query.orchestration.diagram
 
 # The API contract -> frontend/openapi.json -> frontend/src/api/schema.d.ts (types are never written by hand).
 api-client:

@@ -5,11 +5,11 @@ from collections.abc import Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from excelrag.chunking.row_group import RowGroup
-from excelrag.indexing.embedder import Vector
-from excelrag.indexing.records import to_records
-from excelrag.indexing.repository import Repository
-from excelrag.indexing.versioning import publish
+from excelrag.embedding.embedder import Vector
+from excelrag.features.ingest.chunking.row_group import RowGroup
+from excelrag.features.ingest.indexing.records import to_records
+from excelrag.features.ingest.indexing.repository import Repository
+from excelrag.features.ingest.indexing.versioning import publish
 
 DIMENSIONS = 1024
 

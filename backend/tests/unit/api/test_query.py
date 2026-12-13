@@ -7,15 +7,20 @@ from excelrag.access.rule import SearchFilter
 from excelrag.api.main import create_app
 from excelrag.core.config import Settings
 from excelrag.core.security import Identity, issue_token
-from excelrag.indexing.embedder import FakeEmbedder
+from excelrag.embedding.embedder import FakeEmbedder
+from excelrag.features.query.retrieval.index import (
+    FakeEntry,
+    FakeKeywordIndex,
+    FakeVectorIndex,
+    Hit,
+)
+from excelrag.features.query.retrieval.retriever import Retriever
+from excelrag.features.query.routing.router import Router
+from excelrag.features.query.services.answer_service import AnswerService
+from excelrag.features.query.services.query_service import QueryService
+from excelrag.features.query.sql.catalog import TableInfo
 from excelrag.llm.base import LLMClient
 from excelrag.llm.fake import FakeLLM
-from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
-from excelrag.retrieval.retriever import Retriever
-from excelrag.routing.router import Router
-from excelrag.services.answer_service import AnswerService
-from excelrag.services.query_service import QueryService
-from excelrag.tools.sql.catalog import TableInfo
 
 EMBEDDER = FakeEmbedder(16)
 SETTINGS = Settings(_env_file=None, database_url=SecretStr("postgresql+psycopg://x"))
@@ -113,9 +118,9 @@ def _threaded_client(llm: FakeLLM, entries: list[FakeEntry]) -> httpx.AsyncClien
     from langgraph.checkpoint.memory import InMemorySaver
     from langgraph.store.memory import InMemoryStore
 
-    from excelrag.orchestration.preferences import PreferenceStore
-    from excelrag.orchestration.thread import ThreadMemory
-    from excelrag.services.conversation_service import ConversationService
+    from excelrag.features.query.orchestration.preferences import PreferenceStore
+    from excelrag.features.query.orchestration.thread import ThreadMemory
+    from excelrag.features.query.services.conversation_service import ConversationService
 
     retriever = Retriever(EMBEDDER, FakeVectorIndex(entries), FakeKeywordIndex(entries))
     service = _query_service(retriever, llm)
