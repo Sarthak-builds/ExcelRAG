@@ -96,7 +96,7 @@ Most targets exist after spec 00. Update this list when the Makefile changes.
 - Unit tests: no network, no GPU, no Docker. < 10 s total.
 - Integration tests: testcontainers, marked `integration`.
 - Golden tests must stay green: RRF = course Slide 10; recall@k = Slide 15 (0.58, 3 of 6).
-- Coverage ≥ 85 % on `features/ingest/ingestion/ features/ingest/chunking/ features/query/retrieval/ features/query/generation/ features/query/sql/ eval/metrics/`.
+- Coverage ≥ 85 % on `features/ingest/ingestion/ features/ingest/chunking/ features/query/retrieval/ features/query/generation/ features/query/sql/ features/evaluate/eval/metrics/`.
 ### Naming and comments
 - Use `context/glossary.md` terms in code, tests and specs. Do not use the listed "avoid" words.
 - Comments explain *why*, not *what*.
