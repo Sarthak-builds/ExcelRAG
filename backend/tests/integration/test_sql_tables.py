@@ -15,7 +15,7 @@ from excelrag.access.rule import (
 )
 from excelrag.db.models import WorkbookTable
 from excelrag.embedding.embedder import FakeEmbedder
-from excelrag.eval.loader import load_corpus
+from excelrag.features.evaluate.eval.loader import load_corpus
 from excelrag.features.ingest.chunking.tokens import WhitespaceCounter
 from excelrag.features.query.sql.catalog import permitted_tables
 from excelrag.features.query.sql.executor import execute

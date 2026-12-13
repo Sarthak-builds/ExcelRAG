@@ -5,9 +5,9 @@ from openpyxl import Workbook
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.embedding.embedder import FakeEmbedder
-from excelrag.eval.ablations import Ablation, build_pipeline
-from excelrag.eval.loader import load_corpus
-from excelrag.eval.pipeline import FINAL_STAGE, Pipeline, User
+from excelrag.features.evaluate.eval.ablations import Ablation, build_pipeline
+from excelrag.features.evaluate.eval.loader import load_corpus
+from excelrag.features.evaluate.eval.pipeline import FINAL_STAGE, Pipeline, User
 from excelrag.features.ingest.chunking.tokens import WhitespaceCounter
 from excelrag.features.query.retrieval.rerank import FakeReranker
 from excelrag.features.query.retrieval.retriever import RetrieverConfig

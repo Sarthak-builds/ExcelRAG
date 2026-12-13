@@ -5,10 +5,10 @@ import pytest
 from syrupy.assertion import SnapshotAssertion
 
 from excelrag.cli import main
+from excelrag.features.evaluate.synth.config import SynthConfig
+from excelrag.features.evaluate.synth.generator import generate_workbooks
 from excelrag.features.ingest.ingestion.inspection import render_inspection
 from excelrag.features.ingest.ingestion.pipeline import parse_workbook
-from excelrag.synth.config import SynthConfig
-from excelrag.synth.generator import generate_workbooks
 from tests.fixtures import workbooks
 
 Builder = Callable[[Path], Path]

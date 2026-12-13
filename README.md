@@ -11,7 +11,7 @@ Ask questions about Indian business spreadsheets (GST sales, inventory, ledgers)
 | A wrong number is worse than no answer | verifier: every cited number must be in the cited source; else one retry, else decline | `features/query/generation/verify.py` |
 | Users must not see each other's data | tenant + group filter inside every SQL query | `access/rule.py` |
 | Models fail, cost money, see personal data | middleware stack: retry, fallback, budget, PII, review, guardrails | `llm/middleware/` (ADR-0008) |
-| "Is it better?" | labelled eval, ablations A0–A4, failure stage per question, CI gate | `eval/`, `docs/eval-reports/` |
+| "Is it better?" | labelled eval, ablations A0–A4, failure stage per question, CI gate | `features/evaluate/eval/`, `docs/eval-reports/` |
 
 Status: all phases (0–10) are built. Open items are listed in `context/progress-tracker.md`.
 

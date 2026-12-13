@@ -5,8 +5,7 @@ import pytest
 
 import excelrag
 
-# ADR-0011: the import rule of the backend, checked on the real source files. One test per rule;
-# the rules of the other features join as those features move.
+# ADR-0011: the import rule of the backend, checked on the real source files.
 ROOT = Path(excelrag.__file__).parent
 SHARED = {"core", "db", "llm", "access", "formats", "embedding"}
 ENTRY_POINTS = {"api", "workers", "mcp_server", "cli", "__init__", "__main__"}
@@ -57,10 +56,20 @@ def test_a_feature_imports_shared_packages_only(feature: str) -> None:
 @pytest.mark.parametrize("feature", ["ingest", "query"])
 def test_only_entry_points_and_evaluate_import_a_feature(feature: str) -> None:
     unit = f"features.{feature}"
-    allowed = ENTRY_POINTS | {unit, "eval", "synth", "demo"}
+    allowed = ENTRY_POINTS | {unit, "features.evaluate"}
     users = {
         name
         for name, files in _imports_by_unit().items()
         if any(unit in names for names in files.values())
     }
     assert users <= allowed, sorted(users - allowed)
+
+
+def test_evaluate_feature_imports_shared_packages_and_the_other_features_only() -> None:
+    assert not _breaks("features.evaluate", SHARED | {"features.ingest", "features.query"})
+
+
+def test_the_top_level_holds_shared_packages_entry_points_and_features_only() -> None:
+    top = {p.stem for p in ROOT.iterdir() if p.suffix == ".py" or p.is_dir()} - {"__pycache__"}
+    expected = SHARED | (ENTRY_POINTS - {"__main__"}) | {"features"}
+    assert top == expected, sorted(top ^ expected)

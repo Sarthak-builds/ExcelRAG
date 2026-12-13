@@ -86,7 +86,7 @@ shared               core, db, llm, access, formats, embedding
 entry points         api/, mcp_server/, workers/ (thin: they call the features)
 ```
 
-A feature imports shared packages only. `evaluate` may also import `ingest` and `query`. A test checks this. The sections below name the stage packages; each now lives inside its feature. This section is the source for the layout until §16 is updated by the last move commit.
+A feature imports shared packages only. `evaluate` may also import `ingest` and `query`. A test checks this. The sections below name the stage packages; each now lives inside its feature. §16 shows where each stage package sits.
 
 - `ingestion`, `chunking`, `eval` never import `api`.
 - External models sit behind Protocols: `Embedder`, `Reranker`, `LLMClient`, `KeywordIndex`, `VectorIndex`. Unit tests use fakes.
@@ -432,32 +432,31 @@ Folders (feature-based): `src/features/{landing,workspace,pipeline,documentation
 
 ## 16. Repo layout
 
-One package per pipeline stage. One module = one concern. Imports point down (§3).
+Backend by feature (ADR-0011). One module = one concern. A feature imports shared packages only (§3); `tests/unit/test_import_rule.py` checks it.
 
 ```
 ExcelRAG/
 ├─ CLAUDE.md  AGENTS.md  README.md  Makefile
 ├─ context/            overview, architecture, design, glossary, progress-tracker, adr/, feature-specs/
 ├─ backend/src/excelrag/
-│  ├─ api/            main (app + error map), middleware (request id, access log), deps (DI), routers/
-│  ├─ services/       ingest_service, answer_service, query_service, conversation_service, query_wiring (the one place that builds the pipeline)
-│  ├─ routing/        router (rules first, model fallback), plan (tables, filters, steps before SQL)
-│  ├─ memory/         turn (Turn, Thread), rewrite (follow-up → full question), window (last 6 turns + summary)
-│  ├─ orchestration/  state, answer_graph, query_graph, thread (checkpointer), preferences (Store), diagram
-│  ├─ mcp_server/     tools (read-only), server (registers the 4 tools), __main__ (stdio)
-│  ├─ tools/sql/      catalog, context, generate, guard, executor, render, provenance
-│  ├─ retrieval/      filters (access filter, one place), vector, keyword, fusion, rerank, retriever, index (Protocols + fakes)
-│  ├─ generation/     prompt, answer, verify (the grounding check), decline (reasons + messages), result
-│  ├─ llm/            base (Protocol), anthropic_client, google_client, factory (the one place that picks the provider), fake, replay, pricing(.toml), size
-│  │  └─ middleware/  retry, fallback, limit, pii, review, guardrails, stack (the order)
-│  ├─ indexing/       embedder, records, repository, versioning
-│  ├─ chunking/       render, row_group, tokens, workbook
-│  ├─ ingestion/      reader, segmenter, merged_cells, header_detect, profiler, snapshot, pipeline, normalize/
-│  ├─ workers/        queue (SKIP LOCKED), ingest_worker, runner
-│  ├─ db/             models, session, health      core/  config, errors, security, fencing, redact, tracing, telemetry, logging, paths
-│  ├─ synth/          fake Indian workbooks + eval questions (templates*, ground_truth)
-│  ├─ eval/           pipelines, scoring, report, failure_stage, compare, gate, sweeps, judge, metrics/
-│  └─ demo/           builds the recorded files for the UI
+│  ├─ api/            main (app + error map), middleware (request id, access log), deps (DI), routers/   (entry point)
+│  ├─ mcp_server/     tools (read-only), server (registers the 4 tools), __main__ (stdio)               (entry point)
+│  ├─ workers/        ingest_worker, runner, __main__                                                    (entry point)
+│  ├─ cli.py          excelrag inspect, purge-threads                                                    (entry point)
+│  ├─ features/
+│  │  ├─ ingest/      service, queue (SKIP LOCKED), ingestion/ (reader, segmenter, merged_cells, header_detect, profiler, snapshot, pipeline),
+│  │  │               chunking/ (render, row_group, tokens, workbook), indexing/ (records, repository, versioning)
+│  │  ├─ query/       services/ (answer, query, conversation, query_wiring: the one place that builds the pipeline),
+│  │  │               routing/ (router, plan), retrieval/ (vector, keyword, fusion, rerank, retriever, index), sql/ (catalog, context, generate,
+│  │  │               guard, executor, functions, render, provenance), generation/ (prompt, answer, verify, decline, result),
+│  │  │               orchestration/ (state, answer_graph, query_graph, thread, preferences, diagram), memory/ (turn, rewrite, window)
+│  │  └─ evaluate/    eval/ (pipelines, scoring, report, failure_stage, compare, gate, sweeps, judge, metrics/), synth/ (fake workbooks + questions), demo/ (recorded files for the UI)
+│  ├─ access/         rule (the one access rule: SQL clause, ORM form, Python form)
+│  ├─ core/           config, errors, security, fencing, redact, tracing, telemetry, logging, paths
+│  ├─ db/             models, session, health, snapshot_column
+│  ├─ llm/            base (Protocol), anthropic_client, google_client, factory, fake, replay, pricing(.toml), size, middleware/ (retry, fallback, limit, pii, review, guardrails, stack)
+│  ├─ formats/        Indian numbers, dates, codes (GSTIN), column names, display values, cell_value
+│  └─ embedding/      embedder (Embedder Protocol, bge-m3, fake)
 ├─ backend/tests/     unit/ (mirrors src) · integration/ (testcontainers)
 ├─ frontend/          Vite + React: src/{features,shared,api,styles}, public/demo/ (recorded data)
 ├─ data/              eval/questions.v1+v2.jsonl, eval/replies/ (data only)

@@ -5,11 +5,11 @@ from pathlib import Path
 import pytest
 
 from excelrag.core.errors import FileTooLargeError, ZipBombError
+from excelrag.features.evaluate.synth.config import SynthConfig
+from excelrag.features.evaluate.synth.generator import generate_workbooks
 from excelrag.features.ingest.ingestion.limits import IngestionLimits
 from excelrag.features.ingest.ingestion.models import ParsedTable, ParseOptions
 from excelrag.features.ingest.ingestion.pipeline import parse_workbook
-from excelrag.synth.config import SynthConfig
-from excelrag.synth.generator import generate_workbooks
 from tests.fixtures import workbooks
 
 

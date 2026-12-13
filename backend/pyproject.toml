@@ -65,7 +65,7 @@ allowed-confusables = ["›", "–"]
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S101", "S106", "S311", "S608"]
 # Seeded, reproducible test data on purpose; nothing here is a secret.
-"src/excelrag/synth/**" = ["S311"]
+"src/excelrag/features/evaluate/synth/**" = ["S311"]
 # The view name is a slug we made and the path is escaped; no model text reaches this statement.
 "src/excelrag/features/query/sql/executor.py" = ["S608"]
 

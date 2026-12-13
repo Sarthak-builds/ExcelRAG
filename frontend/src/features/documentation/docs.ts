@@ -214,7 +214,7 @@ export const STAGES: DocStage[] = [
       "Each failed question is tagged with the stage that lost it: routing, SQL, retrieval, ranking, decline or generation. Two runs can be compared question by question.",
       "A gate fails a run that leaks restricted rows or loses more than 4 points. An LLM judge scores groundedness and relevance, and is trusted only where it agrees with human labels (Cohen’s κ ≥ 0.6).",
     ],
-    code: ["eval/evaluate.py", "eval/ablations.py", "eval/failure_stage.py", "eval/compare.py", "eval/gate.py", "eval/judge.py"],
+    code: ["features/evaluate/eval/evaluate.py", "features/evaluate/eval/ablations.py", "features/evaluate/eval/failure_stage.py", "features/evaluate/eval/compare.py", "features/evaluate/eval/gate.py", "features/evaluate/eval/judge.py"],
     see: { label: "Evals screen", href: "#/pipeline/evals" },
   },
   {

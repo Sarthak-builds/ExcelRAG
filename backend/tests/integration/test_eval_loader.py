@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.db.models import Chunk
 from excelrag.embedding.embedder import FakeEmbedder
-from excelrag.eval.loader import load_corpus
+from excelrag.features.evaluate.eval.loader import load_corpus
 from excelrag.features.ingest.chunking.tokens import WhitespaceCounter
 
 pytestmark = pytest.mark.integration
