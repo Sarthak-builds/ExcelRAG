@@ -20,8 +20,8 @@ export function Section({ title, note, children }: { title: string; note?: React
 
 export function Stat({ value, label }: { value: ReactNode; label: string }) {
   return (
-    <div className="min-w-28">
-      <div className="font-semibold tracking-tight text-4xl leading-none">{value}</div>
+    <div className="min-w-0">
+      <div className="text-3xl font-semibold leading-none tracking-tight sm:text-4xl">{value}</div>
       <div className="mt-1 text-sm text-ink-2">{label}</div>
     </div>
   );

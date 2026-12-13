@@ -124,7 +124,7 @@ export function PipelineOverviewPage() {
         Pick a question. Below is what the pipeline did with it, recorded from a real run on synthetic GST, inventory and ledger
         workbooks: the route, the three searches, and the SQL tool.
       </p>
-      <div className="flex flex-wrap gap-x-10 gap-y-4 mt-6 mb-8 border-y border-line bg-card py-4">
+      <div className="mb-8 mt-6 grid grid-cols-2 gap-x-6 gap-y-6 rounded-2xl border border-line bg-card px-6 py-5 sm:grid-cols-4">
         <Stat value={questions.data?.length ?? "…"} label="eval questions" />
         <Stat value={info.data?.workbooks.length ?? "…"} label="workbooks parsed" />
         <Stat value={chunks ?? "…"} label="row-groups indexed" />
