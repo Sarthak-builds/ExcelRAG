@@ -99,7 +99,9 @@ def test_row_group_invariants_hold_for_any_table(
     table = _with_rows(base_table, rows)
     groups = build_row_groups(table, CONTEXT, budget=budget, overlap=overlap, counter=COUNTER)
     covered = {n for g in groups for n in _rows_in(g.text)}
-    assert covered == {r.row_number for r in table.rows}  # every row is in a group
+    # A row with no content (every cell blank) renders to nothing, so it is in no group.
+    with_content = {r.row_number for r in table.rows if any(c.display.strip() for c in r.cells)}
+    assert covered == with_content  # every row that holds something is in a group
     for group in groups:
         assert group.text.startswith("[Workbook:")
         seen = _rows_in(group.text)
@@ -107,3 +109,9 @@ def test_row_group_invariants_hold_for_any_table(
         assert group.token_count == COUNTER.count(group.text)
         if group.row_start != group.row_end:
             assert group.token_count <= budget
+
+
+def test_blank_row_is_in_no_group_when_every_cell_is_blank(base_table: ParsedTable) -> None:
+    table = _with_rows(base_table, [["abc", "xyz", "abc"], [" ", " ", " "], ["xyz", "abc", "xyz"]])
+    groups = build_row_groups(table, CONTEXT, budget=300, overlap=0, counter=COUNTER)
+    assert {n for g in groups for n in _rows_in(g.text)} == {2, 4}
