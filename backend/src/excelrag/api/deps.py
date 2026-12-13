@@ -8,9 +8,9 @@ from excelrag.core.config import Settings
 from excelrag.core.errors import InvalidTokenError
 from excelrag.core.security import Identity, verify_token
 from excelrag.db.health import DatabaseCheck
+from excelrag.features.ingest.service import IngestService
 from excelrag.orchestration.preferences import PreferenceStore
 from excelrag.services.conversation_service import ConversationService
-from excelrag.services.ingest_service import IngestService
 from excelrag.services.query_service import QueryService
 
 _bearer = HTTPBearer(auto_error=False)

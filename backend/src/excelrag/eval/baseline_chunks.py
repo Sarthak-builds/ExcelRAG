@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
-from excelrag.chunking.tokens import TokenCounter
-from excelrag.ingestion.models import ParsedTable, ParsedWorkbook
+from excelrag.features.ingest.chunking.tokens import TokenCounter
+from excelrag.features.ingest.ingestion.models import ParsedTable, ParsedWorkbook
 
 # Ablation A0 (architecture §12.4): the naive way. A table as plain text (like `df.to_string()`),
 # cut every `size` tokens, whatever is in the way. No row borders, no repeated header, no

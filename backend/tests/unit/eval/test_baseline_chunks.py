@@ -1,8 +1,8 @@
 import itertools
 from pathlib import Path
 
-from excelrag.chunking.tokens import WhitespaceCounter
 from excelrag.eval.baseline_chunks import baseline_chunks
+from excelrag.features.ingest.chunking.tokens import WhitespaceCounter
 from tests.fixtures.tables import workbook_from_rows
 
 COUNTER = WhitespaceCounter()

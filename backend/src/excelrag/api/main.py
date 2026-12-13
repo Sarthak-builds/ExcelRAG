@@ -25,10 +25,10 @@ from excelrag.core.logging import configure_logging
 from excelrag.core.telemetry import build_tracing, instrument_app
 from excelrag.db.health import DatabaseCheck, PostgresDatabaseCheck
 from excelrag.db.session import create_engine, create_session_factory
+from excelrag.features.ingest.service import IngestService
 from excelrag.orchestration.preferences import PreferenceStore, postgres_preferences
 from excelrag.orchestration.thread import postgres_thread_memory
 from excelrag.services.conversation_service import ConversationService
-from excelrag.services.ingest_service import IngestService
 from excelrag.services.query_service import QueryService
 from excelrag.services.query_wiring import build_memory_llm, build_query_service
 

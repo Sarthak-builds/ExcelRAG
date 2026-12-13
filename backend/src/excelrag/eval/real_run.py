@@ -7,7 +7,6 @@ import structlog
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.access.rule import SearchFilter
-from excelrag.chunking.tokens import HfTokenCounter
 from excelrag.core.config import Settings
 from excelrag.core.paths import (
     EVAL_REPLIES_DIR,
@@ -26,6 +25,7 @@ from excelrag.eval.evaluate import evaluate
 from excelrag.eval.judge_items import JudgeItem, to_item
 from excelrag.eval.loader import EVAL_TENANT, LoadedCorpus, load_corpus
 from excelrag.eval.query_pipeline import build_query_pipeline
+from excelrag.features.ingest.chunking.tokens import HfTokenCounter
 from excelrag.llm.base import LLMClient
 from excelrag.llm.factory import build_client
 from excelrag.llm.middleware.retry import RetryingLLM

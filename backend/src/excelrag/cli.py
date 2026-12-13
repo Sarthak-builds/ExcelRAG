@@ -4,8 +4,8 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from excelrag.core.errors import FileRejectedError
-from excelrag.ingestion.inspection import render_inspection
-from excelrag.ingestion.pipeline import parse_workbook
+from excelrag.features.ingest.ingestion.inspection import render_inspection
+from excelrag.features.ingest.ingestion.pipeline import parse_workbook
 
 
 def _inspect(path: Path) -> int:

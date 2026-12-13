@@ -7,15 +7,15 @@ import pytest
 from sqlalchemy import func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from excelrag.chunking.row_group import RowGroup
 from excelrag.core.errors import TenantMismatchError
 from excelrag.db.models import Chunk, Tenant, Workbook, WorkbookTable
 from excelrag.db.snapshot_column import SnapshotColumn
 from excelrag.embedding.embedder import FakeEmbedder, Vector
-from excelrag.indexing.records import to_records
-from excelrag.indexing.repository import Repository
-from excelrag.indexing.versioning import index_workbook
-from excelrag.ingestion.snapshot import TableSnapshot
+from excelrag.features.ingest.chunking.row_group import RowGroup
+from excelrag.features.ingest.indexing.records import to_records
+from excelrag.features.ingest.indexing.repository import Repository
+from excelrag.features.ingest.indexing.versioning import index_workbook
+from excelrag.features.ingest.ingestion.snapshot import TableSnapshot
 
 pytestmark = pytest.mark.integration
 Sessions = async_sessionmaker[AsyncSession]

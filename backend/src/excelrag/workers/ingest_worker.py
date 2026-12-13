@@ -6,15 +6,15 @@ import structlog
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from excelrag.chunking.tokens import TokenCounter
-from excelrag.chunking.workbook import chunk_workbook
 from excelrag.db.models import Workbook
 from excelrag.embedding.embedder import Embedder
-from excelrag.indexing.repository import Repository
-from excelrag.indexing.versioning import index_workbook
-from excelrag.ingestion.pipeline import parse_workbook
-from excelrag.ingestion.snapshot import build_snapshots
-from excelrag.workers import queue
+from excelrag.features.ingest import queue
+from excelrag.features.ingest.chunking.tokens import TokenCounter
+from excelrag.features.ingest.chunking.workbook import chunk_workbook
+from excelrag.features.ingest.indexing.repository import Repository
+from excelrag.features.ingest.indexing.versioning import index_workbook
+from excelrag.features.ingest.ingestion.pipeline import parse_workbook
+from excelrag.features.ingest.ingestion.snapshot import build_snapshots
 
 log = structlog.get_logger()
 

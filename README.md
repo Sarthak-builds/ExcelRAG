@@ -5,7 +5,7 @@ Ask questions about Indian business spreadsheets (GST sales, inventory, ledgers)
 ## Why it is built this way
 | Problem | Answer | Where |
 |---|---|---|
-| A sheet is not prose | one chunk = a group of rows with a header line, cited by Excel row | `chunking/` |
+| A sheet is not prose | one chunk = a group of rows with a header line, cited by Excel row | `features/ingest/chunking/` |
 | Codes like `INV/24-25/0001` need exact match | BM25 (pg_search) + vectors, fused by RRF, reranked | `retrieval/` |
 | "Total GST in March" is arithmetic | the model writes SQL; a guard checks it; DuckDB runs it | `tools/sql/` (ADR-0002) |
 | A wrong number is worse than no answer | verifier: every cited number must be in the cited source; else one retry, else decline | `generation/verify.py` |

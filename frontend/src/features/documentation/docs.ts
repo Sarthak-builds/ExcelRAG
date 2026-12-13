@@ -38,7 +38,7 @@ export const STAGES: DocStage[] = [
       "The file is saved under its SHA-256. The same file uploaded twice returns 200 and no second job.",
       "A job row is written to Postgres and the API answers 202. A worker takes jobs with SELECT … FOR UPDATE SKIP LOCKED, so two workers never take the same job. A job gets 3 attempts.",
     ],
-    code: ["api/routers/workbooks.py", "services/ingest_service.py", "workers/queue.py", "workers/ingest_worker.py"],
+    code: ["api/routers/workbooks.py", "features/ingest/service.py", "features/ingest/queue.py", "workers/ingest_worker.py"],
     adr: "ADR-0007 Postgres job queue, ADR-0006 dev-only JWT",
     see: { label: "Files screen", href: "#/app/files" },
   },
@@ -54,7 +54,7 @@ export const STAGES: DocStage[] = [
       "Identifiers are checked: GSTIN (with checksum) and PAN. Column names in Hindi, English and Hinglish map to one canonical name.",
       "Each table is also saved as a Parquet snapshot (amounts as DECIMAL(28,6), an Excel row column, totals rows left out). The SQL tool reads these.",
     ],
-    code: ["ingestion/reader.py", "ingestion/segmenter.py", "ingestion/header_detect.py", "formats/", "ingestion/snapshot.py"],
+    code: ["features/ingest/ingestion/reader.py", "features/ingest/ingestion/segmenter.py", "features/ingest/ingestion/header_detect.py", "formats/", "features/ingest/ingestion/snapshot.py"],
     see: { label: "Workbooks screen", href: "#/pipeline/workbooks" },
   },
   {
@@ -67,7 +67,7 @@ export const STAGES: DocStage[] = [
       "Each group starts with a context header: workbook, sheet, table and column names. A row alone would not say what its numbers mean.",
       "A group keeps its Excel row range. This is what a citation shows later: rows 8–12, not a chunk id.",
     ],
-    code: ["chunking/row_group.py", "chunking/render.py", "chunking/tokens.py"],
+    code: ["features/ingest/chunking/row_group.py", "features/ingest/chunking/render.py", "features/ingest/chunking/tokens.py"],
     see: { label: "Row-groups screen", href: "#/pipeline/row-groups" },
   },
   {
@@ -81,7 +81,7 @@ export const STAGES: DocStage[] = [
       "Every row-group stores tenant, access groups, version and an is_current flag.",
       "A re-upload makes version N+1. The switch of is_current from the old to the new version is one atomic publish, so a search never sees half of each.",
     ],
-    code: ["embedding/embedder.py", "indexing/repository.py", "indexing/versioning.py", "db/models.py"],
+    code: ["embedding/embedder.py", "features/ingest/indexing/repository.py", "features/ingest/indexing/versioning.py", "db/models.py"],
     adr: "ADR-0001 Postgres with pgvector and pg_search, ADR-0004 BM25 engine",
   },
   {

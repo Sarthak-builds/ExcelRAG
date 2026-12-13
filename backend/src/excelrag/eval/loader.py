@@ -8,19 +8,19 @@ from sqlalchemy import delete
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from excelrag.chunking.tokens import TokenCounter
-from excelrag.chunking.workbook import chunk_workbook
 from excelrag.core.paths import TABLES_DIR
 from excelrag.db.models import Tenant, User, Workbook
 from excelrag.embedding.embedder import Embedder
 from excelrag.eval.access_rules import CORPUS_ACCESS, WorkbookAccess
 from excelrag.eval.baseline_chunks import BaselineChunk, baseline_chunks
 from excelrag.eval.baseline_store import replace_baseline
-from excelrag.indexing.repository import Repository
-from excelrag.indexing.versioning import index_workbook
-from excelrag.ingestion.models import ParsedWorkbook
-from excelrag.ingestion.pipeline import parse_workbook
-from excelrag.ingestion.snapshot import build_snapshots
+from excelrag.features.ingest.chunking.tokens import TokenCounter
+from excelrag.features.ingest.chunking.workbook import chunk_workbook
+from excelrag.features.ingest.indexing.repository import Repository
+from excelrag.features.ingest.indexing.versioning import index_workbook
+from excelrag.features.ingest.ingestion.models import ParsedWorkbook
+from excelrag.features.ingest.ingestion.pipeline import parse_workbook
+from excelrag.features.ingest.ingestion.snapshot import build_snapshots
 
 EVAL_TENANT = "eval"
 _USER = "eval-user"
