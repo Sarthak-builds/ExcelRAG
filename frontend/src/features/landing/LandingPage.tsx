@@ -1,7 +1,7 @@
 import { Card } from "../../shared/kit/card";
 import { Badge, Failed, Loading } from "../../shared/ui";
 import { useQuestions, useRetrieval, useSqlReference } from "../../shared/recorded/demo";
-import { useTheme } from "../../shared/theme";
+import { ThemeToggle } from "../../shared/ThemeToggle";
 import type { Hit, Question, RecordedQuestion } from "../../shared/recorded/types";
 
 // The gallery is real recorded runs (public/demo): the question, and what the pipeline found.
@@ -94,7 +94,6 @@ function Gallery() {
 }
 
 export function LandingPage() {
-  const [theme, toggle] = useTheme();
   return (
     <div className="min-h-screen overflow-x-clip bg-page px-5 md:px-10">
       <div className="mx-auto max-w-6xl">
@@ -103,9 +102,7 @@ export function LandingPage() {
             <span className="text-base font-semibold tracking-tight">ExcelRAG</span>
             <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-sm">
               <a href="#/pipeline" className="hidden rounded-full px-3 py-1.5 text-ink-2 no-underline hover:text-ink sm:block">How it works</a>
-              <button type="button" onClick={toggle} className="rounded-full px-3 py-1.5 text-ink-2 hover:text-ink">
-                {theme === "dark" ? "Light" : "Dark"}
-              </button>
+              <ThemeToggle />
               <a href="#/app/ask" className="rounded-full bg-ink px-4 py-1.5 font-medium text-page no-underline hover:bg-ink-2">Open workspace</a>
             </nav>
           </div>

@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { useTheme } from "../../shared/theme";
+import { ThemeToggle } from "../../shared/ThemeToggle";
 import { PIPELINE_ROUTES } from "../../routes";
 
 /** The pipeline explainer: a spine with the stages in order. Everything inside reads recorded files. */
 export function PipelineShell({ route, children }: { route: string; children: ReactNode }) {
-  const [theme, toggle] = useTheme();
   return (
     <div className="min-h-screen bg-page md:grid md:grid-cols-[15rem_1fr]">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }} className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-card focus:p-2">
@@ -34,9 +33,7 @@ export function PipelineShell({ route, children }: { route: string; children: Re
         </ul>
         <div className="flex flex-col gap-2 px-5 pb-5 text-sm">
           <a href="#/app/ask" className="text-ink underline underline-offset-2">← Back to the workspace</a>
-          <button type="button" onClick={toggle} className="w-fit text-ink-2 underline underline-offset-2 hover:text-ink">
-            {theme === "dark" ? "Light theme" : "Dark theme"}
-          </button>
+          <ThemeToggle className="-ml-2" />
         </div>
       </nav>
       <main id="main" tabIndex={-1} className="min-w-0 px-5 py-8 outline-none md:px-10">

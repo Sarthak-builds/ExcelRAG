@@ -1,10 +1,9 @@
 import type { ReactNode } from "react";
-import { useTheme } from "../../shared/theme";
+import { ThemeToggle } from "../../shared/ThemeToggle";
 import { WORKSPACE_ROUTES } from "../../routes";
 
 /** The live workspace: a top bar and a page of cards. Everything inside calls the API. */
 export function WorkspaceShell({ route, children }: { route: string; children: ReactNode }) {
-  const [theme, toggle] = useTheme();
   return (
     <div className="min-h-screen bg-page">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById("main")?.focus(); }} className="sr-only focus:not-sr-only focus:absolute focus:z-10 focus:bg-card focus:p-2">
@@ -27,9 +26,7 @@ export function WorkspaceShell({ route, children }: { route: string; children: R
           </nav>
           <div className="ml-auto flex items-center gap-1 text-sm">
             <a href="#/pipeline" className="rounded-full px-3 py-1.5 text-ink-2 no-underline hover:text-ink">How it works</a>
-            <button type="button" onClick={toggle} className="rounded-full bg-ink px-4 py-1.5 font-medium text-page hover:bg-ink-2">
-              {theme === "dark" ? "Light" : "Dark"}
-            </button>
+            <ThemeToggle />
           </div>
         </div>
       </header>
