@@ -102,8 +102,8 @@ export function LandingPage() {
             <span className="text-base font-semibold tracking-tight">ExcelRAG</span>
             <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-sm">
               <a href="#/pipeline" className="hidden rounded-full px-3 py-1.5 text-ink-2 no-underline hover:text-ink sm:block">How it works</a>
-              <ThemeToggle />
               <a href="#/app/ask" className="rounded-full bg-ink px-4 py-1.5 font-medium text-page no-underline hover:bg-ink-2">Open workspace</a>
+              <ThemeToggle />
             </nav>
           </div>
         </header>

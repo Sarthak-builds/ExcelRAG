@@ -25,7 +25,7 @@ export function WorkspaceShell({ route, children }: { route: string; children: R
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-1 text-sm">
-            <a href="#/pipeline" className="rounded-full px-3 py-1.5 text-ink-2 no-underline hover:text-ink">How it works</a>
+            <a href="#/pipeline" className="hidden whitespace-nowrap rounded-full px-3 py-1.5 text-ink-2 no-underline hover:text-ink sm:block">How it works</a>
             <ThemeToggle />
           </div>
         </div>

@@ -93,11 +93,11 @@ export function EvalsPage() {
       {runs.length ? (
         <>
           <Section title="Summary" note="Mean over the scored questions (lookup, multi-row, semantic, stale, access, injection), top 5.">
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-4 xl:grid-cols-3">
               {runs.map((r) => (
-                <div key={r.label} className="bg-card border border-line rounded-md p-4">
-                  <div className="flex items-center gap-2 mb-3"><span className="inline-block w-3 h-3 rounded-md" style={{ background: COLORS[r.label] }} /><b>{LABEL[r.label] ?? r.label}</b></div>
-                  <div className="flex gap-6">
+                <div key={r.label} className="min-w-0 rounded-xl border border-line bg-card p-5">
+                  <div className="mb-4 flex items-center gap-2"><span className="inline-block w-3 h-3 rounded-md" style={{ background: COLORS[r.label] }} /><b>{LABEL[r.label] ?? r.label}</b></div>
+                  <div className="grid grid-cols-3 gap-4">
                     <Stat value={pct(recall(r.scores))} label="recall@5" />
                     <Stat value={pct(coverage(r.scores))} label="full coverage" />
                     <Stat value={pct(mrr(r.scores))} label="MRR" />
