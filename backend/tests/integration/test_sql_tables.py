@@ -17,8 +17,8 @@ from excelrag.db.models import WorkbookTable
 from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.eval.loader import load_corpus
 from excelrag.features.ingest.chunking.tokens import WhitespaceCounter
-from excelrag.tools.sql.catalog import permitted_tables
-from excelrag.tools.sql.executor import execute
+from excelrag.features.query.sql.catalog import permitted_tables
+from excelrag.features.query.sql.executor import execute
 
 pytestmark = pytest.mark.integration
 Sessions = async_sessionmaker[AsyncSession]

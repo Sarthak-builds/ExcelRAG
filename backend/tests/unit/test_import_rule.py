@@ -1,6 +1,8 @@
 import ast
 from pathlib import Path
 
+import pytest
+
 import excelrag
 
 # ADR-0011: the import rule of the backend, checked on the real source files. One test per rule;
@@ -47,15 +49,18 @@ def test_shared_packages_import_shared_packages_only() -> None:
     assert not [b for unit in SHARED for b in _breaks(unit, SHARED)]
 
 
-def test_ingest_feature_imports_shared_packages_only() -> None:
-    assert not _breaks("features.ingest", SHARED)
+@pytest.mark.parametrize("feature", ["ingest", "query"])
+def test_a_feature_imports_shared_packages_only(feature: str) -> None:
+    assert not _breaks(f"features.{feature}", SHARED)
 
 
-def test_only_entry_points_and_evaluate_import_the_ingest_feature() -> None:
-    allowed = ENTRY_POINTS | {"features.ingest", "eval", "synth", "demo"}
+@pytest.mark.parametrize("feature", ["ingest", "query"])
+def test_only_entry_points_and_evaluate_import_a_feature(feature: str) -> None:
+    unit = f"features.{feature}"
+    allowed = ENTRY_POINTS | {unit, "eval", "synth", "demo"}
     users = {
-        unit
-        for unit, files in _imports_by_unit().items()
-        if any("features.ingest" in names for names in files.values())
+        name
+        for name, files in _imports_by_unit().items()
+        if any(unit in names for names in files.values())
     }
     assert users <= allowed, sorted(users - allowed)

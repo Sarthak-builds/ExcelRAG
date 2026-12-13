@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from excelrag.generation.result import AnswerResult
+from excelrag.features.query.generation.result import AnswerResult
 
 # What a judge sees for one answer (Slide 16): the question, the answer and the source texts that
 # were in the prompt. Recorded once, so labels and judge scores refer to the same items.

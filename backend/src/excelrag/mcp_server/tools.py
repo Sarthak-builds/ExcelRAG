@@ -4,13 +4,13 @@ from decimal import Decimal
 from pydantic import BaseModel
 
 from excelrag.core.tracing import Tracing
+from excelrag.features.query.orchestration.query_graph import TablesFor
+from excelrag.features.query.retrieval.retriever import FINAL_STAGE, Retriever
+from excelrag.features.query.sql.context import schema_context
+from excelrag.features.query.sql.executor import SqlLimits
+from excelrag.features.query.sql.generate import run_sql_tool
 from excelrag.llm.base import LLMClient
 from excelrag.mcp_server.auth import UserProvider
-from excelrag.orchestration.query_graph import TablesFor
-from excelrag.retrieval.retriever import FINAL_STAGE, Retriever
-from excelrag.tools.sql.context import schema_context
-from excelrag.tools.sql.executor import SqlLimits
-from excelrag.tools.sql.generate import run_sql_tool
 
 MAX_ROWS_BACK = 50  # an MCP client reads the result in its own prompt: keep it small
 

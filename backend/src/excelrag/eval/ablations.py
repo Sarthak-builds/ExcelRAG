@@ -9,11 +9,11 @@ from excelrag.embedding.embedder import Embedder
 from excelrag.eval.baseline_store import BaselineVectorIndex
 from excelrag.eval.evidence import EvidenceRef
 from excelrag.eval.pipeline import Pipeline, PipelineResult, User
-from excelrag.retrieval.index import Hit, KeywordIndex, VectorIndex
-from excelrag.retrieval.keyword import PostgresKeywordIndex
-from excelrag.retrieval.rerank import Reranker
-from excelrag.retrieval.retriever import RetrievalResult, Retriever, RetrieverConfig
-from excelrag.retrieval.vector import PostgresVectorIndex
+from excelrag.features.query.retrieval.index import Hit, KeywordIndex, VectorIndex
+from excelrag.features.query.retrieval.keyword import PostgresKeywordIndex
+from excelrag.features.query.retrieval.rerank import Reranker
+from excelrag.features.query.retrieval.retriever import RetrievalResult, Retriever, RetrieverConfig
+from excelrag.features.query.retrieval.vector import PostgresVectorIndex
 
 Ablation = Literal["A0", "A1", "A2", "A3"]
 ABLATIONS: tuple[Ablation, ...] = ("A0", "A1", "A2", "A3")

@@ -6,8 +6,8 @@ from pydantic import BaseModel
 from excelrag.access.rule import SearchFilter
 from excelrag.api.deps import get_conversation_service, get_identity, get_query_service
 from excelrag.core.security import Identity
-from excelrag.services.conversation_service import ConversationService
-from excelrag.services.query_service import QueryOutcome, QueryService
+from excelrag.features.query.services.conversation_service import ConversationService
+from excelrag.features.query.services.query_service import QueryOutcome, QueryService
 
 router = APIRouter(prefix="/v1")
 

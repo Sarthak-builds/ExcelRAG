@@ -26,20 +26,20 @@ from excelrag.eval.judge_items import JudgeItem, to_item
 from excelrag.eval.loader import EVAL_TENANT, LoadedCorpus, load_corpus
 from excelrag.eval.query_pipeline import build_query_pipeline
 from excelrag.features.ingest.chunking.tokens import HfTokenCounter
+from excelrag.features.query.retrieval.rerank import CrossEncoderReranker
+from excelrag.features.query.retrieval.retriever import RetrieverConfig
+from excelrag.features.query.services.answer_service import AnswerService
+from excelrag.features.query.services.query_service import QueryService
+from excelrag.features.query.services.query_wiring import (
+    assemble_query_service,
+    retriever_config,
+    tables_lookup,
+)
 from excelrag.llm.base import LLMClient
 from excelrag.llm.factory import build_client
 from excelrag.llm.middleware.retry import RetryingLLM
 from excelrag.llm.pricing import load_pricing
 from excelrag.llm.replay import ReplayLLM
-from excelrag.retrieval.rerank import CrossEncoderReranker
-from excelrag.retrieval.retriever import RetrieverConfig
-from excelrag.services.answer_service import AnswerService
-from excelrag.services.query_service import QueryService
-from excelrag.services.query_wiring import (
-    assemble_query_service,
-    retriever_config,
-    tables_lookup,
-)
 
 KEYS_FILE = SYNTH_OUT_DIR / "eval_corpus.json"  # which workbook id is which file (gitignored)
 ANSWER_LABEL = "A3-answer"

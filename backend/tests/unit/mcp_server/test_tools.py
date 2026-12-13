@@ -8,11 +8,16 @@ from excelrag.core.errors import SqlGenerationError
 from excelrag.core.tracing import Tracing
 from excelrag.db.snapshot_column import SnapshotColumn
 from excelrag.embedding.embedder import FakeEmbedder
+from excelrag.features.query.retrieval.index import (
+    FakeEntry,
+    FakeKeywordIndex,
+    FakeVectorIndex,
+    Hit,
+)
+from excelrag.features.query.retrieval.retriever import Retriever
+from excelrag.features.query.sql.catalog import TableInfo
 from excelrag.llm.fake import FakeLLM
 from excelrag.mcp_server.tools import ExcelRagTools
-from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
-from excelrag.retrieval.retriever import Retriever
-from excelrag.tools.sql.catalog import TableInfo
 
 EMBED = FakeEmbedder(16)
 USER = SearchFilter(tenant_id="acme", groups=["finance"])

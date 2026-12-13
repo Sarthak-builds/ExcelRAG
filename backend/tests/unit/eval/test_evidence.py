@@ -13,7 +13,7 @@ def test_evidence_ref_rejects_row_zero_or_reversed_range() -> None:
 
 def test_prompt_refs_keep_only_row_sources_when_the_prompt_also_holds_a_sql_result() -> None:
     from excelrag.eval.evidence import prompt_refs
-    from excelrag.generation.prompt import PromptSource
+    from excelrag.features.query.generation.prompt import PromptSource
 
     rows = PromptSource(
         label="S1", workbook_id="w1", workbook_name="a.xlsx", sheet="Sales",

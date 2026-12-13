@@ -1,6 +1,6 @@
 from excelrag.eval.judge_items import JudgeItem, to_item
-from excelrag.generation.prompt import PromptSource
-from excelrag.generation.result import AnswerResult
+from excelrag.features.query.generation.prompt import PromptSource
+from excelrag.features.query.generation.result import AnswerResult
 
 
 def _source(label: str, text: str, kind: str = "rows") -> PromptSource:

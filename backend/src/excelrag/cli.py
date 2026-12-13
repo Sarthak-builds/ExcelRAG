@@ -27,7 +27,7 @@ def _purge_threads() -> int:
     from datetime import timedelta
 
     from excelrag.core.config import Settings
-    from excelrag.orchestration.thread import postgres_thread_memory
+    from excelrag.features.query.orchestration.thread import postgres_thread_memory
 
     settings = Settings()
 

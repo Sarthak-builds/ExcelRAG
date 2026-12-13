@@ -16,10 +16,10 @@ from excelrag.eval.evidence import EvidenceRef
 from excelrag.eval.loader import EVAL_TENANT, load_corpus
 from excelrag.eval.question import Question
 from excelrag.features.ingest.chunking.tokens import HfTokenCounter
-from excelrag.retrieval.index import Hit
-from excelrag.retrieval.query import normalise_query
-from excelrag.retrieval.retriever import Retriever, RetrieverConfig
-from excelrag.routing.router import Router
+from excelrag.features.query.retrieval.index import Hit
+from excelrag.features.query.retrieval.query import normalise_query
+from excelrag.features.query.retrieval.retriever import Retriever, RetrieverConfig
+from excelrag.features.query.routing.router import Router
 
 _SHOWN = 10  # hits per stage in the recording
 _SNIPPET = 700

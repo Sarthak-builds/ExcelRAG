@@ -1,8 +1,8 @@
 import pytest
 
 from excelrag.core.errors import ThreadNotFoundError
-from excelrag.memory.turn import Turn
-from excelrag.orchestration.thread import postgres_thread_memory
+from excelrag.features.query.memory.turn import Turn
+from excelrag.features.query.orchestration.thread import postgres_thread_memory
 
 pytestmark = pytest.mark.integration
 

@@ -84,7 +84,7 @@ purge-threads:
 
 # Draws the query and answer graphs into docs/query-graph.md (Mermaid).
 graph:
-	$(UV) python -m excelrag.orchestration.diagram
+	$(UV) python -m excelrag.features.query.orchestration.diagram
 
 # The API contract -> frontend/openapi.json -> frontend/src/api/schema.d.ts (types are never written by hand).
 api-client:

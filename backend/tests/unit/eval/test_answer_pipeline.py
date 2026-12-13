@@ -3,10 +3,15 @@ import json
 from excelrag.embedding.embedder import FakeEmbedder
 from excelrag.eval.answer_pipeline import build_answer_pipeline
 from excelrag.eval.pipeline import User
+from excelrag.features.query.retrieval.index import (
+    FakeEntry,
+    FakeKeywordIndex,
+    FakeVectorIndex,
+    Hit,
+)
+from excelrag.features.query.retrieval.retriever import Retriever
+from excelrag.features.query.services.answer_service import AnswerService
 from excelrag.llm.fake import FakeLLM
-from excelrag.retrieval.index import FakeEntry, FakeKeywordIndex, FakeVectorIndex, Hit
-from excelrag.retrieval.retriever import Retriever
-from excelrag.services.answer_service import AnswerService
 
 EMBEDDER = FakeEmbedder(16)
 REPLY = json.dumps(

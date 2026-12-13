@@ -3,7 +3,9 @@ from collections.abc import Awaitable, Callable
 from pydantic import BaseModel, Field
 
 from excelrag.eval.evidence import EvidenceRef
-from excelrag.retrieval.retriever import FINAL_STAGE  # the scored stage; others are only recorded
+from excelrag.features.query.retrieval.retriever import (
+    FINAL_STAGE,  # the scored stage; others are only recorded
+)
 
 __all__ = ["FINAL_STAGE", "Pipeline", "PipelineResult", "User"]
 

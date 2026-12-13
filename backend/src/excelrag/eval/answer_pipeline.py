@@ -4,8 +4,8 @@ from excelrag.access.rule import SearchFilter
 from excelrag.eval.ablations import evidence_refs
 from excelrag.eval.evidence import prompt_refs
 from excelrag.eval.pipeline import Pipeline, PipelineResult, User
-from excelrag.retrieval.retriever import Retriever
-from excelrag.services.answer_service import AnswerService
+from excelrag.features.query.retrieval.retriever import Retriever
+from excelrag.features.query.services.answer_service import AnswerService
 
 
 def build_answer_pipeline(

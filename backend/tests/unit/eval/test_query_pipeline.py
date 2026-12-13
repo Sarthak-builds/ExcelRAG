@@ -3,7 +3,7 @@ from pathlib import Path
 from excelrag.eval.pipeline import User
 from excelrag.eval.query_pipeline import build_query_pipeline
 from excelrag.llm.fake import FakeLLM
-from tests.unit.services.test_query_service import _answer, _plan, _service
+from tests.unit.features.query.services.test_query_service import _answer, _plan, _service
 
 
 async def test_pipeline_reports_route_sql_and_sources_for_an_aggregate_question(

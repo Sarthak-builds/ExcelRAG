@@ -2,7 +2,7 @@ from collections.abc import Callable, Sequence
 
 from pydantic import BaseModel, ConfigDict, model_validator
 
-from excelrag.generation.prompt import PromptSource
+from excelrag.features.query.generation.prompt import PromptSource
 
 
 class EvidenceRef(BaseModel):

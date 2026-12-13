@@ -16,10 +16,10 @@ from excelrag.features.ingest.chunking.workbook import chunk_workbook
 from excelrag.features.ingest.ingestion.models import ParsedTable, ParsedWorkbook
 from excelrag.features.ingest.ingestion.pipeline import parse_workbook
 from excelrag.features.ingest.ingestion.snapshot import TableSnapshot, build_snapshots
+from excelrag.features.query.sql.catalog import TableInfo
+from excelrag.features.query.sql.executor import execute
+from excelrag.features.query.sql.guard import guard
 from excelrag.formats.columns_i18n import map_column
-from excelrag.tools.sql.catalog import TableInfo
-from excelrag.tools.sql.executor import execute
-from excelrag.tools.sql.guard import guard
 
 _SHOWN_ROWS = 15
 

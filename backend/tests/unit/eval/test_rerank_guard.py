@@ -4,8 +4,8 @@ from pydantic import SecretStr
 from excelrag.core.config import Settings
 from excelrag.core.errors import RerankFallbackError
 from excelrag.eval.ablations import ensure_reranked
-from excelrag.retrieval.retriever import RetrievalResult
-from excelrag.services.query_wiring import retriever_config
+from excelrag.features.query.retrieval.retriever import RetrievalResult
+from excelrag.features.query.services.query_wiring import retriever_config
 
 
 def test_a3_run_stops_when_the_reranker_fell_back() -> None:

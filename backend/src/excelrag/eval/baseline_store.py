@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from excelrag.access.rule import SearchFilter
 from excelrag.embedding.embedder import Vector
 from excelrag.eval.baseline_chunks import BaselineChunk
-from excelrag.retrieval.index import Hit
+from excelrag.features.query.retrieval.index import Hit
 
 # Table `chunks_baseline` (migration 0002) is for the A0 ablation only. It has no tenant, no
 # groups and no version, so it must never be used by real search.

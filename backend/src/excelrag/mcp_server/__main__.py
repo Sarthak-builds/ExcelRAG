@@ -15,15 +15,15 @@ from pydantic import AnyHttpUrl
 from excelrag.core.config import Settings
 from excelrag.core.tracing import Tracing
 from excelrag.db.session import create_engine, create_session_factory
-from excelrag.mcp_server.auth import JwtTokenVerifier, UserProvider, request_user, stdio_user
-from excelrag.mcp_server.server import build_server
-from excelrag.mcp_server.tools import ExcelRagTools
-from excelrag.services.query_wiring import (
+from excelrag.features.query.services.query_wiring import (
     build_retriever,
     build_sql_llm,
     sql_limits,
     tables_lookup,
 )
+from excelrag.mcp_server.auth import JwtTokenVerifier, UserProvider, request_user, stdio_user
+from excelrag.mcp_server.server import build_server
+from excelrag.mcp_server.tools import ExcelRagTools
 
 
 def main(argv: list[str] | None = None) -> None:
