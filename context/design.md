@@ -8,7 +8,7 @@ Source of truth for the UI tokens. The values live in `frontend/src/styles/index
 - A card is one thing: one stage, one answer, one file, one recorded example. A card has a header with its name when it needs one. A card never holds only other cards.
 - The landing page also holds the beta waitlist form. It posts to Supabase with a publishable key, never to our API, so the two-area rule still holds.
 - The landing page shows real work: recorded questions and the rows search found. No invented numbers, and a stage that did not run says so.
-- Motion answers an action. Colour changes take 120 ms. One answer fades in when it arrives. On the landing page the evidence row of the first example is highlighted by one sweep. Nothing else moves, and `prefers-reduced-motion` turns all of it off.
+- Motion answers an action. Colour changes take 120 ms. One answer fades in when it arrives. On the landing page the evidence row of the first example is highlighted by one sweep. The one other moving part is the landing hero backdrop: dots in `ink-3` that glow `mark` and dim on their own (`shared/DottedGlow.tsx`). It is decoration, fades out under the demo window, and draws one still frame under `prefers-reduced-motion`. Nothing else moves, and `prefers-reduced-motion` turns all of it off.
 - Hindi and English sit side by side: both scripts must render without a fallback box.
 
 ## Colour tokens

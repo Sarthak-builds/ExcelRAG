@@ -182,7 +182,12 @@ def _query_service(ctx: _Context, label: str, live: bool, plan: bool = False) ->
         codes_boost=settings.bm25_codes_boost,
     )
     return assemble_query_service(
-        settings, retriever, llm, llm, tables_lookup(ctx.sessions), plan_enabled=plan
+        settings,
+        retriever,
+        llm,
+        llm,
+        tables_lookup(ctx.sessions, settings.tables_dir),
+        plan_enabled=plan,
     )
 
 

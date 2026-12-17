@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.access.rule import SearchFilter
@@ -28,11 +30,11 @@ def sql_limits(settings: Settings) -> SqlLimits:
     )
 
 
-def tables_lookup(sessions: async_sessionmaker[AsyncSession]) -> TablesFor:
+def tables_lookup(sessions: async_sessionmaker[AsyncSession], tables_dir: Path) -> TablesFor:
     """The tables a user may query: only these get a view (one place, used by API and eval)."""
 
     async def tables_for(user: SearchFilter) -> list[TableInfo]:
-        return await permitted_tables(sessions, user)
+        return await permitted_tables(sessions, user, tables_dir)
 
     return tables_for
 
@@ -127,7 +129,7 @@ def build_query_service(
         return None
     retriever = build_retriever(settings, sessions, tracing)
     return assemble_query_service(
-        settings, retriever, llm, router_llm, tables_lookup(sessions), tracing
+        settings, retriever, llm, router_llm, tables_lookup(sessions, settings.tables_dir), tracing
     )
 
 

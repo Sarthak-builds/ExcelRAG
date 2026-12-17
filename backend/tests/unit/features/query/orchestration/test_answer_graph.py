@@ -103,3 +103,19 @@ async def test_graph_declines_blocked_when_a_guardrail_stops_the_call() -> None:
     final = await _run(Blocked(), [SOURCE])  # type: ignore[arg-type]
     assert final.result is not None
     assert final.result.decline_reason == "blocked"
+
+
+async def test_model_failure_is_logged_with_its_error_class_when_the_model_fails() -> None:
+    from structlog.testing import capture_logs
+
+    from excelrag.core.errors import LLMError
+
+    class Down:
+        async def complete(self, messages, schema=None):  # type: ignore[no-untyped-def]
+            raise LLMError("down") from TimeoutError()
+
+    with capture_logs() as logs:
+        await _run(Down(), [SOURCE])  # type: ignore[arg-type]
+    (entry,) = [e for e in logs if e["event"] == "model_unavailable"]
+    # Class names only: the message may hold request text, and prompts are private.
+    assert (entry["error"], entry["cause"]) == ("LLMError", "TimeoutError")

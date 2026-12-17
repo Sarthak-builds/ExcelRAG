@@ -1,3 +1,5 @@
+from pathlib import Path
+
 from pydantic import BaseModel
 from sqlalchemy import Text, bindparam, text
 from sqlalchemy.dialects.postgresql import ARRAY, UUID
@@ -5,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.access.rule import FILTER_CLAUSE, SearchFilter, filter_params
 from excelrag.db.snapshot_column import SnapshotColumn
+from excelrag.features.query.sql.table_path import resolve_table_path
 
 
 class TableInfo(BaseModel):
@@ -31,9 +34,14 @@ _SQL = text(
 
 
 async def permitted_tables(
-    sessions: async_sessionmaker[AsyncSession], search_filter: SearchFilter
+    sessions: async_sessionmaker[AsyncSession], search_filter: SearchFilter, tables_dir: Path
 ) -> list[TableInfo]:
     """Only these tables get a view. A table the user may not read has none (CLAUDE.md §10)."""
     async with sessions() as session:
         rows = (await session.execute(_SQL, filter_params(search_filter))).mappings().all()
-    return [TableInfo.model_validate(dict(row)) for row in rows]
+    tables = [TableInfo.model_validate(dict(row)) for row in rows]
+    # The stored path may come from another machine: point each table at this machine's file.
+    return [
+        t.model_copy(update={"parquet_path": str(resolve_table_path(t.parquet_path, tables_dir))})
+        for t in tables
+    ]

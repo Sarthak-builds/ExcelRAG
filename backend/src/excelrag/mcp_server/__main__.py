@@ -49,7 +49,7 @@ def main(argv: list[str] | None = None) -> None:
         user_for,
         build_retriever(settings, sessions, Tracing()),
         sql_llm,
-        tables_lookup(sessions),
+        tables_lookup(sessions, settings.tables_dir),
         sql_limits(settings),
         Tracing(),
     )

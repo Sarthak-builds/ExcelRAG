@@ -1,3 +1,4 @@
+import { DottedGlow } from "../../shared/DottedGlow";
 import { ThemeToggle } from "../../shared/ThemeToggle";
 import { CellBand } from "./CellBand";
 import { DemoWindow } from "./DemoWindow";
@@ -35,7 +36,10 @@ export function LandingPage() {
           </div>
         </header>
 
-        <section className="mx-auto flex max-w-5xl flex-col items-center px-2 pb-12 pt-14 text-center md:pt-20">
+        <div className="relative">
+          {/* Dots fade out toward the bottom, so the demo window below sits on a calm page. */}
+          <DottedGlow className="pointer-events-none [mask-image:radial-gradient(ellipse_75%_80%_at_50%_30%,#000_0%,transparent_100%)]" />
+        <section className="relative mx-auto flex max-w-5xl flex-col items-center px-2 pb-12 pt-14 text-center md:pt-20">
           <h1 className="display max-w-4xl">Ask your spreadsheets. Get the row that proves it.</h1>
           <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-2">
             Questions about GST invoices, stock lists and ledgers, in English or Hindi. When the files do not hold the answer, ExcelRAG says so and stops.
@@ -45,6 +49,7 @@ export function LandingPage() {
             <a href="#/pipeline" className="rounded-full border border-line px-6 py-3 font-medium text-ink no-underline hover:border-ink-3">See how it works</a>
           </div>
         </section>
+        </div>
 
         <section aria-label="Recorded examples" className="pb-24">
           <DemoWindow />
