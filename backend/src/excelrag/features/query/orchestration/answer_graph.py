@@ -1,5 +1,6 @@
 from typing import Any, Literal
 
+import structlog
 from langgraph.graph import END, START, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
@@ -21,6 +22,8 @@ from excelrag.features.query.generation.result import AnswerResult
 from excelrag.features.query.orchestration.state import QueryState, Update
 from excelrag.llm.base import LLMClient, LLMResult
 from excelrag.llm.pricing import Pricing
+
+log = structlog.get_logger()
 
 
 def _reply_of(state: QueryState) -> LLMResult:
@@ -68,7 +71,10 @@ class AnswerNodes:
         with self._tracing.span("llm.generate", **{"gen_ai.request.model": self._model}) as span:
             try:
                 reply = await self._llm.complete(state.messages, schema=Answer)
-            except LLMError:  # graceful degradation: the rows are shown, not an error
+            except LLMError as error:  # graceful degradation: the rows are shown, not an error
+                # Class names only: the message may hold request text, and prompts are private.
+                cause = type(error.__cause__).__name__ if error.__cause__ else None
+                log.warning("model_unavailable", error=type(error).__name__, cause=cause)
                 return self._decline(state, reasons.MODEL_UNAVAILABLE)
             except (GuardrailError, ReviewDeniedError):
                 return self._decline(state, reasons.BLOCKED)

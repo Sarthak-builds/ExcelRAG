@@ -57,18 +57,23 @@ def _user(*groups: str) -> SearchFilter:
 async def test_finance_user_gets_no_view_for_the_hr_only_sheet(
     sessions: Sessions, loaded: Path
 ) -> None:
-    names = {t.view_name for t in await permitted_tables(sessions, _user("finance"))}
+    names = {
+        t.view_name for t in await permitted_tables(sessions, _user("finance"), loaded / "tables")
+    }
     assert "ledger_fy24_25__vouchers" in names
     assert "ledger_fy24_25__salaries" not in names
 
 
 async def test_hr_user_gets_the_salaries_view_too(sessions: Sessions, loaded: Path) -> None:
-    names = {t.view_name for t in await permitted_tables(sessions, _user("finance", "hr"))}
+    names = {
+        t.view_name
+        for t in await permitted_tables(sessions, _user("finance", "hr"), loaded / "tables")
+    }
     assert "ledger_fy24_25__salaries" in names
 
 
 async def test_only_the_current_version_has_a_view(sessions: Sessions, loaded: Path) -> None:
-    tables = await permitted_tables(sessions, _user("finance"))
+    tables = await permitted_tables(sessions, _user("finance"), loaded / "tables")
     shop = [t for t in tables if t.view_name == "shop__sales"]
     assert [(t.version, t.n_rows) for t in shop] == [(2, 2)]
 
@@ -78,7 +83,7 @@ async def test_sql_on_loaded_tables_gives_exact_sums_and_a_missing_view_fails(
 ) -> None:
     from excelrag.core.errors import SqlExecutionError
 
-    tables = await permitted_tables(sessions, _user("finance"))
+    tables = await permitted_tables(sessions, _user("finance"), loaded / "tables")
     result = execute("SELECT SUM(amount) FROM ledger_fy24_25__vouchers", tables)
     assert result.rows[0][0] == Decimal("350")
     with pytest.raises(SqlExecutionError):
@@ -128,3 +133,22 @@ async def test_the_three_forms_of_the_access_rule_return_the_same_rows(
     assert 0 < finance < both
     assert 0 < hr < both
     assert nobody == other_tenant == 0
+
+
+async def test_sql_runs_when_the_stored_path_came_from_another_machine(
+    sessions: Sessions, loaded: Path
+) -> None:
+    # A host run stored `C:\\...`; the API in Docker reads the same row with its own tables folder.
+    async with sessions() as session:
+        await session.execute(
+            text(
+                "UPDATE workbook_tables SET parquet_path = 'C:\\Workspace\\x\\data\\tables\\'"
+                " || split_part(replace(parquet_path, '\\', '/'), '/', -2) || '\\'"
+                " || split_part(replace(parquet_path, '\\', '/'), '/', -1) WHERE tenant_id = :t"
+            ),
+            {"t": TENANT},
+        )
+        await session.commit()
+    tables = await permitted_tables(sessions, _user("finance"), loaded / "tables")
+    result = execute("SELECT SUM(amount) FROM ledger_fy24_25__vouchers", tables)
+    assert result.rows[0][0] == Decimal("350")
