@@ -1,10 +1,18 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from pydantic import BaseModel
 
 from excelrag.access.rule import SearchFilter
-from excelrag.api.deps import get_conversation_service, get_identity, get_query_service
+from excelrag.api.deps import (
+    caller_address,
+    get_conversation_service,
+    get_identity,
+    get_query_service,
+    get_question_limiter,
+)
+from excelrag.api.rate_limit import SlidingWindowLimiter
+from excelrag.core.guest import is_guest
 from excelrag.core.security import Identity
 from excelrag.features.query.services.conversation_service import ConversationService
 from excelrag.features.query.services.query_service import QueryOutcome, QueryService
@@ -42,11 +50,17 @@ class QueryResponse(BaseModel):
 
 @router.post("/query", response_model=QueryResponse)
 async def query(
+    request: Request,
     body: QueryRequest,
+    limiter: Annotated[SlidingWindowLimiter | None, Depends(get_question_limiter)],
     identity: Annotated[Identity, Depends(get_identity)],
     service: Annotated[QueryService, Depends(get_query_service)],
     conversations: Annotated[ConversationService | None, Depends(get_conversation_service)],
 ) -> QueryResponse:
+    if limiter is not None:
+        # Each question calls the model on the host's key. A guest is counted by identity; the
+        # shared demo user has one identity for everybody, so it is counted by address.
+        limiter.check(identity.user_id if is_guest(identity) else caller_address(request))
     if conversations is not None:
         talked = await conversations.ask(body.question, identity, body.thread_id)
         return _response(talked.outcome, talked.thread_id)

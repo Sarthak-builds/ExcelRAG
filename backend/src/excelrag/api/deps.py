@@ -43,6 +43,11 @@ def get_upload_limiter(request: Request) -> SlidingWindowLimiter | None:
     return limiter
 
 
+def get_question_limiter(request: Request) -> SlidingWindowLimiter | None:
+    limiter: SlidingWindowLimiter | None = request.app.state.question_limiter
+    return limiter
+
+
 def caller_address(request: Request) -> str:
     """The last X-Forwarded-For entry comes from our own tunnel; earlier ones can be forged."""
     forwarded = request.headers.get("x-forwarded-for")

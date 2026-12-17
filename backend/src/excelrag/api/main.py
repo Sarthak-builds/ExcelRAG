@@ -119,6 +119,15 @@ def create_app(
         if settings is not None and settings.demo_mode
         else None
     )
+    app.state.question_limiter = (
+        SlidingWindowLimiter(
+            settings.guest_questions_per_hour,
+            window_seconds=3600,
+            message=f"question limit reached ({settings.guest_questions_per_hour}/hour): try later",
+        )
+        if settings is not None and settings.demo_mode
+        else None
+    )
     app.state.sessions = sessions
     app.state.ingest_service = ingest_service
     app.state.query_service = query_service

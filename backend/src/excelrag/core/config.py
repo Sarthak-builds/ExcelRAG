@@ -76,6 +76,7 @@ class Settings(BaseSettings):
     guest_max_files: int = Field(default=5, ge=1)  # distinct file names per guest
     guest_max_file_mb: int = Field(default=5, ge=1)
     guest_uploads_per_hour: int = Field(default=10, ge=1)  # per caller address
+    guest_questions_per_hour: int = Field(default=60, ge=1)  # per guest; the demo user: per address
 
     @field_validator("anthropic_api_key", "google_api_key", mode="before")
     @classmethod
