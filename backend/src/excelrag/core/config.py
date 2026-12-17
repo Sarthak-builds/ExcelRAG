@@ -84,7 +84,9 @@ class Settings(BaseSettings):
         return self
 
     @model_validator(mode="after")
-    def _prod_needs_own_jwt_secret(self) -> "Settings":
-        if self.env == "prod" and self.jwt_secret.get_secret_value() == _DEV_JWT_SECRET:
-            raise ValueError("jwt_secret must be set when env is prod")
+    def _public_modes_need_own_jwt_secret(self) -> "Settings":
+        # prod and demo mode face the internet; the public default secret lets anyone forge a token.
+        public = self.env == "prod" or self.demo_mode
+        if public and self.jwt_secret.get_secret_value() == _DEV_JWT_SECRET:
+            raise ValueError("jwt_secret must be set when env is prod or demo_mode is on")
         return self

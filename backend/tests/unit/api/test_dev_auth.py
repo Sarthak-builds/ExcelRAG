@@ -31,7 +31,12 @@ def _client(settings: Settings) -> httpx.AsyncClient:
 
 
 def _settings(**extra: Any) -> Settings:
-    return Settings(_env_file=None, database_url=SecretStr("postgresql+psycopg://x"), **extra)
+    return Settings(
+        _env_file=None,
+        database_url=SecretStr("postgresql+psycopg://x"),
+        jwt_secret=SecretStr("test-only-secret-that-is-not-the-public-default-01"),
+        **extra,
+    )
 
 
 # A caller who asks for another tenant and an admin group.
