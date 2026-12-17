@@ -41,7 +41,7 @@ page #FFFFFF · card #FFFFFF · wash #F5F5F5 · line #E6E6E6 · ink #141414 · i
 Buttons, badges, chips and the nav bar are pills (fully rounded). Cards 16 px; landing gallery cards 24 px. Inputs 12 px. Table cells and highlighted rows 8 px. Only the answer card and the landing example cards have a shadow (offset and soft blur, never a coloured halo). All other cards have a 1 px `line` border and no shadow.
 
 ## Layout and breakpoints
-- Landing page: a floating pill bar, a centered hero, a horizontal gallery of recorded examples, the steps as a list, a short FAQ, a closing call to action. Content up to 72 rem.
+- Landing page: a floating pill bar, a centered hero, a tabbed demo window of recorded examples (sheet rows with the evidence row highlighted), four proof tiles, the steps as a list, a short FAQ, the waitlist, a closing call to action, and a footer band of spreadsheet cells with one turmeric cell. No label above a heading. Content up to 72 rem.
 - Workspace: a floating pill bar (ExcelRAG, Ask, Files, a link to the explainer), content up to 64 rem. Ask has the conversation on the left and a source panel on the right from 1024 px.
 - Explainer: a left spine (240 px) with the pipeline order, content up to 72 rem, and a link back to the workspace. Under 768 px the spine becomes a top strip.
 - `/documentation` is reachable only by its address. No screen links to it.
