@@ -13,10 +13,12 @@ from excelrag.core.errors import (
     FileRejectedError,
     ForbiddenGroupsError,
     GuardrailError,
+    GuestLimitError,
     GuestsDisabledError,
     InvalidTokenError,
     LLMError,
     ModelLimitError,
+    NameTakenError,
     PreferenceRejectedError,
     RateLimitedError,
     ReviewDeniedError,
@@ -63,10 +65,15 @@ def _register_error_handlers(app: FastAPI) -> None:
     async def too_many(_: Request, error: Exception) -> JSONResponse:
         return _error(429, error)  # a model budget is used up
 
+    async def conflict(_: Request, error: Exception) -> JSONResponse:
+        return _error(409, error)  # the name is taken by a public sample
+
     async def refused(_: Request, error: Exception) -> JSONResponse:
         return _error(422, error)  # a guardrail or a human review stopped the call
 
     app.add_exception_handler(RateLimitedError, too_many)
+    app.add_exception_handler(GuestLimitError, too_many)
+    app.add_exception_handler(NameTakenError, conflict)
     app.add_exception_handler(ModelLimitError, too_many)  # before its parent, LLMError
     app.add_exception_handler(GuardrailError, refused)
     app.add_exception_handler(ReviewDeniedError, refused)
@@ -104,6 +111,11 @@ def create_app(
     )
     app.state.guest_cap = (
         SlidingWindowLimiter(settings.guest_max_new_per_day, window_seconds=86400)
+        if settings is not None and settings.demo_mode
+        else None
+    )
+    app.state.upload_limiter = (
+        SlidingWindowLimiter(settings.guest_uploads_per_hour, window_seconds=3600)
         if settings is not None and settings.demo_mode
         else None
     )
@@ -151,7 +163,9 @@ def build_app() -> FastAPI:
         PostgresDatabaseCheck(engine),
         settings=settings,
         sessions=sessions,
-        ingest_service=IngestService(sessions, settings.upload_dir),
+        ingest_service=IngestService(
+            sessions, settings.upload_dir, guest_max_files=settings.guest_max_files
+        ),
         query_service=query_service,
         lifespan=lifespan,
     )

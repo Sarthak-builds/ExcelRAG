@@ -73,6 +73,9 @@ class Settings(BaseSettings):
     # Guest sandbox (ADR-0012): a visitor gets a private tenant that lives this long.
     guest_ttl_hours: int = Field(default=24, ge=1)
     guest_max_new_per_day: int = Field(default=200, ge=1)  # all callers together
+    guest_max_files: int = Field(default=5, ge=1)  # distinct file names per guest
+    guest_max_file_mb: int = Field(default=5, ge=1)
+    guest_uploads_per_hour: int = Field(default=10, ge=1)  # per caller address
 
     @field_validator("anthropic_api_key", "google_api_key", mode="before")
     @classmethod

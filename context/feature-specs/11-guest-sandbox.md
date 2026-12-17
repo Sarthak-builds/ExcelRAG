@@ -1,6 +1,6 @@
 # Spec 11: Guest sandbox ("Try with your file")
 
-Status: APPROVED (2026-12-17), ADR-0012 accepted. 11.2 and 11.3 built.
+Status: APPROVED (2026-12-17), ADR-0012 accepted. 11.2 to 11.4 built.
 
 Goal: a visitor of the public site can upload one of their own workbooks, ask questions about it and about the shared samples, and nothing of theirs is visible to anyone else. Files and data vanish after 24 hours.
 
@@ -29,7 +29,7 @@ Build: `POST /v1/dev/guest` (demo mode only, no body), random ids, `GUEST_TTL_HO
 Tests: id is random and server-made; the body is ignored; the cap answers 429; outside demo mode the call is refused (403).
 ### 11.4 Upload for guests
 Build: demo-mode rule "guest only", forced groups, file cap, size limit, name-clash 409, upload limit per IP.
-Tests: demo identity refused; guest accepted; the form groups are ignored; sixth file refused; same name as a sample refused.
+Tests: demo identity refused; guest accepted; the form groups are ignored; sixth file refused; same name as a sample refused. BUILT 2026-12-17.
 ### 11.5 Question limit
 Build: per-guest sliding window (60 per hour) on `/v1/query` and the MCP path if it is reachable.
 Tests: the 61st question answers 429 with a retry time; another guest is not affected.
