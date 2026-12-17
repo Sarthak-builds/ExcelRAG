@@ -6,7 +6,7 @@ supersedes: nothing. Amends the demo-mode rule "uploads are off in the public de
 # Guest sandbox: try the product with your own file
 
 ## Decision
-1. **Guest session.** In demo mode, `POST /v1/dev/token` with `{"guest": true}` creates a guest: tenant `guest-<random>`, user `guest-<random>`, groups `["finance"]`. The server picks the id (never the caller). The token carries it like any other identity. A guest lasts `GUEST_TTL_HOURS` (24).
+1. **Guest session.** In demo mode, `POST /v1/dev/guest` (no body; the body is never read) creates a guest: tenant `guest-<random>`, user `guest-<random>`, groups `["finance"]`. The server picks the id (never the caller). The token carries it like any other identity. A guest lasts `GUEST_TTL_HOURS` (24).
 2. **Public samples (access rule change).** Sample workbooks get `is_public = true` (new column on `workbooks`, `chunks`, `workbook_tables`). The one access rule (`access/rule.py`) becomes: `(tenant_id = :tenant_id OR is_public) AND is_current AND access_groups && :groups`. The group check still applies to public rows. The three forms of the rule (SQL clause, ORM, in-memory) change together in that one file. Only the loader of samples can set `is_public`; no API route sets it.
 3. **Uploads.** In demo mode an upload is allowed only for a guest token. The shared `demo` identity stays read-only. A guest upload always gets `access_groups = ["finance"]` (the form field is ignored) and `is_public = false`.
 4. **Name clash.** An upload whose file name equals the name of a public workbook is refused (HTTP 409). This keeps SQL view names unique (`executor.py` creates one table per `view_name`).

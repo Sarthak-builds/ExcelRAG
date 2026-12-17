@@ -7,12 +7,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.api.middleware import RequestContextMiddleware
 from excelrag.api.rate_limit import SlidingWindowLimiter
-from excelrag.api.routers import dev_auth, health, memories, query, workbooks
+from excelrag.api.routers import dev_auth, guest_auth, health, memories, query, workbooks
 from excelrag.core.config import Settings
 from excelrag.core.errors import (
     FileRejectedError,
     ForbiddenGroupsError,
     GuardrailError,
+    GuestsDisabledError,
     InvalidTokenError,
     LLMError,
     ModelLimitError,
@@ -74,6 +75,7 @@ def _register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(InvalidTokenError, unauthorized)
     app.add_exception_handler(ForbiddenGroupsError, forbidden)
     app.add_exception_handler(UploadDisabledError, forbidden)
+    app.add_exception_handler(GuestsDisabledError, forbidden)
     app.add_exception_handler(WorkbookNotFoundError, not_found)
     app.add_exception_handler(ThreadNotFoundError, not_found)
     app.add_exception_handler(FileRejectedError, rejected)
@@ -100,6 +102,11 @@ def create_app(
         if settings is not None and settings.demo_mode
         else None
     )
+    app.state.guest_cap = (
+        SlidingWindowLimiter(settings.guest_max_new_per_day, window_seconds=86400)
+        if settings is not None and settings.demo_mode
+        else None
+    )
     app.state.sessions = sessions
     app.state.ingest_service = ingest_service
     app.state.query_service = query_service
@@ -111,6 +118,7 @@ def create_app(
     app.include_router(memories.router)
     if settings is not None and settings.env == "dev":
         app.include_router(dev_auth.router)
+        app.include_router(guest_auth.router)
     _register_error_handlers(app)
     return app
 

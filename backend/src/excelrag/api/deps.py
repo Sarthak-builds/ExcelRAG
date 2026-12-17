@@ -33,6 +33,11 @@ def get_login_limiter(request: Request) -> SlidingWindowLimiter | None:
     return limiter
 
 
+def get_guest_cap(request: Request) -> SlidingWindowLimiter | None:
+    cap: SlidingWindowLimiter | None = request.app.state.guest_cap
+    return cap
+
+
 def caller_address(request: Request) -> str:
     """The last X-Forwarded-For entry comes from our own tunnel; earlier ones can be forged."""
     forwarded = request.headers.get("x-forwarded-for")

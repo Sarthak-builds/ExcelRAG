@@ -74,6 +74,10 @@ class UploadDisabledError(ExcelRagError):
     """Uploads are switched off (public demo mode)."""
 
 
+class GuestsDisabledError(ExcelRagError):
+    """Guest sessions exist only in the public demo (demo mode)."""
+
+
 class RateLimitedError(ExcelRagError):
     """A caller made too many calls in a short time. Retrying later helps."""
 

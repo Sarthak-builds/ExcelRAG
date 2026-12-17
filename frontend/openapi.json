@@ -389,6 +389,25 @@
           }
         }
       }
+    },
+    "/v1/dev/guest": {
+      "post": {
+        "summary": "Guest Token",
+        "description": "A private tenant for one visitor. The request body is never read.",
+        "operationId": "guest_token_v1_dev_guest_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GuestTokenResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -464,6 +483,24 @@
           "access_token"
         ],
         "title": "DevTokenResponse"
+      },
+      "GuestTokenResponse": {
+        "properties": {
+          "access_token": {
+            "type": "string",
+            "title": "Access Token"
+          },
+          "expires_in_hours": {
+            "type": "integer",
+            "title": "Expires In Hours"
+          }
+        },
+        "type": "object",
+        "required": [
+          "access_token",
+          "expires_in_hours"
+        ],
+        "title": "GuestTokenResponse"
       },
       "HTTPValidationError": {
         "properties": {

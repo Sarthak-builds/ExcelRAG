@@ -1,6 +1,6 @@
 # Spec 11: Guest sandbox ("Try with your file")
 
-Status: APPROVED (2026-12-17), ADR-0012 accepted. Task 11.2 in progress.
+Status: APPROVED (2026-12-17), ADR-0012 accepted. 11.2 and 11.3 built.
 
 Goal: a visitor of the public site can upload one of their own workbooks, ask questions about it and about the shared samples, and nothing of theirs is visible to anyone else. Files and data vanish after 24 hours.
 
@@ -25,8 +25,8 @@ This file and ADR-0012. Done when you approve both.
 Build: Alembic migration (`is_public boolean not null default false` on `workbooks`, `chunks`, `workbook_tables`), the three forms of the rule in `access/rule.py`, the sample loader sets the flag.
 Tests: the three forms agree; guest sees public rows only from another tenant; group check still applies to public rows; BM25, vector and DuckDB catalog all use the clause (integration).
 ### 11.3 Guest token
-Build: `guest: true` in the token request (demo mode only), random ids, `GUEST_TTL_HOURS`, new-guest cap per day.
-Tests: id is random and server-made; ignored fields; the cap answers 429; outside demo mode the flag is refused.
+Build: `POST /v1/dev/guest` (demo mode only, no body), random ids, `GUEST_TTL_HOURS`, `GUEST_MAX_NEW_PER_DAY`. BUILT 2026-12-17.
+Tests: id is random and server-made; the body is ignored; the cap answers 429; outside demo mode the call is refused (403).
 ### 11.4 Upload for guests
 Build: demo-mode rule "guest only", forced groups, file cap, size limit, name-clash 409, upload limit per IP.
 Tests: demo identity refused; guest accepted; the form groups are ignored; sixth file refused; same name as a sample refused.
