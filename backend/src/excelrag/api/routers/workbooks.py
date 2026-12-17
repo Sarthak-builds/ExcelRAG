@@ -4,8 +4,9 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Form, Response, UploadFile, status
 from pydantic import BaseModel
 
-from excelrag.api.deps import get_identity, get_ingest_service
-from excelrag.core.errors import FileTooLargeError
+from excelrag.api.deps import get_identity, get_ingest_service, get_settings
+from excelrag.core.config import Settings
+from excelrag.core.errors import FileTooLargeError, UploadDisabledError
 from excelrag.core.security import Identity
 from excelrag.features.ingest.service import IngestService
 
@@ -31,9 +32,13 @@ async def upload_workbook(
     response: Response,
     identity: Annotated[Identity, Depends(get_identity)],
     service: Annotated[IngestService, Depends(get_ingest_service)],
+    settings: Annotated[Settings, Depends(get_settings)],
     access_groups: Annotated[list[str] | None, Form()] = None,
 ) -> UploadResponse:
     """202: the file is accepted and queued. 200: the same file was uploaded before."""
+    if settings.demo_mode:
+        # Refuse before the file is read: strangers must not put files on the host.
+        raise UploadDisabledError("uploads are switched off in the public demo")
     # Read one byte over the limit, so an oversized file is refused without reading it all.
     content = await file.read(service.max_bytes + 1)
     if len(content) > service.max_bytes:

@@ -70,6 +70,14 @@ class ModelLimitError(LLMError):
     """A call budget (calls or tokens) is used up. Retrying does not help."""
 
 
+class UploadDisabledError(ExcelRagError):
+    """Uploads are switched off (public demo mode)."""
+
+
+class RateLimitedError(ExcelRagError):
+    """A caller made too many calls in a short time. Retrying later helps."""
+
+
 class GuardrailError(ExcelRagError):
     """A guardrail refused the prompt or the model reply."""
 

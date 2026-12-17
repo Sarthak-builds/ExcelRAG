@@ -4,6 +4,7 @@ from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from excelrag.api.rate_limit import SlidingWindowLimiter
 from excelrag.core.config import Settings
 from excelrag.core.errors import InvalidTokenError
 from excelrag.core.security import Identity, verify_token
@@ -25,6 +26,19 @@ def get_database_check(request: Request) -> DatabaseCheck:
 def get_settings(request: Request) -> Settings:
     settings: Settings = request.app.state.settings
     return settings
+
+
+def get_login_limiter(request: Request) -> SlidingWindowLimiter | None:
+    limiter: SlidingWindowLimiter | None = request.app.state.login_limiter
+    return limiter
+
+
+def caller_address(request: Request) -> str:
+    """The last X-Forwarded-For entry comes from our own tunnel; earlier ones can be forged."""
+    forwarded = request.headers.get("x-forwarded-for")
+    if forwarded:
+        return forwarded.split(",")[-1].strip()
+    return request.client.host if request.client else "unknown"
 
 
 def get_sessions(request: Request) -> async_sessionmaker[AsyncSession]:

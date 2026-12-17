@@ -67,6 +67,9 @@ class Settings(BaseSettings):
     tables_dir: Path = TABLES_DIR
     # Dev-only token signing (ADR-0006). `prod` must set its own.
     jwt_secret: SecretStr = SecretStr(_DEV_JWT_SECRET)
+    # Public demo: the login ignores the request body and signs one fixed identity (ADR-0006).
+    demo_mode: bool = False
+    demo_login_limit_per_minute: int = Field(default=10, ge=1)  # per caller, demo mode only
 
     @field_validator("anthropic_api_key", "google_api_key", mode="before")
     @classmethod
