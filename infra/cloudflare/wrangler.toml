@@ -1,0 +1,11 @@
+# The free Worker that gives the site a stable API address. Deploy once (see README, "Put the site online"):
+#   npx wrangler kv namespace create TUNNEL     -> paste the id below
+#   npx wrangler secret put REGISTER_SECRET     -> the same value as REGISTER_SECRET in .env
+#   npx wrangler deploy
+name = "excelrag-api"
+main = "worker.mjs"
+compatibility_date = "2026-12-01"
+
+[[kv_namespaces]]
+binding = "TUNNEL"
+id = "REPLACE_WITH_THE_ID_FROM_THE_COMMAND_ABOVE"
