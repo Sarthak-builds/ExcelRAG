@@ -15,7 +15,7 @@ export async function submitWaitlist(entry: WaitlistEntry, config: WaitlistConfi
   if (!config.url || !config.anonKey) throw new Error("Waitlist is not set up: add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.");
   const res = await fetchFn(`${config.url}/rest/v1/waitlist`, {
     method: "POST",
-    headers: { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}`, "Content-Type": "application/json" },
+    headers: { apikey: config.anonKey, "Content-Type": "application/json" },
     body: JSON.stringify({ email: entry.email.trim(), would_use: entry.wouldUse, use_case: entry.useCase.trim() }),
   });
   // 409 = this email is already on the list (unique column): the person's goal is met.

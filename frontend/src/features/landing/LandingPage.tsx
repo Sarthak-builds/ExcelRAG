@@ -163,10 +163,21 @@ export function LandingPage() {
 
         <WaitlistSection />
 
-        <section className="mx-auto max-w-3xl border-t border-line py-24 text-center">
-          <h2 className="text-4xl font-medium tracking-tight md:text-5xl">Ready to ask?</h2>
-          <p className="mx-auto mt-4 max-w-md text-ink-2">Upload a workbook, then ask in your own words.</p>
-          <a href="#/app/files" className="mt-8 inline-block rounded-full bg-ink px-6 py-3 font-medium text-page no-underline hover:bg-ink-2">Upload a workbook</a>
+        <section aria-labelledby="ready" className="pb-24 pt-8">
+          <div className="mx-auto max-w-4xl rounded-3xl border border-line bg-wash px-6 py-16 text-center md:px-16 md:py-20">
+            <Badge tone="mark" className="px-3 py-1 text-sm">Try it now</Badge>
+            <h2 id="ready" className="mt-5 text-4xl font-medium tracking-tight md:text-5xl">Ready to ask?</h2>
+            <p className="mx-auto mt-4 max-w-md text-lg text-ink-2">Upload a workbook, then ask in your own words. Every answer shows the rows behind it.</p>
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
+              <a href="#/app/files" className="rounded-full bg-ink px-7 py-3 font-medium text-page no-underline hover:bg-ink-2">Upload a workbook</a>
+              <a href="#/app/ask" className="rounded-full border border-line bg-card px-7 py-3 font-medium text-ink no-underline hover:border-ink-3">Go to Ask</a>
+            </div>
+            <ul className="m-0 mt-10 flex list-none flex-wrap justify-center gap-x-6 gap-y-2 p-0 text-sm text-ink-2">
+              <li>Excel .xlsx files</li>
+              <li>English, Hindi or both</li>
+              <li>Declines when the rows hold no answer</li>
+            </ul>
+          </div>
         </section>
 
         <footer className="border-t border-line py-8 text-sm text-ink-2">

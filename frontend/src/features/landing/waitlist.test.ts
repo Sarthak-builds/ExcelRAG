@@ -23,6 +23,8 @@ describe("submitWaitlist", () => {
     expect(calls[0].url).toBe("https://proj.supabase.co/rest/v1/waitlist");
     const headers = calls[0].init?.headers as Record<string, string>;
     expect(headers.apikey).toBe("anon-key");
+    // A publishable key is not a JWT: sending it as a Bearer token makes the gateway refuse the call.
+    expect(headers.Authorization).toBeUndefined();
     expect(JSON.parse(String(calls[0].init?.body))).toEqual({ email: "a@b.in", would_use: "yes", use_case: "GST totals" });
   });
 
