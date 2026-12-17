@@ -72,3 +72,6 @@ Thumbs.db
 desktop.ini
 # Stub-pipeline reports are not system results: do not commit them.
 docs/eval-reports/*-stub.*
+
+# Wrangler local cache
+infra/cloudflare/.wrangler/

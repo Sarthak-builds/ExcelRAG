@@ -1,5 +1,8 @@
 {
-  "rewrites": [{ "source": "/documentation", "destination": "/index.html" }],
+  "rewrites": [
+    { "source": "/documentation", "destination": "/index.html" },
+    { "source": "/v1/:path*", "destination": "https://excelrag-api.excelrag.workers.dev/v1/:path*" }
+  ],
   "headers": [
     {
       "source": "/documentation",
