@@ -1,17 +1,19 @@
 # One image for the API and the worker; docker-compose sets the start command.
 FROM python:3.12-slim
 
-COPY --from=ghcr.io/astral-sh/uv:0.12.18 /uv /usr/local/bin/uv
+# uv from PyPI, not ghcr.io: ghcr.io can be unreachable on some networks. Keep the version equal to the one in CI.
+RUN pip install --no-cache-dir uv==0.12.18
 
 # Run as a normal user, not root.
 RUN useradd --create-home app
 WORKDIR /app
 RUN chown app:app /app
 # Named volumes copy the owner of these folders, so the app user can write to them.
-RUN mkdir -p /data/uploads /models && chown app:app /data/uploads /models
+RUN mkdir -p /data/uploads /data/tables /models && chown app:app /data/uploads /data/tables /models
 USER app
 
-ENV UV_COMPILE_BYTECODE=1 PATH="/app/.venv/bin:$PATH"
+# torch and its CUDA wheels are very large; the default 30 s download timeout fails on a slow link.
+ENV UV_COMPILE_BYTECODE=1 UV_HTTP_TIMEOUT=300 PATH="/app/.venv/bin:$PATH"
 
 # Dependencies first: this layer is cached until the lock file changes.
 COPY --chown=app:app pyproject.toml uv.lock .python-version ./

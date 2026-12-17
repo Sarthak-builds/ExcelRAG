@@ -33,9 +33,11 @@ describe("api client", () => {
     await expect(createClient(fn).ask("x")).rejects.toThrow(/ANTHROPIC_API_KEY/);
   });
 
-  it("fails with the start command when the login route is missing", async () => {
+  it("fails with an offline message, without a developer command, when the login route is missing", async () => {
     const { fn } = fakeFetch({});
-    await expect(createClient(fn).ask("x")).rejects.toThrow(/make dev/);
+    const failure = createClient(fn).ask("x");
+    await expect(failure).rejects.toThrow(/offline/);
+    await expect(failure).rejects.not.toThrow(/make dev/);
   });
 
   it("uploads the file as multipart with every access group and no Content-Type header", async () => {

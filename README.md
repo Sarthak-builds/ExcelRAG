@@ -29,10 +29,21 @@ make eval                       # stub report; ABL=A0,A1,A2,A3,A4 for real runs;
 uv run --directory backend python -m excelrag.mcp_server   # MCP server (stdio, needs EXCELRAG_MCP_TOKEN; or --http)
 ```
 
+## Run it locally (Docker)
+The live workspace (upload and ask) needs Docker for Postgres (ParadeDB: `pgvector` + `pg_search`). The landing page and the pipeline explainer need no Docker: `npm --prefix frontend run dev`.
+
+1. `cp .env.example .env`. Set `POSTGRES_PASSWORD` (letters and digits) and the same password in `DATABASE_URL`. Pick one model provider in the "Answer model" lines (Claude or Gemini). Never commit `.env`.
+2. `make dev`. The first start builds the image and downloads the bge-m3 model (2+ GB) into a Docker volume: allow several minutes. The API listens on http://127.0.0.1:8000 (`API_PORT` in `.env` changes it).
+3. In a second terminal: `npm --prefix frontend ci` then `npm --prefix frontend run dev`. Open http://localhost:5173. When `API_PORT` is not 8000, start it with `EXCELRAG_API_URL=http://127.0.0.1:<port>`.
+4. Go to **Files**, upload a workbook (`make synth` makes synthetic ones in `data/synth/out/`), wait for status `ready`, then ask in **Ask**.
+5. Stop with `make down`. Your data stays in Docker volumes. With Docker off, the workspace shows "The API is not running" and the other screens still work.
+
+`ENV=dev` turns on the dev login (`POST /v1/dev/token`): anyone who can reach the API can sign in as any user. Keep the API on `127.0.0.1` and never expose it to the internet.
+
 ## Map
 - Query flow: two LangGraph graphs, drawn in [`docs/query-graph.md`](docs/query-graph.md) (`make graph`). Around them: thread memory and preferences, an optional plan step, and a read-only MCP server (ADR-0010).
 - `backend/src/excelrag/` — one package per pipeline stage; layout in `context/architecture.md` §16.
-- `frontend/` — three areas: landing page `#/`; live workspace `#/app/ask` and `#/app/files` (calls the API); pipeline explainer `#/pipeline/*` (recorded files only). Tokens in `context/design.md`.
+- `frontend/` — three areas: landing page `#/` (with a beta waitlist form that posts to Supabase; setup in `infra/supabase/waitlist.sql`, env names in `frontend/.env.example`); live workspace `#/app/ask` and `#/app/files` (calls the API); pipeline explainer `#/pipeline/*` (recorded files only). Tokens in `context/design.md`.
 - `context/` — spec per phase, ADRs, glossary, progress tracker. Start with `context/progress-tracker.md`.
 
 ## Rules that keep it clean

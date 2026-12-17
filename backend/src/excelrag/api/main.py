@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.api.middleware import RequestContextMiddleware
+from excelrag.api.rate_limit import SlidingWindowLimiter
 from excelrag.api.routers import dev_auth, health, memories, query, workbooks
 from excelrag.core.config import Settings
 from excelrag.core.errors import (
@@ -16,9 +17,11 @@ from excelrag.core.errors import (
     LLMError,
     ModelLimitError,
     PreferenceRejectedError,
+    RateLimitedError,
     ReviewDeniedError,
     ThreadNotFoundError,
     UnsupportedFileError,
+    UploadDisabledError,
     WorkbookNotFoundError,
 )
 from excelrag.core.logging import configure_logging
@@ -62,6 +65,7 @@ def _register_error_handlers(app: FastAPI) -> None:
     async def refused(_: Request, error: Exception) -> JSONResponse:
         return _error(422, error)  # a guardrail or a human review stopped the call
 
+    app.add_exception_handler(RateLimitedError, too_many)
     app.add_exception_handler(ModelLimitError, too_many)  # before its parent, LLMError
     app.add_exception_handler(GuardrailError, refused)
     app.add_exception_handler(ReviewDeniedError, refused)
@@ -69,6 +73,7 @@ def _register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(LLMError, bad_gateway)
     app.add_exception_handler(InvalidTokenError, unauthorized)
     app.add_exception_handler(ForbiddenGroupsError, forbidden)
+    app.add_exception_handler(UploadDisabledError, forbidden)
     app.add_exception_handler(WorkbookNotFoundError, not_found)
     app.add_exception_handler(ThreadNotFoundError, not_found)
     app.add_exception_handler(FileRejectedError, rejected)
@@ -90,6 +95,11 @@ def create_app(
     app.add_middleware(RequestContextMiddleware)
     app.state.database_check = database_check
     app.state.settings = settings
+    app.state.login_limiter = (
+        SlidingWindowLimiter(settings.demo_login_limit_per_minute, window_seconds=60)
+        if settings is not None and settings.demo_mode
+        else None
+    )
     app.state.sessions = sessions
     app.state.ingest_service = ingest_service
     app.state.query_service = query_service

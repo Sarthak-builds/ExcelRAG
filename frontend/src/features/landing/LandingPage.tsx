@@ -3,6 +3,7 @@ import { Badge, Failed, Loading } from "../../shared/ui";
 import { useQuestions, useRetrieval, useSqlReference } from "../../shared/recorded/demo";
 import { ThemeToggle } from "../../shared/ThemeToggle";
 import type { Hit, Question, RecordedQuestion } from "../../shared/recorded/types";
+import { WaitlistSection } from "./WaitlistSection";
 
 // The gallery is real recorded runs (public/demo): the question, and what the pipeline found.
 // The first card is the focal moment: its evidence row is highlighted by one sweep.
@@ -102,6 +103,7 @@ export function LandingPage() {
             <span className="text-base font-semibold tracking-tight">ExcelRAG</span>
             <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-sm">
               <a href="#/pipeline" className="hidden rounded-full px-3 py-1.5 text-ink-2 no-underline hover:text-ink sm:block">How it works</a>
+              <a href="#waitlist" className="hidden rounded-full px-3 py-1.5 text-ink-2 no-underline hover:text-ink sm:block">Join waitlist</a>
               <a href="#/app/ask" className="rounded-full bg-ink px-4 py-1.5 font-medium text-page no-underline hover:bg-ink-2">Open workspace</a>
               <ThemeToggle />
             </nav>
@@ -128,13 +130,18 @@ export function LandingPage() {
           </p>
         </section>
 
-        <section aria-labelledby="steps" className="mx-auto grid max-w-5xl gap-8 border-t border-line py-20 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-16">
-          <h2 id="steps" className="text-4xl font-medium leading-tight tracking-tight">From a file to a cited answer</h2>
-          <ol className="m-0 list-none p-0">
+        <section aria-labelledby="steps" className="mx-auto grid max-w-5xl gap-10 border-t border-line py-20 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16">
+          <div className="lg:sticky lg:top-28 lg:self-start">
+            <Badge tone="mark">How it works</Badge>
+            <h2 id="steps" className="mt-4 text-4xl font-medium leading-tight tracking-tight">From a file to a cited answer</h2>
+            <p className="mt-4 max-w-xs text-ink-2">Five steps. Each one keeps the Excel row number, so you can always check the source.</p>
+          </div>
+          <ol className="relative m-0 list-none p-0">
             {STEPS.map(([title, text], i) => (
-              <li key={title} className="grid grid-cols-[2.5rem_minmax(0,1fr)] gap-4 border-b border-line py-6 first:pt-0 last:border-0">
-                <span className="text-2xl font-medium leading-none text-ink-3">{i + 1}</span>
-                <div>
+              <li key={title} className="relative flex gap-5 pb-8 last:pb-0">
+                {i < STEPS.length - 1 ? <span aria-hidden className="absolute left-5 top-11 h-[calc(100%-2.75rem)] w-px bg-line" /> : null}
+                <span className="z-[1] flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-line bg-wash text-base font-medium">{i + 1}</span>
+                <div className="min-w-0 flex-1 rounded-2xl border border-line bg-card px-5 py-4">
                   <h3 className="text-xl font-medium">{title}</h3>
                   <p className="m-0 mt-1.5 max-w-xl text-ink-2">{text}</p>
                 </div>
@@ -143,15 +150,18 @@ export function LandingPage() {
           </ol>
         </section>
 
-        <section aria-labelledby="faq" className="mx-auto grid max-w-5xl gap-8 border-t border-line py-20 lg:grid-cols-[18rem_minmax(0,1fr)] lg:gap-16">
-          <h2 id="faq" className="text-4xl font-medium leading-tight tracking-tight">Questions people ask</h2>
-          <div>
+        <section aria-labelledby="faq" className="mx-auto max-w-3xl border-t border-line py-20">
+          <div className="text-center">
+            <Badge tone="mark">FAQ</Badge>
+            <h2 id="faq" className="mt-4 text-4xl font-medium leading-tight tracking-tight">Questions people ask</h2>
+          </div>
+          <div className="mt-10 space-y-3">
             {FAQ.map(([question, answer]) => (
-              <details key={question} className="group border-b border-line py-5 first:pt-0 last:border-0">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium">
+              <details key={question} className="group rounded-2xl border border-line bg-card px-5 py-4 open:bg-wash hover:border-ink-3">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-lg font-medium [&::-webkit-details-marker]:hidden">
                   {question}
-                  <span aria-hidden className="text-ink-3 group-open:hidden">+</span>
-                  <span aria-hidden className="hidden text-ink-3 group-open:inline">−</span>
+                  <span aria-hidden className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-ink-2 group-open:hidden">+</span>
+                  <span aria-hidden className="hidden h-7 w-7 shrink-0 items-center justify-center rounded-full border border-line text-ink-2 group-open:flex">−</span>
                 </summary>
                 <p className="m-0 mt-3 max-w-xl text-ink-2">{answer}</p>
               </details>
@@ -159,10 +169,23 @@ export function LandingPage() {
           </div>
         </section>
 
-        <section className="mx-auto max-w-3xl border-t border-line py-24 text-center">
-          <h2 className="text-4xl font-medium tracking-tight md:text-5xl">Ready to ask?</h2>
-          <p className="mx-auto mt-4 max-w-md text-ink-2">Upload a workbook, then ask in your own words.</p>
-          <a href="#/app/files" className="mt-8 inline-block rounded-full bg-ink px-6 py-3 font-medium text-page no-underline hover:bg-ink-2">Upload a workbook</a>
+        <WaitlistSection />
+
+        <section aria-labelledby="ready" className="pb-24 pt-8">
+          <div className="mx-auto max-w-4xl rounded-3xl border border-line bg-wash px-6 py-16 text-center md:px-16 md:py-20">
+            <Badge tone="mark" className="px-3 py-1 text-sm">Try it now</Badge>
+            <h2 id="ready" className="mt-5 text-4xl font-medium tracking-tight md:text-5xl">Ready to ask?</h2>
+            <p className="mx-auto mt-4 max-w-md text-lg text-ink-2">Upload a workbook, then ask in your own words. Every answer shows the rows behind it.</p>
+            <div className="mt-9 flex flex-wrap justify-center gap-3">
+              <a href="#/app/files" className="rounded-full bg-ink px-7 py-3 font-medium text-page no-underline hover:bg-ink-2">Upload a workbook</a>
+              <a href="#/app/ask" className="rounded-full border border-line bg-card px-7 py-3 font-medium text-ink no-underline hover:border-ink-3">Go to Ask</a>
+            </div>
+            <ul className="m-0 mt-10 flex list-none flex-wrap justify-center gap-x-6 gap-y-2 p-0 text-sm text-ink-2">
+              <li>Excel .xlsx files</li>
+              <li>English, Hindi or both</li>
+              <li>Declines when the rows hold no answer</li>
+            </ul>
+          </div>
         </section>
 
         <footer className="border-t border-line py-8 text-sm text-ink-2">

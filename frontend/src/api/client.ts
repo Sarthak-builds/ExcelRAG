@@ -41,7 +41,7 @@ export function createClient(fetchFn: FetchFn = (...args) => fetch(...args)) {
       body: JSON.stringify(DEMO_USER),
     });
     if (!response.ok) {
-      throw new ApiError("The API is not running, or it is not in dev mode. Start it with: make dev", response.status);
+      throw new ApiError("The demo server is offline right now. Please try again later.", response.status);
     }
     return ((await response.json()) as components["schemas"]["DevTokenResponse"]).access_token;
   }

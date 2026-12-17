@@ -6,6 +6,7 @@ Source of truth for the UI tokens. The values live in `frontend/src/styles/index
 - Direction (2026-12-10): inspired by askpalette.com. A near-black page by default with a white theme one click away. A centered, large Geist headline. Pill-shaped controls. A floating pill bar for navigation. Large rounded cards. One accent colour, turmeric, which marks only the rows that hold the answer and the tint on a few badges.
 - Two areas, one product. The landing page, the live workspace and the pipeline explainer share every token. The workspace calls the API. The pipeline explainer reads only recorded files. A screen never mixes the two.
 - A card is one thing: one stage, one answer, one file, one recorded example. A card has a header with its name when it needs one. A card never holds only other cards.
+- The landing page also holds the beta waitlist form. It posts to Supabase with a publishable key, never to our API, so the two-area rule still holds.
 - The landing page shows real work: recorded questions and the rows search found. No invented numbers, and a stage that did not run says so.
 - Motion answers an action. Colour changes take 120 ms. One answer fades in when it arrives. On the landing page the evidence row of the first example is highlighted by one sweep. Nothing else moves, and `prefers-reduced-motion` turns all of it off.
 - Hindi and English sit side by side: both scripts must render without a fallback box.

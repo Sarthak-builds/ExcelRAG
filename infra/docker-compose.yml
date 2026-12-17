@@ -23,15 +23,21 @@ services:
     command: ["sh", "-c", "alembic upgrade head && uvicorn --factory excelrag.api.main:build_app --host 0.0.0.0 --port 8000"]
     volumes:
       - uploads:/data/uploads
+      - tables:/data/tables # the worker writes the Parquet files, the SQL tool in the API reads them
+      - models:/models # the API embeds and reranks the question: it needs the models too
+    # Every setting (model provider, keys, rerank options) comes from the root `.env`, so the
+    # container sees what the host sees. The paths below are container paths and win over `.env`.
+    env_file:
+      - path: ../.env
+        required: false
     environment: &app-env
       DATABASE_URL: postgresql+psycopg://excelrag:${POSTGRES_PASSWORD}@postgres:5432/excelrag
       ENV: dev
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
       UPLOAD_DIR: /data/uploads
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      TABLES_DIR: /data/tables
       MODEL_CACHE_DIR: /models
     ports:
-      - "127.0.0.1:8000:8000"
+      - "127.0.0.1:${API_PORT:-8000}:8000" # set API_PORT when another program uses 8000
     depends_on:
       postgres:
         condition: service_healthy
@@ -41,7 +47,11 @@ services:
     command: ["python", "-m", "excelrag.workers"]
     volumes:
       - uploads:/data/uploads
+      - tables:/data/tables
       - models:/models # bge-m3 (2+ GB) downloads once, then stays here
+    env_file:
+      - path: ../.env
+        required: false
     environment: *app-env
     depends_on:
       postgres:
@@ -50,4 +60,5 @@ services:
 volumes:
   pgdata:
   uploads:
+  tables:
   models:
