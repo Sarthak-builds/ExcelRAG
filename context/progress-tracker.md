@@ -21,7 +21,10 @@ Keep this file short. Use key: value. Task details are in the phase spec. Decisi
 - not done: two integration tests (thread survival after restart, purge; written, Docker was off); follow-up eval set (no labelled follow-up questions yet); τ sweep on the A4 scores; τ value; judge κ and labels; CI gate step (needs a committed baseline); Upload end-to-end against a running API.
 - open: unit tests ~55 s vs the 10 s rule; `eval` layer rule; Langfuse compose profile; `src/lib/types.ts` holds hand-written types for the recorded demo files (not API types).
 
+- waitlist 2026-12-17 (branch `phase/12-ui-polish`): landing section "Would you use ExcelRAG?" (beta badge, yes/maybe/no, use case, email, honeypot). It posts from the browser to Supabase (free tier, no backend, no new dependency): `features/landing/waitlist.ts`, `WaitlistSection.tsx`, table + RLS in `infra/supabase/waitlist.sql`. Verified: typecheck, 30 vitest tests, build. Not checked: the form in a browser against a real Supabase project. You read signups in the Supabase dashboard; no admin page.
+
 ## Next
+0. you: make a Supabase project, run `infra/supabase/waitlist.sql`, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` in `frontend/.env.local` and in Vercel
 1. you: merge PR #29 after CI is green
 2. you: Docker on, run `tests/integration/test_thread_memory.py` (thread survival, purge)
 3. learning: teach the project layer by layer with `/teach` (plan approved 2026-12-11; folder decided at the first lesson)

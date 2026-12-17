@@ -3,6 +3,7 @@ import { Badge, Failed, Loading } from "../../shared/ui";
 import { useQuestions, useRetrieval, useSqlReference } from "../../shared/recorded/demo";
 import { ThemeToggle } from "../../shared/ThemeToggle";
 import type { Hit, Question, RecordedQuestion } from "../../shared/recorded/types";
+import { WaitlistSection } from "./WaitlistSection";
 
 // The gallery is real recorded runs (public/demo): the question, and what the pipeline found.
 // The first card is the focal moment: its evidence row is highlighted by one sweep.
@@ -102,6 +103,7 @@ export function LandingPage() {
             <span className="text-base font-semibold tracking-tight">ExcelRAG</span>
             <nav aria-label="Main" className="ml-auto flex items-center gap-1 text-sm">
               <a href="#/pipeline" className="hidden rounded-full px-3 py-1.5 text-ink-2 no-underline hover:text-ink sm:block">How it works</a>
+              <a href="#waitlist" className="hidden rounded-full px-3 py-1.5 text-ink-2 no-underline hover:text-ink sm:block">Join waitlist</a>
               <a href="#/app/ask" className="rounded-full bg-ink px-4 py-1.5 font-medium text-page no-underline hover:bg-ink-2">Open workspace</a>
               <ThemeToggle />
             </nav>
@@ -158,6 +160,8 @@ export function LandingPage() {
             ))}
           </div>
         </section>
+
+        <WaitlistSection />
 
         <section className="mx-auto max-w-3xl border-t border-line py-24 text-center">
           <h2 className="text-4xl font-medium tracking-tight md:text-5xl">Ready to ask?</h2>
