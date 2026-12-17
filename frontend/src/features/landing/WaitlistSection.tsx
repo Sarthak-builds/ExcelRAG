@@ -82,7 +82,7 @@ export function WaitlistSection() {
             </label>
           </div>
 
-          {error ? <p role="alert" className="m-0 text-sm text-red-600">{error}</p> : null}
+          {error ? <p role="alert" className="m-0 text-sm text-stop">{error}</p> : null}
           <Button type="submit" disabled={phase === "sending"} className="w-full py-3">
             {phase === "sending" ? "Joining…" : "Join the waitlist"}
           </Button>

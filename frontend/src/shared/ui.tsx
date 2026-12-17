@@ -50,8 +50,8 @@ export function Notice({ title, children }: { title: string; children?: ReactNod
 }
 
 export function Failed({ error }: { error: unknown }) {
-  const text = error instanceof Error ? error.message : "Unknown error";
-  return <Notice title="Could not load the recorded data.">{text} Run make demo-data, then reload.</Notice>;
+  const text = error instanceof Error ? error.message : "Something went wrong.";
+  return <Notice title="Could not load the recorded data.">{text} Reload the page to try again.</Notice>;
 }
 
 /** The primary button with a busy state. */

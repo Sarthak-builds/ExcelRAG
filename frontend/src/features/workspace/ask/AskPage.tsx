@@ -4,6 +4,7 @@ import { type QueryReply, api } from "../../../api/client";
 import { AnswerBlock } from "./AnswerBlock";
 import { Button } from "../../../shared/kit/button";
 import { Card } from "../../../shared/kit/card";
+import { type ConversationView, canForget, canStartNew, forgetHint, threadIsGone } from "./conversation";
 import { Preferences } from "./Preferences";
 import { Badge, Field, Notice, SubmitButton } from "../../../shared/ui";
 
@@ -60,21 +61,35 @@ export function AskPage() {
       setQuestion("");
     },
     onError: (error) => {
-      // A 404 means the thread is gone (deleted or expired): the next question starts a new one.
-      if ("status" in error && error.status === 404) setThreadId(undefined);
+      if (threadIsGone(error)) setThreadId(undefined);
     },
   });
-  const reset = () => {
-    setThreadId(undefined);
-    setTurns([]);
-    setPicked(null);
-  };
   const forget = useMutation({
     mutationFn: async () => {
       if (threadId) await api.forgetThread(threadId);
     },
-    onSuccess: reset,
+    // A thread that is already gone is forgotten as well: the person's goal is reached.
+    onSuccess: () => startNew(),
+    onError: (error) => {
+      if (threadIsGone(error)) startNew();
+    },
   });
+  // Clears everything the screen shows from the last conversation, errors and the typed question too.
+  const startNew = () => {
+    setThreadId(undefined);
+    setTurns([]);
+    setPicked(null);
+    setQuestion("");
+    ask.reset();
+    forget.reset();
+  };
+  const view: ConversationView = {
+    turns: turns.length,
+    threadId,
+    question,
+    hasError: Boolean(ask.error ?? forget.error),
+    forgetting: forget.isPending,
+  };
 
   const lastIndex = turns.length - 1;
   const shown = picked ? turns[picked.turn] : turns[lastIndex];
@@ -90,9 +105,15 @@ export function AskPage() {
           </p>
         </div>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" onClick={reset} disabled={turns.length === 0}>New conversation</Button>
-          <Button variant="ghost" size="sm" onClick={() => forget.mutate()} disabled={!threadId || forget.isPending}>
-            Forget this conversation
+          <Button variant="outline" size="sm" onClick={startNew} disabled={!canStartNew(view)}>New conversation</Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => forget.mutate()}
+            disabled={!canForget(view)}
+            title={forgetHint(view)}
+          >
+            {forget.isPending ? "Forgetting…" : "Forget this conversation"}
           </Button>
         </div>
       </div>
@@ -137,8 +158,8 @@ export function AskPage() {
             </div>
           ))}
           {ask.isPending ? <p role="status" className="m-0 text-ink-2">Asking…</p> : null}
-          {ask.error ? <Notice title="No answer.">{ask.error.message}</Notice> : null}
-          {forget.error ? <Notice title="Not forgotten.">{forget.error.message}</Notice> : null}
+          {ask.error ? <Notice title="Could not answer.">{ask.error.message}</Notice> : null}
+          {forget.error ? <Notice title="Could not forget the conversation.">{forget.error.message}</Notice> : null}
 
           <Card>
             <form

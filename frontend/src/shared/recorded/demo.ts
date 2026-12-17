@@ -3,7 +3,8 @@ import type { EvalData, GuardCase, Question, Retrieval, RowGroup, SqlReference, 
 
 async function load<T>(path: string): Promise<T> {
   const response = await fetch(`/demo/${path}`);
-  if (!response.ok) throw new Error(`Cannot read /demo/${path} (${response.status}). Run: make demo-data`);
+  // Rebuilding the files (make demo-data) is in the README, not on the page.
+  if (!response.ok) throw new Error(`The recorded file ${path} did not load (status ${response.status}).`);
   return (await response.json()) as T;
 }
 
