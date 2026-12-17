@@ -1,13 +1,8 @@
-import { Card } from "../../shared/kit/card";
-import { Badge, Failed, Loading } from "../../shared/ui";
-import { useQuestions, useRetrieval, useSqlReference } from "../../shared/recorded/demo";
 import { ThemeToggle } from "../../shared/ThemeToggle";
-import type { Hit, Question, RecordedQuestion } from "../../shared/recorded/types";
+import { CellBand } from "./CellBand";
+import { DemoWindow } from "./DemoWindow";
+import { Guarantees } from "./Guarantees";
 import { WaitlistSection } from "./WaitlistSection";
-
-// The gallery is real recorded runs (public/demo): the question, and what the pipeline found.
-// The first card is the focal moment: its evidence row is highlighted by one sweep.
-const GALLERY = ["q005", "q003", "q006", "q014", "q007"] as const;
 
 const STEPS = [
   ["Read the sheet", "Finds the header, merged cells, totals and notes. Every row keeps its Excel row number."],
@@ -23,76 +18,6 @@ const FAQ = [
   ["Which files and languages work?", "Excel .xlsx files. Ask in English, Hindi, or a mix of both."],
   ["Where do the numbers come from?", "Totals and counts are calculated by SQL on your tables. Every number in an answer must appear in a source the answer cites."],
 ] as const;
-
-function evidenceLine(hit: Hit | undefined, codes: string[]): string {
-  if (!hit) return "";
-  // A row-group holds several rows: show the one that names the code from the question.
-  const rows = hit.text.split("\n").filter((l) => l.startsWith("Row"));
-  return rows.find((l) => codes.some((c) => l.includes(c))) ?? rows[0] ?? hit.text.slice(0, 160);
-}
-
-function CardShell({ q, route, first, children }: { q: Question; route: string; first: boolean; children: React.ReactNode }) {
-  return (
-    <li className="w-80 shrink-0 snap-start sm:w-96">
-      <Card className={`h-full rounded-3xl ${first ? "shadow-answer" : ""}`}>
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge tone="mark">{route}</Badge>
-          {q.lang !== "en" ? <Badge>{q.lang === "hi" ? "Hindi" : "Hinglish"}</Badge> : null}
-        </div>
-        <p className="hi mb-0 mt-4 text-xl font-medium leading-snug">“{q.question}”</p>
-        {children}
-      </Card>
-    </li>
-  );
-}
-
-function RowsCard({ q, rec, first }: { q: Question; rec: RecordedQuestion; first: boolean }) {
-  const fused = rec.stages["fused"] ?? [];
-  const hit = fused.find((h) => h.gold) ?? fused[0];
-  return (
-    <CardShell q={q} route={rec.route.route} first={first}>
-      <div className={`mt-5 rounded-xl px-3 py-2.5 ${first ? "evidence-sweep" : "bg-mark-wash"}`}>
-        <p className="m-0 text-xs text-ink-2">{hit?.workbook} › {hit?.sheet} › rows {hit?.row_start}–{hit?.row_end}</p>
-        <p className="hi m-0 mt-1 break-words font-mono text-[13px] leading-snug">{evidenceLine(hit, rec.query.codes)}</p>
-      </div>
-      <p className="mb-0 mt-3 text-sm text-ink-2">
-        Evidence ranked #{hit?.rank} after the three searches were merged. Labelled answer: <b className="text-ink">{q.expected_answer}</b>
-      </p>
-    </CardShell>
-  );
-}
-
-function SqlCard({ q, sql, result, expected, matches }: { q: Question; sql: string; result: string; expected: string; matches: boolean }) {
-  return (
-    <CardShell q={q} route={q.route} first={false}>
-      <pre className="mb-0 mt-5 overflow-x-auto rounded-xl bg-wash px-3 py-2.5 text-[13px] leading-snug">{sql}</pre>
-      <p className="mb-0 mt-3 text-sm text-ink-2">
-        The database returned <b className="text-ink">{expected}</b>, {matches ? "equal to" : "different from"} the labelled answer. The model never does the arithmetic.
-        <span className="sr-only"> Raw result {result}.</span>
-      </p>
-    </CardShell>
-  );
-}
-
-function Gallery() {
-  const questions = useQuestions();
-  const retrieval = useRetrieval();
-  const sqlRef = useSqlReference();
-  if (questions.isLoading || retrieval.isLoading || sqlRef.isLoading) return <Loading what="recorded examples" />;
-  if (questions.error || retrieval.error || sqlRef.error) return <Failed error={questions.error ?? retrieval.error ?? sqlRef.error} />;
-  return (
-    <ul className="relative m-0 flex w-full list-none snap-x gap-5 overflow-x-auto pb-4" aria-label="Recorded examples">
-      {GALLERY.map((id, i) => {
-        const q = questions.data?.find((x) => x.id === id);
-        if (!q) return null;
-        const ref = sqlRef.data?.find((r) => r.id === id);
-        if (ref) return <SqlCard key={id} q={q} sql={ref.sql} result={ref.result} expected={ref.expected} matches={ref.matches} />;
-        const rec = retrieval.data?.questions.find((r) => r.id === id);
-        return rec ? <RowsCard key={id} q={q} rec={rec} first={i === 0} /> : null;
-      })}
-    </ul>
-  );
-}
 
 export function LandingPage() {
   return (
@@ -110,30 +35,26 @@ export function LandingPage() {
           </div>
         </header>
 
-        <section className="mx-auto flex max-w-5xl flex-col items-center px-2 pb-16 pt-20 text-center md:pt-28">
-          <Badge tone="mark" className="px-3 py-1 text-sm">Every answer cites its rows</Badge>
-          <h1 className="display mt-6">Ask your spreadsheets. See the rows that prove it.</h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-ink-2">
+        <section className="mx-auto flex max-w-5xl flex-col items-center px-2 pb-12 pt-14 text-center md:pt-20">
+          <h1 className="display max-w-4xl">Ask your spreadsheets. Get the row that proves it.</h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-2">
             Questions about GST invoices, stock lists and ledgers, in English or Hindi. When the files do not hold the answer, ExcelRAG says so and stops.
           </p>
-          <div className="mt-9 flex flex-wrap justify-center gap-3">
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
             <a href="#/app/ask" className="rounded-full bg-ink px-6 py-3 font-medium text-page no-underline hover:bg-ink-2">Open the workspace</a>
             <a href="#/pipeline" className="rounded-full border border-line px-6 py-3 font-medium text-ink no-underline hover:border-ink-3">See how it works</a>
           </div>
         </section>
 
-        <section aria-labelledby="gallery" className="pb-24">
-          <h2 id="gallery" className="sr-only">Recorded examples</h2>
-          <Gallery />
-          <p className="mx-auto mt-4 max-w-2xl text-center text-sm text-ink-2">
-            Real recorded runs on synthetic GST, inventory and ledger workbooks. The answer model did not run in these recordings, so the cards show what search and SQL found.
-          </p>
+        <section aria-label="Recorded examples" className="pb-24">
+          <DemoWindow />
         </section>
 
-        <section aria-labelledby="steps" className="mx-auto grid max-w-5xl gap-10 border-t border-line py-20 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16">
+        <Guarantees />
+
+        <section aria-labelledby="steps" className="mx-auto grid max-w-5xl gap-10 border-t border-dotted border-line py-20 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-16">
           <div className="lg:sticky lg:top-28 lg:self-start">
-            <Badge tone="mark">How it works</Badge>
-            <h2 id="steps" className="mt-4 text-4xl font-medium leading-tight tracking-tight">From a file to a cited answer</h2>
+            <h2 id="steps" className="text-4xl font-medium leading-tight tracking-tight">From a file to a cited answer</h2>
             <p className="mt-4 max-w-xs text-ink-2">Five steps. Each one keeps the Excel row number, so you can always check the source.</p>
           </div>
           <ol className="relative m-0 list-none p-0">
@@ -150,10 +71,9 @@ export function LandingPage() {
           </ol>
         </section>
 
-        <section aria-labelledby="faq" className="mx-auto max-w-3xl border-t border-line py-20">
+        <section aria-labelledby="faq" className="mx-auto max-w-3xl border-t border-dotted border-line py-20">
           <div className="text-center">
-            <Badge tone="mark">FAQ</Badge>
-            <h2 id="faq" className="mt-4 text-4xl font-medium leading-tight tracking-tight">Questions people ask</h2>
+            <h2 id="faq" className="text-4xl font-medium leading-tight tracking-tight">Questions people ask</h2>
           </div>
           <div className="mt-10 space-y-3">
             {FAQ.map(([question, answer]) => (
@@ -173,8 +93,7 @@ export function LandingPage() {
 
         <section aria-labelledby="ready" className="pb-24 pt-8">
           <div className="mx-auto max-w-4xl rounded-3xl border border-line bg-wash px-6 py-16 text-center md:px-16 md:py-20">
-            <Badge tone="mark" className="px-3 py-1 text-sm">Try it now</Badge>
-            <h2 id="ready" className="mt-5 text-4xl font-medium tracking-tight md:text-5xl">Ready to ask?</h2>
+            <h2 id="ready" className="text-4xl font-medium tracking-tight md:text-5xl">Ready to ask?</h2>
             <p className="mx-auto mt-4 max-w-md text-lg text-ink-2">Upload a workbook, then ask in your own words. Every answer shows the rows behind it.</p>
             <div className="mt-9 flex flex-wrap justify-center gap-3">
               <a href="#/app/files" className="rounded-full bg-ink px-7 py-3 font-medium text-page no-underline hover:bg-ink-2">Upload a workbook</a>
@@ -188,10 +107,17 @@ export function LandingPage() {
           </div>
         </section>
 
-        <footer className="border-t border-line py-8 text-sm text-ink-2">
-          Built and tested on synthetic workbooks only. No customer data.
-        </footer>
       </div>
+
+      <footer className="-mx-5 md:-mx-10">
+        <CellBand />
+        <div className="border-t border-line bg-wash px-5 py-8 text-sm text-ink-2 md:px-10">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+            <span className="font-medium text-ink">ExcelRAG</span>
+            <span>Built and tested on synthetic workbooks only. No customer data.</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
