@@ -65,6 +65,8 @@ class Workbook(Base):
     effective_from: Mapped[date] = mapped_column(Date, server_default=func.current_date())
     effective_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_current: Mapped[bool] = mapped_column(Boolean, default=False)
+    # Shared sample workbooks: readable from every tenant (access/rule.py, ADR-0012).
+    is_public: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     access_groups: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list)
     uploaded_by: Mapped[str] = mapped_column(ForeignKey("users.id"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
@@ -82,6 +84,7 @@ class Chunk(Base):
     effective_from: Mapped[date] = mapped_column(Date)
     effective_to: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     is_current: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_public: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     sheet: Mapped[str] = mapped_column(String)
     table_id: Mapped[str] = mapped_column(String)
     row_start: Mapped[int] = mapped_column(Integer)
@@ -116,6 +119,7 @@ class WorkbookTable(Base):
     columns: Mapped[list[dict[str, str | None]]] = mapped_column(JSONB)
     access_groups: Mapped[list[str]] = mapped_column(ARRAY(Text))
     is_current: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_public: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
 
 
 class IngestJob(Base):
