@@ -57,6 +57,25 @@ services:
       postgres:
         condition: service_healthy
 
+  web:
+    build: ../frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80" # the whole app: http://localhost:8080
+    depends_on:
+      - api
+
+  # Puts the site online: a free Cloudflare quick tunnel to the API, registered with the Worker in
+  # infra/cloudflare. It does nothing until WORKER_URL and REGISTER_SECRET are set in .env.
+  tunnel:
+    build: ./tunnel
+    restart: on-failure
+    environment:
+      WORKER_URL: ${WORKER_URL:-}
+      REGISTER_SECRET: ${REGISTER_SECRET:-}
+      TUNNEL_TARGET: http://api:8000
+    depends_on:
+      - api
+
 volumes:
   pgdata:
   uploads:

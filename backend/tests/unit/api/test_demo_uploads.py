@@ -11,7 +11,12 @@ DEMO_USER = Identity(user_id="demo-user", tenant_id="demo", groups=["finance"])
 
 
 def _settings(**extra: Any) -> Settings:
-    return Settings(_env_file=None, database_url=SecretStr("postgresql+psycopg://x"), **extra)
+    return Settings(
+        _env_file=None,
+        database_url=SecretStr("postgresql+psycopg://x"),
+        jwt_secret=SecretStr("test-only-secret-that-is-not-the-public-default-01"),
+        **extra,
+    )
 
 
 async def _upload(settings: Settings) -> httpx.Response:

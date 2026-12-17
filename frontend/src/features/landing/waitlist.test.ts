@@ -50,8 +50,10 @@ describe("submitWaitlist", () => {
     expect(calls).toHaveLength(0);
   });
 
-  it("fails with a setup message when the Supabase settings are empty", async () => {
+  it("says the waitlist is closed, without setup names, when the Supabase settings are empty", async () => {
     const { fn } = fakeFetch(201);
-    await expect(submitWaitlist(ENTRY, { url: "", anonKey: "" }, fn)).rejects.toThrow(/VITE_SUPABASE_URL/);
+    const failure = submitWaitlist(ENTRY, { url: "", anonKey: "" }, fn);
+    await expect(failure).rejects.toThrow(/not open right now/);
+    await expect(failure).rejects.not.toThrow(/VITE_/);
   });
 });

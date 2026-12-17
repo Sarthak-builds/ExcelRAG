@@ -1,3 +1,4 @@
+import { OFFLINE, messageFor } from "./messages";
 import type { components } from "./schema";
 
 // Every type here comes from the generated `schema.d.ts` (make api-client). Nothing is written by hand.
@@ -21,19 +22,16 @@ type FetchFn = typeof fetch;
 // The development login: the API signs a token for a demo user (only when ENV=dev, ADR-0006).
 const DEMO_USER = { tenant_id: "demo", user_id: "demo-user", email: "demo@demo.local", groups: ["finance"] };
 
-/** What the person should read for each status the API can answer. One place for the wording. */
-export function messageFor(status: number): string {
-  if (status === 503) return "The API has no answer model. Set ANTHROPIC_API_KEY and restart it.";
-  if (status === 413) return "The file is too large.";
-  if (status === 415) return "Only .xlsx files are accepted.";
-  if (status === 429) return "The model budget is used up. Try again later.";
-  if (status === 422) return "A safety check stopped this request.";
-  if (status === 404) return "That conversation does not exist any more. Start a new one.";
-  if (status === 401 || status === 403) return "You are not allowed to do this.";
-  return `The API answered ${status}.`;
-}
+export function createClient(rawFetch: FetchFn = (...args) => fetch(...args)) {
+  // A browser throws (not a status) when nothing answers: say "offline", not "Failed to fetch".
+  const fetchFn: FetchFn = async (...args) => {
+    try {
+      return await rawFetch(...args);
+    } catch {
+      throw new ApiError(OFFLINE, 0);
+    }
+  };
 
-export function createClient(fetchFn: FetchFn = (...args) => fetch(...args)) {
   async function token(): Promise<string> {
     const response = await fetchFn("/v1/dev/token", {
       method: "POST",
@@ -41,7 +39,7 @@ export function createClient(fetchFn: FetchFn = (...args) => fetch(...args)) {
       body: JSON.stringify(DEMO_USER),
     });
     if (!response.ok) {
-      throw new ApiError("The demo server is offline right now. Please try again later.", response.status);
+      throw new ApiError(OFFLINE, response.status);
     }
     return ((await response.json()) as components["schemas"]["DevTokenResponse"]).access_token;
   }

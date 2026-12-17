@@ -12,7 +12,8 @@ export async function submitWaitlist(entry: WaitlistEntry, config: WaitlistConfi
   if (!EMAIL.test(entry.email.trim())) throw new Error("Enter a valid email address.");
   // A bot gets the same success as a person, so it learns nothing.
   if (entry.website) return;
-  if (!config.url || !config.anonKey) throw new Error("Waitlist is not set up: add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.");
+  // Setup (VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY) is in frontend/.env.example, not on the page.
+  if (!config.url || !config.anonKey) throw new Error("The waitlist is not open right now. Please try again later.");
   const res = await fetchFn(`${config.url}/rest/v1/waitlist`, {
     method: "POST",
     headers: { apikey: config.anonKey, "Content-Type": "application/json" },

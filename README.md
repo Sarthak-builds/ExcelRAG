@@ -40,6 +40,14 @@ The live workspace (upload and ask) needs Docker for Postgres (ParadeDB: `pgvect
 
 `ENV=dev` turns on the dev login (`POST /v1/dev/token`): anyone who can reach the API can sign in as any user. Keep the API on `127.0.0.1` and never expose it to the internet.
 
+## Put the site online
+The Vercel site calls `/v1/*`. This chain carries those calls to your PC while Docker runs: Vercel rewrite, a free Cloudflare Worker (a stable address), a quick tunnel (new address on each start), the API. When Docker is off, the Worker answers "offline" and the site shows its offline message.
+
+1. Deploy the Worker once (free account): in `infra/cloudflare`, run `npx wrangler login`, `npx wrangler kv namespace create TUNNEL` (paste the id into `wrangler.toml`), `npx wrangler secret put REGISTER_SECRET`, `npx wrangler deploy`. Run the tests with `node --test infra/cloudflare/worker.test.mjs`.
+2. In `.env`, set `DEMO_MODE=true`, `JWT_SECRET`, `DEMO_LOGIN_LIMIT_PER_MINUTE=60`, `WORKER_URL` and `REGISTER_SECRET` (same value as step 1). Demo mode turns uploads off, so the public cannot put files on your PC. Without it the login lets anyone sign in as any user.
+3. In `frontend/vercel.json`, add the rewrite `{ "source": "/v1/:path*", "destination": "<WORKER_URL>/v1/:path*" }` and deploy the frontend.
+4. `docker compose --env-file .env -f infra/docker-compose.yml up -d`. The `tunnel` service starts with the stack and registers itself. Your PC, Docker and the tunnel must stay on for the site to answer.
+
 ## Map
 - Query flow: two LangGraph graphs, drawn in [`docs/query-graph.md`](docs/query-graph.md) (`make graph`). Around them: thread memory and preferences, an optional plan step, and a read-only MCP server (ADR-0010).
 - `backend/src/excelrag/` — one package per pipeline stage; layout in `context/architecture.md` §16.

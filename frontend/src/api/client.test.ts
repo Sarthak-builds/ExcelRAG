@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ApiError, createClient, isFinished, messageFor } from "./client";
+import { ApiError, createClient, isFinished } from "./client";
+import { OFFLINE, messageFor } from "./messages";
 
 type Call = { url: string; init?: RequestInit };
 
@@ -28,9 +29,21 @@ describe("api client", () => {
     expect(JSON.parse(String(query?.init?.body))).toEqual({ question: "total?" });
   });
 
-  it("explains a 503 as a missing answer model", async () => {
+  it("explains a 503 as an offline answer model, without a setup instruction", async () => {
     const { fn } = fakeFetch({ ...TOKEN, "/v1/query": { status: 503 } });
-    await expect(createClient(fn).ask("x")).rejects.toThrow(/ANTHROPIC_API_KEY/);
+    const failure = createClient(fn).ask("x");
+    await expect(failure).rejects.toThrow(/model is offline/);
+    await expect(failure).rejects.not.toThrow(/API_KEY/);
+  });
+
+  it("says the server is offline when the connection drops before any answer", async () => {
+    const dropped = (async () => {
+      throw new TypeError("Failed to fetch"); // what a browser throws when nothing answers
+    }) as unknown as typeof fetch;
+    const error = await createClient(dropped).ask("x").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(ApiError);
+    expect((error as ApiError).message).toBe(OFFLINE);
+    expect((error as ApiError).status).toBe(0);
   });
 
   it("fails with an offline message, without a developer command, when the login route is missing", async () => {

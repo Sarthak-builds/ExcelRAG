@@ -61,3 +61,21 @@ def test_settings_treat_empty_api_key_as_no_key(monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@db:5432/excelrag")
     monkeypatch.setenv("ANTHROPIC_API_KEY", "")
     assert Settings(_env_file=None).anthropic_api_key is None
+
+
+def test_settings_reject_default_jwt_secret_when_demo_mode_is_on(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Demo mode is for a public API: anyone who knows the public default secret could forge tokens.
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@db:5432/excelrag")
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.delenv("JWT_SECRET", raising=False)
+    with pytest.raises(ValidationError, match="jwt_secret"):
+        Settings(_env_file=None)
+
+
+def test_settings_accept_demo_mode_when_jwt_secret_is_set(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://u:p@db:5432/excelrag")
+    monkeypatch.setenv("DEMO_MODE", "true")
+    monkeypatch.setenv("JWT_SECRET", "a-long-random-secret-that-is-not-the-default-0123")
+    assert Settings(_env_file=None).demo_mode is True
