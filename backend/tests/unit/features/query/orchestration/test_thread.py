@@ -95,3 +95,25 @@ async def test_purge_deletes_nothing_when_no_thread_is_old() -> None:
     memory = _memory()
     await memory.create(ALICE)
     assert await memory.purge(timedelta(days=30)) == 0
+
+
+async def test_threads_of_an_owner_prefix_are_deleted_and_other_owners_stay() -> None:
+    memory = _memory()
+    guest_thread = await memory.create("guest-1:guest-1")
+    kept_thread = await memory.create(ALICE)
+
+    deleted = await memory.delete_owned_by_tenant("guest-1")
+
+    assert deleted == 1
+    with pytest.raises(ThreadNotFoundError):
+        await memory.load(guest_thread, "guest-1:guest-1")
+    assert (await memory.load(kept_thread, ALICE)).turns == []
+
+
+async def test_threads_of_a_tenant_whose_name_starts_the_same_are_not_deleted() -> None:
+    memory = _memory()
+    other = await memory.create("guest-10:guest-10")
+
+    await memory.delete_owned_by_tenant("guest-1")
+
+    assert (await memory.load(other, "guest-10:guest-10")).turns == []

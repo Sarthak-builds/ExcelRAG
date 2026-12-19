@@ -7,15 +7,18 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from excelrag.api.middleware import RequestContextMiddleware
 from excelrag.api.rate_limit import SlidingWindowLimiter
-from excelrag.api.routers import dev_auth, health, memories, query, workbooks
+from excelrag.api.routers import dev_auth, guest_auth, health, memories, query, workbooks
 from excelrag.core.config import Settings
 from excelrag.core.errors import (
     FileRejectedError,
     ForbiddenGroupsError,
     GuardrailError,
+    GuestLimitError,
+    GuestsDisabledError,
     InvalidTokenError,
     LLMError,
     ModelLimitError,
+    NameTakenError,
     PreferenceRejectedError,
     RateLimitedError,
     ReviewDeniedError,
@@ -62,10 +65,15 @@ def _register_error_handlers(app: FastAPI) -> None:
     async def too_many(_: Request, error: Exception) -> JSONResponse:
         return _error(429, error)  # a model budget is used up
 
+    async def conflict(_: Request, error: Exception) -> JSONResponse:
+        return _error(409, error)  # the name is taken by a public sample
+
     async def refused(_: Request, error: Exception) -> JSONResponse:
         return _error(422, error)  # a guardrail or a human review stopped the call
 
     app.add_exception_handler(RateLimitedError, too_many)
+    app.add_exception_handler(GuestLimitError, too_many)
+    app.add_exception_handler(NameTakenError, conflict)
     app.add_exception_handler(ModelLimitError, too_many)  # before its parent, LLMError
     app.add_exception_handler(GuardrailError, refused)
     app.add_exception_handler(ReviewDeniedError, refused)
@@ -74,6 +82,7 @@ def _register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(InvalidTokenError, unauthorized)
     app.add_exception_handler(ForbiddenGroupsError, forbidden)
     app.add_exception_handler(UploadDisabledError, forbidden)
+    app.add_exception_handler(GuestsDisabledError, forbidden)
     app.add_exception_handler(WorkbookNotFoundError, not_found)
     app.add_exception_handler(ThreadNotFoundError, not_found)
     app.add_exception_handler(FileRejectedError, rejected)
@@ -100,6 +109,25 @@ def create_app(
         if settings is not None and settings.demo_mode
         else None
     )
+    app.state.guest_cap = (
+        SlidingWindowLimiter(settings.guest_max_new_per_day, window_seconds=86400)
+        if settings is not None and settings.demo_mode
+        else None
+    )
+    app.state.upload_limiter = (
+        SlidingWindowLimiter(settings.guest_uploads_per_hour, window_seconds=3600)
+        if settings is not None and settings.demo_mode
+        else None
+    )
+    app.state.question_limiter = (
+        SlidingWindowLimiter(
+            settings.guest_questions_per_hour,
+            window_seconds=3600,
+            message=f"question limit reached ({settings.guest_questions_per_hour}/hour): try later",
+        )
+        if settings is not None and settings.demo_mode
+        else None
+    )
     app.state.sessions = sessions
     app.state.ingest_service = ingest_service
     app.state.query_service = query_service
@@ -111,6 +139,7 @@ def create_app(
     app.include_router(memories.router)
     if settings is not None and settings.env == "dev":
         app.include_router(dev_auth.router)
+        app.include_router(guest_auth.router)
     _register_error_handlers(app)
     return app
 
@@ -143,7 +172,9 @@ def build_app() -> FastAPI:
         PostgresDatabaseCheck(engine),
         settings=settings,
         sessions=sessions,
-        ingest_service=IngestService(sessions, settings.upload_dir),
+        ingest_service=IngestService(
+            sessions, settings.upload_dir, guest_max_files=settings.guest_max_files
+        ),
         query_service=query_service,
         lifespan=lifespan,
     )

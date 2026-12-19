@@ -70,6 +70,13 @@ class Settings(BaseSettings):
     # Public demo: the login ignores the request body and signs one fixed identity (ADR-0006).
     demo_mode: bool = False
     demo_login_limit_per_minute: int = Field(default=10, ge=1)  # per caller, demo mode only
+    # Guest sandbox (ADR-0012): a visitor gets a private tenant that lives this long.
+    guest_ttl_hours: int = Field(default=24, ge=1)
+    guest_max_new_per_day: int = Field(default=200, ge=1)  # all callers together
+    guest_max_files: int = Field(default=5, ge=1)  # distinct file names per guest
+    guest_max_file_mb: int = Field(default=5, ge=1)
+    guest_uploads_per_hour: int = Field(default=10, ge=1)  # per caller address
+    guest_questions_per_hour: int = Field(default=60, ge=1)  # per guest; the demo user: per address
 
     @field_validator("anthropic_api_key", "google_api_key", mode="before")
     @classmethod

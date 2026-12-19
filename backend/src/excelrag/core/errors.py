@@ -74,6 +74,18 @@ class UploadDisabledError(ExcelRagError):
     """Uploads are switched off (public demo mode)."""
 
 
+class GuestsDisabledError(ExcelRagError):
+    """Guest sessions exist only in the public demo (demo mode)."""
+
+
+class GuestLimitError(ExcelRagError):
+    """A guest used up an allowance (files). Retrying does not help until old files expire."""
+
+
+class NameTakenError(ExcelRagError):
+    """A file name is already used by a public sample workbook."""
+
+
 class RateLimitedError(ExcelRagError):
     """A caller made too many calls in a short time. Retrying later helps."""
 

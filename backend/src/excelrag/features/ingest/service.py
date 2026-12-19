@@ -11,6 +11,8 @@ from excelrag.core.errors import (
     FileRejectedError,
     FileTooLargeError,
     ForbiddenGroupsError,
+    GuestLimitError,
+    NameTakenError,
     WorkbookNotFoundError,
 )
 from excelrag.core.security import Identity
@@ -39,10 +41,12 @@ class IngestService:
         sessions: async_sessionmaker[AsyncSession],
         upload_dir: Path,
         limits: IngestionLimits | None = None,
+        guest_max_files: int = 5,
     ) -> None:
         self._sessions = sessions
         self._upload_dir = upload_dir
         self._limits = limits or IngestionLimits()
+        self._guest_max_files = guest_max_files
 
     @property
     def max_bytes(self) -> int:
@@ -59,6 +63,21 @@ class IngestService:
         if found is None:
             raise WorkbookNotFoundError(str(workbook_id))
         return found
+
+    async def submit_guest(self, identity: Identity, filename: str, content: bytes) -> Submission:
+        """An upload by a guest (ADR-0012): private, the guest's own group, a file allowance, and
+        never a name that a public sample already has."""
+        name = Path(filename).name
+        async with self._sessions() as session:
+            repository = Repository(session)
+            if await repository.public_name_exists(name):
+                raise NameTakenError(f"{name} is the name of a sample file: rename your file")
+            is_new_file = not await repository.has_file_name(identity.tenant_id, name)
+            if is_new_file and await repository.count_file_names(identity.tenant_id) >= (
+                self._guest_max_files
+            ):
+                raise GuestLimitError(f"a guest can have {self._guest_max_files} files at most")
+        return await self.submit(identity, filename, content, None)  # None: the guest group only
 
     async def submit(
         self, identity: Identity, filename: str, content: bytes, access_groups: list[str] | None

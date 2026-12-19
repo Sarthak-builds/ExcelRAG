@@ -1,7 +1,7 @@
 # Targets are added by the task that needs them (see context/feature-specs/).
 UV := uv run --directory backend
 
-.PHONY: purge-threads api-client ui-test graph eval-gate eval-compare setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration demo-data ui
+.PHONY: purge-threads purge-guests api-client ui-test graph eval-gate eval-compare setup dev down worker test lint fmt audit synth eval test-int test-slow migrate migration demo-data ui
 
 setup:
 	uv sync --directory backend
@@ -81,6 +81,10 @@ eval-gate:
 # Deletes conversations idle longer than THREAD_TTL_DAYS (ADR-0010). Run it daily.
 purge-threads:
 	$(UV) excelrag purge-threads
+
+# Delete guests older than GUEST_TTL_HOURS: rows, files, memory (the worker does it hourly in demo mode).
+purge-guests:
+	$(UV) excelrag purge-guests
 
 # Draws the query and answer graphs into docs/query-graph.md (Mermaid).
 graph:

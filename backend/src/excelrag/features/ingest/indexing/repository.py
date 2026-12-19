@@ -2,7 +2,7 @@ import uuid
 from collections.abc import Mapping, Sequence
 from datetime import date
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -62,6 +62,30 @@ class Repository:
             .limit(limit)
         )
         return list(result)
+
+    async def count_file_names(self, tenant_id: str) -> int:
+        """How many different file names a tenant has (a new version is not a new file)."""
+        count = await self._session.scalar(
+            select(func.count(func.distinct(Workbook.name))).where(Workbook.tenant_id == tenant_id)
+        )
+        return count or 0
+
+    async def has_file_name(self, tenant_id: str, name: str) -> bool:
+        found = await self._session.scalar(
+            select(Workbook.id)
+            .where(Workbook.tenant_id == tenant_id, Workbook.name == name)
+            .limit(1)
+        )
+        return found is not None
+
+    async def public_name_exists(self, name: str) -> bool:
+        """True when a current public sample has this name (the SQL view names would clash)."""
+        found = await self._session.scalar(
+            select(Workbook.id)
+            .where(Workbook.is_public, Workbook.is_current, Workbook.name == name)
+            .limit(1)
+        )
+        return found is not None
 
     async def find_visible(self, workbook_id: uuid.UUID, user: SearchFilter) -> Workbook | None:
         """One file by id, or None when it does not exist or the caller may not see it. The two

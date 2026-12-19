@@ -56,3 +56,27 @@ def test_denies_when_workbook_is_not_in_the_wanted_list() -> None:
     user = SearchFilter(tenant_id="acme", groups=["finance"], workbook_ids=[wanted])
     assert _allows(user, workbook_id=str(wanted))
     assert not _allows(user, workbook_id=str(other))
+
+
+def test_filter_clause_lets_public_rows_pass_the_tenant_check() -> None:
+    assert "(tenant_id = :tenant_id OR is_public)" in FILTER_CLAUSE
+
+
+def test_allows_public_row_of_another_tenant_when_a_group_is_shared() -> None:
+    guest = SearchFilter(tenant_id="guest-1", groups=["finance"])
+    assert _allows(guest, tenant_id="demo", is_public=True)
+
+
+def test_denies_public_row_when_no_group_is_shared() -> None:
+    guest = SearchFilter(tenant_id="guest-1", groups=["ops"])
+    assert not _allows(guest, tenant_id="demo", is_public=True)
+
+
+def test_denies_public_row_when_it_is_not_current() -> None:
+    guest = SearchFilter(tenant_id="guest-1", groups=["finance"])
+    assert not _allows(guest, tenant_id="demo", is_public=True, is_current=False)
+
+
+def test_denies_private_row_of_another_tenant_when_is_public_is_false() -> None:
+    guest = SearchFilter(tenant_id="guest-1", groups=["finance"])
+    assert not _allows(guest, tenant_id="guest-2", is_public=False)

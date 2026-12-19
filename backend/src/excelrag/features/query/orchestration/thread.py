@@ -62,6 +62,18 @@ class ThreadMemory:
         await self.load(thread_id, owner)
         await self._checkpointer.adelete_thread(thread_id)
 
+    async def delete_owned_by_tenant(self, tenant_id: str) -> int:
+        """Delete every thread whose owner belongs to one tenant (an expired guest, ADR-0012).
+        An owner is `<tenant>:<user>`; the colon stops `guest-1` matching `guest-10`."""
+        owned: set[str] = set()
+        async for item in self._checkpointer.alist(None):
+            owner = item.checkpoint["channel_values"].get("owner", "")
+            if owner.startswith(f"{tenant_id}:"):
+                owned.add(item.config["configurable"]["thread_id"])
+        for thread_id in owned:
+            await self._checkpointer.adelete_thread(thread_id)
+        return len(owned)
+
     async def purge(self, idle: timedelta, now: datetime | None = None) -> int:
         """Delete every thread with no new checkpoint for `idle`. Returns how many it deleted.
         The retention rule of ADR-0010: a conversation is not kept for ever. Run it from a daily
