@@ -42,6 +42,12 @@ class PreferenceStore:
         items = await self._store.asearch(_space(tenant_id, user_id), limit=MAX_PREFERENCES + 1)
         return [Preference(key=i.key, text=i.value["text"]) for i in items]
 
+    async def forget(self, tenant_id: str, user_id: str) -> None:
+        """Delete everything stored for one user (an expired guest, ADR-0012)."""
+        while items := await self._store.asearch(_space(tenant_id, user_id), limit=100):
+            for item in items:
+                await self._store.adelete(_space(tenant_id, user_id), item.key)
+
     async def delete(self, tenant_id: str, user_id: str, key: str) -> None:
         # The namespace holds the owner: a key of another user finds nothing here.
         await self._store.adelete(_space(tenant_id, user_id), key)

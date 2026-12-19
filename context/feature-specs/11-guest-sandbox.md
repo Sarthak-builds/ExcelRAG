@@ -35,7 +35,7 @@ Build: per-guest sliding window (60 per hour) on `/v1/query`; the shared demo us
 Tests: the 61st question answers 429 with a retry time; another guest is not affected.
 ### 11.6 Expiry
 Build: `purge_guests` (service) , `make purge-guests`, a loop in the worker.
-Tests: deletes an expired guest and its files; keeps a live guest, the samples and other tenants.
+Tests: deletes an expired guest and its files; keeps a live guest, the samples and other tenants. BUILT 2026-12-19 (`guest_purge.py`, `thread.py` and `preferences.py` forget guest memory, `workers/guest_cleanup.py`, `make purge-guests`; migration 0005 adds `tenants.created_at`). Integration tests not yet run (Docker was down).
 ### 11.7 Frontend
 Build: "Try with your file" on the landing page and in the workspace; guest token in `sessionStorage`; upload and status screen; messages for each limit; "your files vanish in 24 hours".
 Tests: token handling and limit messages (vitest, fake fetch).

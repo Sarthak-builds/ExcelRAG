@@ -54,3 +54,15 @@ async def test_preference_is_rejected_when_user_has_too_many() -> None:
         await store.add(*ALICE, f"preference {n}")
     with pytest.raises(PreferenceRejectedError):
         await store.add(*ALICE, "one more")
+
+
+async def test_all_preferences_of_a_user_are_deleted_when_the_user_is_forgotten() -> None:
+    store = _store()
+    await store.add(*ALICE, "FY starts in April")
+    await store.add(*ALICE, "Use lakhs")
+    await store.add(*BOB, "Use crores")
+
+    await store.forget(*ALICE)
+
+    assert await store.list(*ALICE) == []
+    assert [p.text for p in await store.list(*BOB)] == ["Use crores"]

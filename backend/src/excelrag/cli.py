@@ -42,15 +42,39 @@ def _purge_threads() -> int:
     return 0
 
 
+def _purge_guests() -> int:
+    """Delete expired guests now (rows, files, memory). The worker does it hourly in demo mode."""
+    import asyncio
+
+    from excelrag.core.config import Settings
+    from excelrag.db.session import create_engine, create_session_factory
+    from excelrag.workers.guest_cleanup import cleanup_guests
+
+    settings = Settings()
+
+    async def run() -> int:
+        return await cleanup_guests(
+            settings, create_session_factory(create_engine(settings.database_url))
+        )
+
+    loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
+    deleted = asyncio.run(run(), loop_factory=loop_factory)
+    sys.stdout.write(f"Deleted {deleted} expired guest(s).\n")
+    return 0
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="excelrag")
     commands = parser.add_subparsers(dest="command", required=True)
     inspect = commands.add_parser("inspect", help="print the schema cards of a workbook")
     inspect.add_argument("path", type=Path)
     commands.add_parser("purge-threads", help="delete conversations idle longer than the limit")
+    commands.add_parser("purge-guests", help="delete guests older than GUEST_TTL_HOURS")
     args = parser.parse_args(argv)
     if args.command == "purge-threads":
         return _purge_threads()
+    if args.command == "purge-guests":
+        return _purge_guests()
     return _inspect(args.path)
 
 

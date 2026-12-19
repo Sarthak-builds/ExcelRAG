@@ -14,7 +14,7 @@ TABLES = ("workbooks", "chunks", "workbook_tables")
 
 def upgrade() -> None:
     for table in TABLES:
-        op.execute(f"ALTER TABLE {table} ADD COLUMN is_public boolean NOT NULL DEFAULT false;")  # noqa: S608
+        op.execute(f"ALTER TABLE {table} ADD COLUMN is_public boolean NOT NULL DEFAULT false;")
 
 
 def downgrade() -> None:
