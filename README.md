@@ -2,6 +2,36 @@
 
 Ask questions about Indian business spreadsheets (GST sales, inventory, ledgers). Get a cited answer, or a clear "I do not know". Hybrid search (BM25 + vectors + RRF + rerank), text-to-SQL for totals, a verifier that checks every number, and an eval harness that measures all of it.
 
+**Site:** <https://excelrag.vercel.app> (the live workspace answers only while the demo server is running)
+
+## Results
+
+Measured on synthetic workbooks. The test sets are small, so read these as a sanity check and not as a benchmark.
+
+**Held-out set: 36 questions, one live run, no tuning afterwards** ([report](docs/eval-reports/2026-12-10-A4-heldout.md), answers from `gemini-3.5-flash-lite`)
+
+| Measure | Result |
+|---|---|
+| Correct answers | 26 of 29 |
+| Questions it should decline | all declined (recall 1.00, precision 0.88) |
+| Data shown to a user without access | 0 cases |
+| SQL queries that ran correctly | 14 of 15 |
+| Questions sent to the right route | 0.89 |
+| **Weakest spot: questions that need several rows** | **recall@5 of 0.32 on 4 questions** |
+
+**What each retrieval step adds: 30-question development set**, 19 scored for retrieval, averages computed from the per-question tables
+
+| Setup | recall@5 | MRR |
+|---|---|---|
+| [A0](docs/eval-reports/2026-12-09-A0.md): fixed-size chunks, vectors only, no filters | 0.75 | 0.56 |
+| [A1](docs/eval-reports/2026-12-09-A1.md): row-group chunks with headers | 0.53 | 0.42 |
+| [A2](docs/eval-reports/2026-12-09-A2.md): A1 plus BM25 and rank fusion | 0.79 | 0.57 |
+| [A3](docs/eval-reports/2026-12-09-A3.md): A2 plus reranking | **0.90** | **0.89** |
+
+Row-group chunks alone did worse than the simple baseline. They paid off only with keyword search and reranking.
+
+**Known problem:** the router misses some phrasings of "find all rows where...", such as "fewer than" and the Hindi word "zyada". Those questions go to search instead of SQL and come back incomplete.
+
 ## Why it is built this way
 | Problem | Answer | Where |
 |---|---|---|
@@ -15,7 +45,7 @@ Ask questions about Indian business spreadsheets (GST sales, inventory, ledgers)
 
 Status: all phases (0–10) are built. Open items are listed in `context/progress-tracker.md`.
 
-Metrics live only in `docs/eval-reports/`. This README quotes none.
+Every number above comes from a report in `docs/eval-reports/`.
 
 ## Run it
 ```
@@ -56,3 +86,7 @@ The Vercel site calls `/v1/*`. This chain carries those calls to your PC while D
 
 ## Rules that keep it clean
 Single source of truth (settings in `core/config.py`, errors in `core/errors.py`, prices in `llm/pricing.toml`, the access filter in `access/rule.py`, the stage name in `retrieval/retriever.py`). One module = one concern. Imports point down only. Fakes, not mocks.
+
+## Licence
+
+[MIT](LICENSE). Bundled agent skills in `.claude/skills/` keep their own licences.
